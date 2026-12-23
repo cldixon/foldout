@@ -1,0 +1,47 @@
+document_id = "tm-5-693"
+family = "army-technical-manual"
+title = "Uninterruptible Power Supply System Selection, Installation, and Maintenance for Command, Control, Communications, Computer, Intelligence, Surveillance, and Reconnaissance (C4ISR) Facilities"
+short_title = "UPS selection, installation and maintenance"
+revision = "2002-05-31"
+revision_label = "31 May 2002"
+published = 2002-05-31
+sha256 = "7cc5f2b65ab8ea84"
+publisher = "Headquarters, Department of the Army"
+header_bottom = 46
+
+[[identifiers]]
+system = "Army TM"
+value = "5-693"
+
+[rights]
+status = "public_domain"
+basis = "US government work, 17 U.S.C. § 105 (applies in the US). The manual asks for this credit: Department of the Army, TM 5-693, 31 May 2002."
+distribution_statement = "Approved for public release; distribution is unlimited."
+
+[pages]
+toc = [3, 5]
+
+# Page 2 of the manual names the first two as reprinted by permission. The three
+# photographs are credited to manufacturers in their captions.
+[[withheld]]
+kind = "table"
+number = "2-2"
+reason = "Reprinted with permission from IEEE Std 519-1981, copyright 1981 IEEE."
+[[withheld]]
+kind = "table"
+number = "3-1"
+title = "General criteria for determining the purposes of an UPS"
+pages = [52, 53, 54]
+reason = "Reprinted with permission from the IEEE Orange Book, copyright 1996 IEEE."
+[[withheld]]
+kind = "figure"
+number = "4-1"
+reason = "Courtesy of Liebert. The manual gives no permission to reuse it."
+[[withheld]]
+kind = "figure"
+number = "4-2"
+reason = "Courtesy of Excide Technologies. The manual gives no permission to reuse it."
+[[withheld]]
+kind = "figure"
+number = "4-4"
+reason = "Courtesy of HITEC Power Protection. The manual gives no permission to reuse it."

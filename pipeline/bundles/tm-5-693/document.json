@@ -1,0 +1,1185 @@
+{
+  "schema_version": "0.1",
+  "document_id": "tm-5-693",
+  "revision": "2002-05-31",
+  "published": "2002-05-31",
+  "title": "Uninterruptible Power Supply System Selection, Installation, and Maintenance for Command, Control, Communications, Computer, Intelligence, Surveillance, and Reconnaissance (C4ISR) Facilities",
+  "short_title": "UPS selection, installation and maintenance",
+  "publisher": "Headquarters, Department of the Army",
+  "family": "army-technical-manual",
+  "revision_label": "31 May 2002",
+  "identifiers": [
+    {
+      "system": "Army TM",
+      "value": "5-693"
+    }
+  ],
+  "rights": {
+    "status": "public_domain",
+    "basis": "US government work, 17 U.S.C. § 105 (applies in the US). The manual asks for this credit: Department of the Army, TM 5-693, 31 May 2002.",
+    "distribution_statement": "Approved for public release; distribution is unlimited."
+  },
+  "source": {
+    "sha256": "7cc5f2b65ab8ea845f0b7584ae4613927e59bdf9eaa9b05094f5ab1ca8f5259e",
+    "page_count": 139,
+    "visibility": "public"
+  },
+  "pages": [
+    {
+      "page": 1,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0001.webp",
+      "public": true
+    },
+    {
+      "page": 2,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0002.webp",
+      "public": true
+    },
+    {
+      "page": 3,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "toc",
+      "image": "pages/0003.webp",
+      "public": true
+    },
+    {
+      "page": 4,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "toc",
+      "image": "pages/0004.webp",
+      "public": true
+    },
+    {
+      "page": 5,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "toc",
+      "image": "pages/0005.webp",
+      "public": true
+    },
+    {
+      "page": 6,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0006.webp",
+      "public": true
+    },
+    {
+      "page": 7,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0007.webp",
+      "public": true
+    },
+    {
+      "page": 8,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0008.webp",
+      "public": true
+    },
+    {
+      "page": 9,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0009.webp",
+      "public": true
+    },
+    {
+      "page": 10,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0010.webp",
+      "public": true
+    },
+    {
+      "page": 11,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0011.webp",
+      "public": true
+    },
+    {
+      "page": 12,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0012.webp",
+      "public": true
+    },
+    {
+      "page": 13,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0013.webp",
+      "public": true
+    },
+    {
+      "page": 14,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0014.webp",
+      "public": true
+    },
+    {
+      "page": 15,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0015.webp",
+      "public": true
+    },
+    {
+      "page": 16,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0016.webp",
+      "public": true
+    },
+    {
+      "page": 17,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0017.webp",
+      "public": true
+    },
+    {
+      "page": 18,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0018.webp",
+      "public": true
+    },
+    {
+      "page": 19,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0019.webp",
+      "public": true
+    },
+    {
+      "page": 20,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0020.webp",
+      "public": true
+    },
+    {
+      "page": 21,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0021.webp",
+      "public": true
+    },
+    {
+      "page": 22,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0022.webp",
+      "public": true
+    },
+    {
+      "page": 23,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0023.webp",
+      "public": true
+    },
+    {
+      "page": 24,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0024.webp",
+      "public": true
+    },
+    {
+      "page": 25,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0025.webp",
+      "public": true
+    },
+    {
+      "page": 26,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0026.webp",
+      "public": true
+    },
+    {
+      "page": 27,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0027.webp",
+      "public": true
+    },
+    {
+      "page": 28,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0028.webp",
+      "public": true
+    },
+    {
+      "page": 29,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0029.webp",
+      "public": true
+    },
+    {
+      "page": 30,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0030.webp",
+      "public": true
+    },
+    {
+      "page": 31,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0031.webp",
+      "public": true
+    },
+    {
+      "page": 32,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0032.webp",
+      "public": true
+    },
+    {
+      "page": 33,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0033.webp",
+      "public": true
+    },
+    {
+      "page": 34,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0034.webp",
+      "public": true
+    },
+    {
+      "page": 35,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0035.webp",
+      "public": true,
+      "redacted": [
+        [
+          93.2,
+          346.74,
+          518.47,
+          437.27
+        ]
+      ]
+    },
+    {
+      "page": 36,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0036.webp",
+      "public": true
+    },
+    {
+      "page": 37,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0037.webp",
+      "public": true
+    },
+    {
+      "page": 38,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0038.webp",
+      "public": true
+    },
+    {
+      "page": 39,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0039.webp",
+      "public": true
+    },
+    {
+      "page": 40,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0040.webp",
+      "public": true
+    },
+    {
+      "page": 41,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0041.webp",
+      "public": true
+    },
+    {
+      "page": 42,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0042.webp",
+      "public": true
+    },
+    {
+      "page": 43,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0043.webp",
+      "public": true
+    },
+    {
+      "page": 44,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0044.webp",
+      "public": true
+    },
+    {
+      "page": 45,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0045.webp",
+      "public": true
+    },
+    {
+      "page": 46,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0046.webp",
+      "public": true
+    },
+    {
+      "page": 47,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0047.webp",
+      "public": true
+    },
+    {
+      "page": 48,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0048.webp",
+      "public": true
+    },
+    {
+      "page": 49,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0049.webp",
+      "public": true
+    },
+    {
+      "page": 50,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0050.webp",
+      "public": true
+    },
+    {
+      "page": 51,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0051.webp",
+      "public": true
+    },
+    {
+      "page": 52,
+      "width": 792.0,
+      "height": 612.0,
+      "kind": "withheld",
+      "image": null,
+      "public": false,
+      "reason": "Reprinted with permission from the IEEE Orange Book, copyright 1996 IEEE."
+    },
+    {
+      "page": 53,
+      "width": 792.0,
+      "height": 612.0,
+      "kind": "withheld",
+      "image": null,
+      "public": false,
+      "reason": "Reprinted with permission from the IEEE Orange Book, copyright 1996 IEEE."
+    },
+    {
+      "page": 54,
+      "width": 792.0,
+      "height": 612.0,
+      "kind": "withheld",
+      "image": null,
+      "public": false,
+      "reason": "Reprinted with permission from the IEEE Orange Book, copyright 1996 IEEE."
+    },
+    {
+      "page": 55,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0055.webp",
+      "public": true
+    },
+    {
+      "page": 56,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0056.webp",
+      "public": true
+    },
+    {
+      "page": 57,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0057.webp",
+      "public": true
+    },
+    {
+      "page": 58,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0058.webp",
+      "public": true
+    },
+    {
+      "page": 59,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0059.webp",
+      "public": true
+    },
+    {
+      "page": 60,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0060.webp",
+      "public": true
+    },
+    {
+      "page": 61,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0061.webp",
+      "public": true
+    },
+    {
+      "page": 62,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0062.webp",
+      "public": true
+    },
+    {
+      "page": 63,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0063.webp",
+      "public": true
+    },
+    {
+      "page": 64,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0064.webp",
+      "public": true
+    },
+    {
+      "page": 65,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0065.webp",
+      "public": true
+    },
+    {
+      "page": 66,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0066.webp",
+      "public": true
+    },
+    {
+      "page": 67,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0067.webp",
+      "public": true
+    },
+    {
+      "page": 68,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0068.webp",
+      "public": true
+    },
+    {
+      "page": 69,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0069.webp",
+      "public": true
+    },
+    {
+      "page": 70,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0070.webp",
+      "public": true
+    },
+    {
+      "page": 71,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0071.webp",
+      "public": true,
+      "redacted": [
+        [
+          163.21,
+          299.65,
+          449.45,
+          621.8
+        ]
+      ]
+    },
+    {
+      "page": 72,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0072.webp",
+      "public": true,
+      "redacted": [
+        [
+          89.97,
+          211.58,
+          576.52,
+          674.53
+        ]
+      ]
+    },
+    {
+      "page": 73,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0073.webp",
+      "public": true
+    },
+    {
+      "page": 74,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0074.webp",
+      "public": true
+    },
+    {
+      "page": 75,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0075.webp",
+      "public": true,
+      "redacted": [
+        [
+          139.52,
+          297.31,
+          472.62,
+          528.27
+        ]
+      ]
+    },
+    {
+      "page": 76,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0076.webp",
+      "public": true
+    },
+    {
+      "page": 77,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0077.webp",
+      "public": true
+    },
+    {
+      "page": 78,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0078.webp",
+      "public": true
+    },
+    {
+      "page": 79,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0079.webp",
+      "public": true
+    },
+    {
+      "page": 80,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0080.webp",
+      "public": true
+    },
+    {
+      "page": 81,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0081.webp",
+      "public": true
+    },
+    {
+      "page": 82,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0082.webp",
+      "public": true
+    },
+    {
+      "page": 83,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0083.webp",
+      "public": true
+    },
+    {
+      "page": 84,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0084.webp",
+      "public": true
+    },
+    {
+      "page": 85,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0085.webp",
+      "public": true
+    },
+    {
+      "page": 86,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0086.webp",
+      "public": true
+    },
+    {
+      "page": 87,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0087.webp",
+      "public": true
+    },
+    {
+      "page": 88,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0088.webp",
+      "public": true
+    },
+    {
+      "page": 89,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0089.webp",
+      "public": true
+    },
+    {
+      "page": 90,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0090.webp",
+      "public": true
+    },
+    {
+      "page": 91,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0091.webp",
+      "public": true
+    },
+    {
+      "page": 92,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0092.webp",
+      "public": true
+    },
+    {
+      "page": 93,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0093.webp",
+      "public": true
+    },
+    {
+      "page": 94,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0094.webp",
+      "public": true
+    },
+    {
+      "page": 95,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0095.webp",
+      "public": true
+    },
+    {
+      "page": 96,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0096.webp",
+      "public": true
+    },
+    {
+      "page": 97,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0097.webp",
+      "public": true
+    },
+    {
+      "page": 98,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0098.webp",
+      "public": true
+    },
+    {
+      "page": 99,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0099.webp",
+      "public": true
+    },
+    {
+      "page": 100,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0100.webp",
+      "public": true
+    },
+    {
+      "page": 101,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0101.webp",
+      "public": true
+    },
+    {
+      "page": 102,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0102.webp",
+      "public": true
+    },
+    {
+      "page": 103,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0103.webp",
+      "public": true
+    },
+    {
+      "page": 104,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0104.webp",
+      "public": true
+    },
+    {
+      "page": 105,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0105.webp",
+      "public": true
+    },
+    {
+      "page": 106,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0106.webp",
+      "public": true
+    },
+    {
+      "page": 107,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0107.webp",
+      "public": true
+    },
+    {
+      "page": 108,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0108.webp",
+      "public": true
+    },
+    {
+      "page": 109,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0109.webp",
+      "public": true
+    },
+    {
+      "page": 110,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0110.webp",
+      "public": true
+    },
+    {
+      "page": 111,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0111.webp",
+      "public": true
+    },
+    {
+      "page": 112,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0112.webp",
+      "public": true
+    },
+    {
+      "page": 113,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0113.webp",
+      "public": true
+    },
+    {
+      "page": 114,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0114.webp",
+      "public": true
+    },
+    {
+      "page": 115,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0115.webp",
+      "public": true
+    },
+    {
+      "page": 116,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0116.webp",
+      "public": true
+    },
+    {
+      "page": 117,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0117.webp",
+      "public": true
+    },
+    {
+      "page": 118,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0118.webp",
+      "public": true
+    },
+    {
+      "page": 119,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0119.webp",
+      "public": true
+    },
+    {
+      "page": 120,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0120.webp",
+      "public": true
+    },
+    {
+      "page": 121,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0121.webp",
+      "public": true
+    },
+    {
+      "page": 122,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0122.webp",
+      "public": true
+    },
+    {
+      "page": 123,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0123.webp",
+      "public": true
+    },
+    {
+      "page": 124,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0124.webp",
+      "public": true
+    },
+    {
+      "page": 125,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0125.webp",
+      "public": true
+    },
+    {
+      "page": 126,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0126.webp",
+      "public": true
+    },
+    {
+      "page": 127,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0127.webp",
+      "public": true
+    },
+    {
+      "page": 128,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0128.webp",
+      "public": true
+    },
+    {
+      "page": 129,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0129.webp",
+      "public": true
+    },
+    {
+      "page": 130,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0130.webp",
+      "public": true
+    },
+    {
+      "page": 131,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0131.webp",
+      "public": true
+    },
+    {
+      "page": 132,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0132.webp",
+      "public": true
+    },
+    {
+      "page": 133,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0133.webp",
+      "public": true
+    },
+    {
+      "page": 134,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0134.webp",
+      "public": true
+    },
+    {
+      "page": 135,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0135.webp",
+      "public": true
+    },
+    {
+      "page": 136,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0136.webp",
+      "public": true
+    },
+    {
+      "page": 137,
+      "width": 612.0,
+      "height": 792.0,
+      "kind": "prose",
+      "image": "pages/0137.webp",
+      "public": true
+    },
+    {
+      "page": 138,
+      "width": 610.56,
+      "height": 792.0,
+      "kind": "scan",
+      "image": "pages/0138.webp",
+      "public": true
+    },
+    {
+      "page": 139,
+      "width": 610.56,
+      "height": 792.0,
+      "kind": "scan",
+      "image": "pages/0139.webp",
+      "public": true
+    }
+  ],
+  "block_counts": {
+    "section": 31,
+    "paragraph": 839,
+    "toc_entry": 92,
+    "figure": 46,
+    "figure_sheet": 46,
+    "table": 25,
+    "table_row": 164
+  }
+}

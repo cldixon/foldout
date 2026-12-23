@@ -13,7 +13,8 @@ from collections.abc import Callable
 from .catalog import BULK, Catalog
 from .figures import caption
 from .model import Block
-from .text import union
+from .technical_manual import MARKERS, TechnicalManual
+from .text import inside, line_text, lines, union
 
 SMR_ARMY = re.compile(r"^[A-Z][A-Z][A-Z][A-Z][A-Z]$")
 SMR_AIR_FORCE = re.compile(r"^([A-Z]{2}|[A-Z]{4,5})$")
@@ -28,9 +29,10 @@ def issue(message: str, block: Block | None = None, page: int | None = None, **e
     return out | extra
 
 
-def run(cat: Catalog) -> list[dict]:
+def run(cat: Catalog | TechnicalManual) -> list[dict]:
     out = []
-    for name, (description, check) in CHECKS.items():
+    checks = CATALOG_CHECKS if isinstance(cat, Catalog) else MANUAL_CHECKS
+    for name, (description, check) in checks.items():
         checked, issues = check(cat)
         out.append(
             {"check": name, "description": description, "checked": checked, "passed": checked - len(issues), "issues": issues}
@@ -214,7 +216,135 @@ def text_is_covered(cat: Catalog) -> Result:
     return checked, issues
 
 
-CHECKS: dict[str, tuple[str, Callable[[Catalog], Result]]] = {
+# Technical manuals
+
+
+def contents_found(man: TechnicalManual) -> Result:
+    entries = man.doc.of("toc_entry")
+    return len(entries), [
+        issue(f"{e.data['kind']} {e.data['number']} is in the contents but was not found", e)
+        for e in entries
+        if not e.links[0]["target"]
+    ]
+
+
+def contents_agree(man: TechnicalManual) -> Result:
+    blocks = {b.id: b for b in man.doc.blocks}
+    entries, issues = [e for e in man.doc.of("toc_entry") if e.links[0]["target"]], []
+    for e in entries:
+        target = blocks[e.links[0]["target"].id]
+        folio = man.folios.get(target.page)
+        if folio and folio != e.data["folio"]:
+            issues.append(issue(f"{e.links[0]['ref']} is on page {folio}; the contents say {e.data['folio']}", target))
+        elif _letters(target.data["title"]) != _letters(e.data["title"]):
+            issues.append(issue(f"title is {target.data['title']!r}; the contents say {e.data['title']!r}", target))
+    return len(entries), issues
+
+
+def _letters(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def contents_complete(man: TechnicalManual) -> Result:
+    listed = {link["target"].id for e in man.doc.of("toc_entry") for link in e.links if link["target"]}
+    found = [*man.doc.of("table", "figure"), *(s for s in man.doc.of("section") if s.data["level"] == 2)]
+    return len(found), [issue("not listed in the contents", b) for b in found if b.id not in listed]
+
+
+def markers_in_sequence(man: TechnicalManual) -> Result:
+    """a, b, c and (1), (2), (3) run without gaps under each heading."""
+    issues, checked = [], 0
+    last: dict[tuple, str] = {}
+    for b in man.doc.of("paragraph"):
+        if "marker" not in b.data:
+            continue
+        checked += 1
+        level, mark = b.data["level"], MARKERS[b.data["level"] - 1].match(b.data["marker"] + " ")[1]
+        before = last.get((b.parent.key, level))
+        expected = _after(before) if before else ("1" if mark.isdigit() else "a")
+        if mark != expected:
+            issues.append(issue(f"expected {expected}, found {b.data['marker']}", b))
+        last[(b.parent.key, level)] = mark
+    return checked, issues
+
+
+def _after(mark: str) -> str:
+    if mark.isdigit():
+        return str(int(mark) + 1)
+    return "aa" if mark == "z" else mark[:-1] + chr(ord(mark[-1]) + 1)
+
+
+def regions_read(man: TechnicalManual) -> Result:
+    blocks = man.doc.of("table", "figure")
+    inside_of = {b.parent.id for b in man.doc.of("table_row", "figure_sheet", "notice")}
+    issues = [issue("nothing was read from it", b) for b in blocks if b.public and b.id not in inside_of]
+    return len(blocks), issues + [issue(message, page=n) for n, message in man.unread]
+
+
+def task_has_frequency(man: TechnicalManual) -> Result:
+    def table(b: Block) -> Block:
+        while b.type != "table":
+            b = b.parent
+        return b
+
+    rows = [r for r in man.doc.of("table_row") if r.data["kind"] == "row" and "Frequency" in table(r).data["columns"]]
+    leads = {r.parent.id for r in rows}
+    return len(rows), [
+        issue(f"no frequency: {r.text[:80]!r}", r) for r in rows if "frequency" not in r.data and r.id not in leads
+    ]
+
+
+def manual_reference_resolves(man: TechnicalManual) -> Result:
+    links = [(b, link) for b in man.doc.blocks for link in b.links if link["type"] == "reference"]
+    return len(links), [issue(f"{link['ref']} was not found", b) for b, link in links if link["target"] is None]
+
+
+def manual_text_is_covered(man: TechnicalManual) -> Result:
+    boxes = defaultdict(list)
+    for b in man.doc.blocks:
+        if b.type in ("table", "figure_sheet") or b.data.get("implied"):
+            if b.type == "table":  # only its caption counts, so that a lost row shows up
+                for n, box in getattr(b, "captions", []):
+                    boxes[n].append(box)
+            boxes[b.page] += [label["bbox"] for label in b.data.get("labels", [])]
+            continue
+        for a in [{"page": b.page, "bbox": b.bbox}, *b.continued]:
+            boxes[a["page"]].append(a["bbox"])
+    checked, issues = 0, []
+    for page in man.pages:
+        n = page["page"]
+        if man.page_kind[n] in ("withheld", "blank", "scan"):
+            continue
+        bottom = 700 if n in man.folios else page["height"]
+        chars = [c for c in page["chars"] if man.top < c[2] < bottom and c[0] != "_"]
+        chars = [c for c in chars if not any(inside(c[1:5], r, 1) for r in man.redacted.get(n, []))]
+        checked += len(chars)
+        loose = [c for c in chars if not any(inside(c[1:5], b, 1.5) for b in boxes[n])]
+        if loose:
+            text = "".join(c[0] for c in loose)
+            issues.append(issue(f"{len(loose)} characters are in no block: {text[:80]!r}", page=n, characters=len(loose)))
+    return checked, issues
+
+
+def withheld_text_is_absent(man: TechnicalManual) -> Result:
+    """Nothing printed inside a withheld region appears in any block."""
+    text = "\n".join(
+        [b.text for b in man.doc.blocks] + [label["text"] for b in man.doc.blocks for label in b.data.get("labels", [])]
+    )
+    checked, issues = 0, []
+    for page in man.pages:
+        n = page["page"]
+        whole = man.page_kind[n] == "withheld"
+        for line in lines([c for c in page["chars"] if whole or any(inside(c[1:5], r) for r in man.redacted.get(n, []))]):
+            printed = line_text(line)
+            if len(printed) > 30:
+                checked += 1
+                if printed in text:
+                    issues.append(issue(f"withheld text appears in a block: {printed[:60]!r}", page=n))
+    return checked, issues
+
+
+CATALOG_CHECKS: dict[str, tuple[str, Callable[[Catalog], Result]]] = {
     "items_in_sequence": ("Item numbers in each parts list run in order", items_in_sequence),
     "row_is_complete": ("Every parts row has a manufacturer code, part number, quantity and valid SMR codes", row_is_complete),
     "callout_has_row": ("Every callout number on a drawing has a row in that figure's parts list", callout_has_row),
@@ -227,4 +357,16 @@ CHECKS: dict[str, tuple[str, Callable[[Catalog], Result]]] = {
     "reference_resolves": ("Assembly, 'see figure' and 'make from' references lead somewhere", reference_resolves),
     "contents_match": ("Figures match the table of contents", contents_match),
     "text_is_covered": ("Every printed character belongs to a block", text_is_covered),
+}
+
+MANUAL_CHECKS: dict[str, tuple[str, Callable[[TechnicalManual], Result]]] = {
+    "contents_found": ("Everything in the table of contents was found", contents_found),
+    "contents_agree": ("Titles and page numbers match the table of contents", contents_agree),
+    "contents_complete": ("Every numbered paragraph, table and figure is in the table of contents", contents_complete),
+    "markers_in_sequence": ("Lettered and numbered paragraphs run in order", markers_in_sequence),
+    "regions_read": ("Every table and figure has content", regions_read),
+    "task_has_frequency": ("Every maintenance task has a frequency", task_has_frequency),
+    "reference_resolves": ("References to paragraphs, tables and figures lead somewhere", manual_reference_resolves),
+    "text_is_covered": ("Every printed character belongs to a block, unless withheld", manual_text_is_covered),
+    "withheld_text_is_absent": ("No withheld text appears in any block", withheld_text_is_absent),
 }

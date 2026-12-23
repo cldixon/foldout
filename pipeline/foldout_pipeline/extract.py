@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pdfplumber
 
-EXTRACT_VERSION = 3
+EXTRACT_VERSION = 4
 
 
 def sha256_file(path: Path) -> str:
@@ -54,7 +54,43 @@ def _extract_page(page, number: int) -> dict:
         "chars": chars,
         "lines": lines,
         "triangles": triangles,
+        "rules": _rules([*page.rects, *page.lines, *page.curves, *page.images]),
+        "images": [_box(i) for i in page.images if i["width"] > 30 and i["height"] > 30],
+        "drawn": _extent([*page.rects, *page.lines, *page.curves]),
     }
+
+
+def _box(o: dict) -> list[float]:
+    return [round(o[k], 2) for k in ("x0", "top", "x1", "bottom")]
+
+
+def _extent(objects: list[dict]) -> list[list[float]]:
+    """Boxes of drawn shapes, without duplicates and specks."""
+    return [list(b) for b in sorted({tuple(_box(o)) for o in objects}) if b[2] - b[0] > 3 or b[3] - b[1] > 3]
+
+
+def _rules(objects: list[dict]) -> dict:
+    """Straight table lines. Some files draw one line as hundreds of dots, so join what touches."""
+    out: dict[str, list[list[float]]] = {}
+    for name, (a0, a1, b0, b1) in {"horizontal": (0, 2, 1, 3), "vertical": (1, 3, 0, 2)}.items():
+        tracks: dict[int, list[tuple[float, float]]] = {}
+        for o in objects:
+            box = _box(o)
+            if box[b1] - box[b0] < 2.5:
+                tracks.setdefault(round((box[b0] + box[b1]) / 2), []).append((box[a0], box[a1]))
+        rules = []
+        for at, spans in tracks.items():
+            spans.sort()
+            start, end = spans[0]
+            for lo, hi in [*spans[1:], (1e9, 1e9)]:
+                if lo <= end + 2.5:
+                    end = max(end, hi)
+                    continue
+                if end - start > 8:
+                    rules.append([at, start, end])
+                start, end = lo, hi
+        out[name] = sorted(rules)
+    return out
 
 
 def extract(pdf_path: Path, cache_dir: Path) -> dict:

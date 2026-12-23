@@ -51,3 +51,9 @@ def line_text(line: list[list], gap: float = 0.2) -> str:
 
 def is_bold(line: list[list]) -> bool:
     return sum("Bold" in c[6] for c in line) * 2 > len(line)
+
+
+def inside(box: Box, region: Box, slack: float = 0) -> bool:
+    """Whether the middle of a box falls in a region."""
+    x, y = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    return region[0] - slack <= x <= region[2] + slack and region[1] - slack <= y <= region[3] + slack
