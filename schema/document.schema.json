@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cldixon/foldout/schema/document.schema.json",
+  "title": "Document",
+  "description": "document.json: one revision of one manual.",
+  "type": "object",
+  "required": ["schema_version", "document_id", "revision", "title", "identifiers", "source", "rights", "pages", "block_counts"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "document_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "revision": { "type": "string" },
+    "revision_label": { "type": "string" },
+    "published": { "type": "string", "format": "date" },
+    "title": { "type": "string" },
+    "short_title": { "type": "string" },
+    "publisher": { "type": "string" },
+    "family": { "description": "Which reader parsed it.", "type": "string" },
+    "identifiers": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["system", "value"], "additionalProperties": false,
+        "properties": { "system": { "type": "string" }, "value": { "type": "string" } }
+      }
+    },
+    "equipment": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["model"], "additionalProperties": false,
+        "properties": {
+          "model": { "type": "string" }, "nsn": { "type": "string" }, "eic": { "type": "string" },
+          "usable_on_code": { "type": "string" }, "description": { "type": "string" }
+        }
+      }
+    },
+    "source": {
+      "type": "object", "required": ["sha256", "page_count", "visibility"], "additionalProperties": false,
+      "properties": {
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "page_count": { "type": "integer" },
+        "visibility": { "description": "private: invisible outside the owning workspace, metadata included.", "enum": ["public", "private"] }
+      }
+    },
+    "rights": {
+      "type": "object", "required": ["status"], "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["public_domain", "open_license", "permitted", "copyrighted", "unknown"] },
+        "basis": { "type": "string" }, "distribution_statement": { "type": "string" }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["page", "width", "height", "kind", "image", "public"], "additionalProperties": false,
+        "properties": {
+          "page": { "type": "integer", "minimum": 1 },
+          "width": { "description": "Points.", "type": "number" },
+          "height": { "description": "Points.", "type": "number" },
+          "kind": { "enum": ["prose", "toc", "figure", "parts_list", "index", "form", "blank", "withheld"] },
+          "image": { "description": "Relative to the bundle folder. null for a withheld page.", "type": ["string", "null"] },
+          "public": { "type": "boolean" },
+          "reason": { "description": "Why the page is withheld.", "type": "string" }
+        }
+      }
+    },
+    "block_counts": { "type": "object", "additionalProperties": { "type": "integer" } }
+  }
+}

@@ -1,0 +1,47 @@
+# What a person has to say about this manual. Everything else is read from the PDF.
+document_id = "tm-9-6115-672-24p"
+family = "military-parts-catalog"
+title = "Unit, Direct Support and General Support Maintenance Repair Parts and Special Tools List: Generator Set, Skid Mounted, Tactical Quiet, 60 kW, 50/60 and 400 Hz"
+short_title = "60 kW Tactical Quiet Generator parts catalog"
+revision = "2000-08-15"
+revision_label = "15 August 2000"
+published = 2000-08-15
+sha256 = "c8c551564feae93d"
+publisher = "Departments of the Army and the Air Force and Headquarters, Marine Corps"
+header_bottom = 84
+
+[[identifiers]]
+system = "Army TM"
+value = "9-6115-672-24P"
+[[identifiers]]
+system = "Air Force TO"
+value = "35C2-3-444-34"
+[[identifiers]]
+system = "Marine Corps TM"
+value = "09244A/09245A-24P/3"
+
+[[equipment]]
+model = "MEP-806B"
+nsn = "6115-01-462-0291"
+eic = "GGW"
+usable_on_code = "LTV"
+description = "Generator Set, Skid Mounted, Tactical Quiet, 60 KW, 50/60 Hz"
+[[equipment]]
+model = "MEP-816B"
+nsn = "6115-01-462-0292"
+eic = "GGX"
+usable_on_code = "LTW"
+description = "Generator Set, Skid Mounted, Tactical Quiet, 60 KW, 400 Hz"
+
+[rights]
+status = "public_domain"
+basis = "US government work, 17 U.S.C. § 105 (applies in the US)"
+distribution_statement = "Approved for public release; distribution is unlimited."
+
+[pages]
+toc = [5, 12]
+forms = [153, 160]
+
+[[pages.withheld]]
+page = 163
+reason = "Added by the website that shared the scan. Not part of the manual."
