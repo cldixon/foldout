@@ -16,6 +16,7 @@ const ALLOWED_TYPES: [&str; 5] = [
     "application/pdf",
 ];
 
+/// Accepts only the files that the ingested manual names as public.
 pub async fn put_asset(
     State(state): State<AppState>,
     Path((manual_id, path)): Path<(String, String)>,
@@ -37,7 +38,7 @@ pub async fn put_asset(
 
     let saved = sqlx::query(
         "INSERT INTO assets (manual_id, path, content_type, sha256, bytes)
-         SELECT id, $2, $3, $4, $5 FROM manuals WHERE id = $1
+         SELECT id, $2, $3, $4, $5 FROM manuals WHERE id = $1 AND $2 = ANY (asset_paths)
          ON CONFLICT (manual_id, path) DO UPDATE SET
              content_type = excluded.content_type, sha256 = excluded.sha256, bytes = excluded.bytes",
     )

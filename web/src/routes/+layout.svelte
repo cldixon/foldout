@@ -43,6 +43,7 @@
 	form {
 		display: flex;
 		flex: 1;
+		min-width: 0;
 		gap: 0.5rem;
 		max-width: 36rem;
 	}
@@ -67,7 +68,7 @@
 	}
 
 	main {
-		max-width: 60rem;
+		max-width: 90rem;
 		margin: 0 auto;
 		padding: 2rem 1.5rem 4rem;
 	}

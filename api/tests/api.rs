@@ -40,35 +40,79 @@ async fn ingest(app: &Router, bundle: &Value) -> (StatusCode, Value) {
     send(app, request).await
 }
 
-fn block(
-    id: &str,
-    kind: &str,
-    parent: Option<&str>,
-    order: i32,
-    text: &str,
-    links: Value,
-) -> Value {
+fn block(id: &str, key: &str, kind: &str, parent: Option<&str>, order: i32, text: &str) -> Value {
     json!({
         "annotation": {
-            "id": id, "type": kind, "parent_id": parent, "order": order,
-            "anchor": { "page": 29, "bbox": [0, 0, 10, 10] }, "links": links,
+            "block_id": id, "document_id": "tm-1", "key": key, "type": kind, "parent_id": parent,
+            "order": order, "anchor": { "page": 29, "bbox": [0, order, 10, 10] }, "links": [],
+            "data": {}, "public": true,
         },
         "content": { "block_id": id, "tenant_id": "open_library", "text": text },
     })
 }
 
 fn bundle(visibility: &str) -> Value {
+    let mut blocks = vec![
+        block("sec", "group-01", "section", None, 0, "Battery cables"),
+        block("fig", "fig-3", "figure", Some("sec"), 0, "Figure 3"),
+        block(
+            "sheet",
+            "fig-3/sheet-1",
+            "figure_sheet",
+            Some("fig"),
+            0,
+            "Sheet 1",
+        ),
+        block(
+            "call",
+            "fig-3/sheet-1/callout-1",
+            "callout",
+            Some("sheet"),
+            0,
+            "1",
+        ),
+        block(
+            "list",
+            "fig-3/parts",
+            "parts_list",
+            Some("sec"),
+            1,
+            "FIGURE 3",
+        ),
+        block(
+            "row1",
+            "fig-3/parts/1",
+            "part_row",
+            Some("list"),
+            0,
+            "1 88-21210 CABLE, battery",
+        ),
+        block(
+            "row2",
+            "fig-3/parts/2",
+            "part_row",
+            Some("list"),
+            1,
+            "2 MS25036-153 LUG, terminal",
+        ),
+    ];
+    blocks[2]["annotation"]["data"] = json!({ "image": "figures/3.svg" });
+    blocks[3]["annotation"]["links"] = json!([{ "type": "callout", "target": "row1" }]);
+    blocks[5]["annotation"]["data"] =
+        json!({ "part_number": "88-21210", "nsns": ["6150-01-414-9801"] });
+    blocks[6]["annotation"]["data"] = json!({ "part_number": "MS25036-153", "nsns": [] });
+    blocks[6]["annotation"]["links"] =
+        json!([{ "type": "made_from", "target": null, "ref": "item 9" }]);
     json!({
-        "manual": { "id": "tm-1", "title": "Generator parts", "visibility": visibility,
-                    "license": "public domain", "page_count": 162 },
-        "blocks": [
-            block("sec", "section", None, 0, "Battery cables", json!([])),
-            block("fig", "figure", Some("sec"), 1, "Figure 3", json!([])),
-            block("row1", "part_row", Some("sec"), 2, "CABLE, battery 88-21210",
-                  json!([{ "type": "callout", "target": "fig" }])),
-            block("row2", "part_row", Some("sec"), 3, "LUG, terminal MS25036-153",
-                  json!([{ "type": "callout", "target": "nowhere" }])),
-        ],
+        "document": {
+            "document_id": "tm-1", "title": "Generator parts", "revision": "2000-08-15",
+            "source": { "visibility": visibility, "page_count": 162 },
+            "pages": [
+                { "page": 29, "image": "pages/29.png", "public": true },
+                { "page": 30, "image": "pages/30.png", "public": false },
+            ],
+        },
+        "blocks": blocks,
     })
 }
 
@@ -77,37 +121,70 @@ async fn serves_what_was_ingested(pool: PgPool) {
     let app = app(pool);
     let (status, report) = ingest(&app, &bundle("public")).await;
     assert_eq!(status, StatusCode::OK, "{report}");
-    assert_eq!(report["blocks"], 4);
-    assert_eq!(report["dangling_links"], 1);
+    assert_eq!(report["blocks"], 7);
+    assert_eq!(report["unmatched_links"], 1);
 
     // A second ingest replaces the first.
     assert_eq!(ingest(&app, &bundle("public")).await.0, StatusCode::OK);
     let (_, manuals) = get(&app, "/v1/manuals").await;
-    assert_eq!(manuals[0]["block_count"], 4);
+    assert_eq!(manuals.as_array().unwrap().len(), 1);
 
     let (_, rows) = get(&app, "/v1/manuals/tm-1/blocks?page=29&type=part_row").await;
     assert_eq!(rows.as_array().unwrap().len(), 2);
 
-    let (_, figure) = get(&app, "/v1/blocks/fig").await;
-    assert_eq!(figure["ancestors"][0]["annotation"]["id"], "sec");
-    assert_eq!(figure["links"][0]["direction"], "in");
-    assert_eq!(figure["links"][0]["block_id"], "row1");
+    let (_, row) = get(&app, "/v1/blocks/row1").await;
+    assert_eq!(row["ancestors"][0]["annotation"]["block_id"], "sec");
+    assert_eq!(row["ancestors"][1]["annotation"]["block_id"], "list");
+    assert_eq!(row["links"][0]["direction"], "in");
+    assert_eq!(row["links"][0]["annotation"]["block_id"], "call");
 
     let (_, row) = get(&app, "/v1/blocks/row2").await;
-    assert_eq!(row["links"][0]["block_id"], "nowhere");
+    assert_eq!(row["links"][0]["ref"], "item 9");
     assert_eq!(row["links"][0]["annotation"], Value::Null);
+
+    let (_, sheet) = get(&app, "/v1/manuals/tm-1/figures/3/sheets/1").await;
+    assert_eq!(
+        sheet["callouts"][0]["annotation"]["links"][0]["target"],
+        "row1"
+    );
+    assert_eq!(sheet["part_rows"].as_array().unwrap().len(), 2);
+    let missing = get(&app, "/v1/manuals/tm-1/figures/3/sheets/2").await;
+    assert_eq!(missing.0, StatusCode::NOT_FOUND);
+}
+
+#[sqlx::test]
+async fn hides_withheld_blocks(pool: PgPool) {
+    let app = app(pool);
+    let mut withheld = bundle("public");
+    withheld["blocks"][5]["annotation"]["public"] = json!(false);
+    ingest(&app, &withheld).await;
+    assert_eq!(get(&app, "/v1/blocks/row1").await.0, StatusCode::NOT_FOUND);
+    assert_eq!(get(&app, "/v1/parts/88-21210").await.1, json!([]));
+    assert_eq!(get(&app, "/v1/search?q=88-21210").await.1, json!([]));
+    let (_, list) = get(&app, "/v1/blocks/list").await;
+    assert_eq!(list["children"].as_array().unwrap().len(), 1);
+    let (_, callout) = get(&app, "/v1/blocks/call").await;
+    assert_eq!(callout["links"], json!([]));
 }
 
 #[sqlx::test]
 async fn finds_part_numbers_with_or_without_dashes(pool: PgPool) {
     let app = app(pool);
     ingest(&app, &bundle("public")).await;
-    for q in ["88-21210", "8821210", "ms25036-153", "MS25036153"] {
+    for q in [
+        "88-21210",
+        "8821210",
+        "ms25036-153",
+        "MS25036153",
+        "6150-01-414-9801",
+    ] {
         let (_, hits) = get(&app, &format!("/v1/search?q={q}")).await;
         assert_eq!(hits[0]["matched"], "identifier", "{q}: {hits}");
         let (_, parts) = get(&app, &format!("/v1/parts/{q}")).await;
         assert_eq!(parts.as_array().unwrap().len(), 1, "{q}");
     }
+    // Part of a number is not that part.
+    assert_eq!(get(&app, "/v1/parts/21210").await.1, json!([]));
     let (_, hits) = get(&app, "/v1/search?q=MS2503").await;
     assert_eq!(hits[0]["matched"], "identifier_prefix");
     let (_, hits) = get(&app, "/v1/search?q=battery%20cable").await;
@@ -153,7 +230,7 @@ async fn rejects_bad_ingests(pool: PgPool) {
     );
 
     let mut cycle = bundle("public");
-    cycle["blocks"][0]["annotation"]["parent_id"] = json!("fig");
+    cycle["blocks"][0]["annotation"]["parent_id"] = json!("list");
     assert_eq!(
         ingest(&app, &cycle).await.0,
         StatusCode::UNPROCESSABLE_ENTITY
@@ -172,12 +249,16 @@ async fn stores_and_revalidates_assets(pool: PgPool) {
     let app = app(pool);
     ingest(&app, &bundle("public")).await;
     let uri = "/v1/manuals/tm-1/assets/pages/29.png";
-    let put = Request::put(uri)
-        .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
-        .header(header::CONTENT_TYPE, "image/png")
-        .body(Body::from("png bytes"))
-        .unwrap();
-    assert_eq!(send(&app, put).await.0, StatusCode::NO_CONTENT);
+    let put = |uri: &str| {
+        Request::put(uri)
+            .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
+            .header(header::CONTENT_TYPE, "image/png")
+            .body(Body::from("png bytes"))
+            .unwrap()
+    };
+    assert_eq!(send(&app, put(uri)).await.0, StatusCode::NO_CONTENT);
+    let withheld = put("/v1/manuals/tm-1/assets/pages/30.png");
+    assert_eq!(send(&app, withheld).await.0, StatusCode::NOT_FOUND);
 
     let response = app
         .clone()
@@ -191,4 +272,10 @@ async fn stores_and_revalidates_assets(pool: PgPool) {
         .body(Body::empty())
         .unwrap();
     assert_eq!(send(&app, cached).await.0, StatusCode::NOT_MODIFIED);
+
+    // An image that the manual no longer offers is removed.
+    let mut withheld = bundle("public");
+    withheld["document"]["pages"][0]["public"] = json!(false);
+    ingest(&app, &withheld).await;
+    assert_eq!(get(&app, uri).await.0, StatusCode::NOT_FOUND);
 }

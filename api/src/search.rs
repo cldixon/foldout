@@ -21,7 +21,6 @@ pub struct SearchQuery {
 
 #[derive(FromRow)]
 struct Row {
-    manual_id: String,
     manual_title: String,
     annotation: Value,
     content: Value,
@@ -31,7 +30,6 @@ struct Row {
 
 #[derive(Serialize)]
 pub struct Hit {
-    manual_id: String,
     manual_title: String,
     annotation: Value,
     content: Value,
@@ -46,8 +44,9 @@ struct Segment {
     hit: bool,
 }
 
-/// Exact part numbers and codes come first, then ones that start with the
-/// query, then full-text matches by rank.
+/// Exact part and stock numbers come first, then other exact codes, then codes
+/// that start with the query, then full-text matches. In each group, parts-list
+/// rows come before the index entries that repeat them.
 pub async fn search(
     State(state): State<AppState>,
     Query(query): Query<SearchQuery>,
@@ -61,32 +60,30 @@ pub async fn search(
 
     let rows: Vec<Row> = sqlx::query_as(
         "WITH hits AS (
-             SELECT block_id, 0 AS tier, 0::real AS rank FROM identifiers
-             WHERE tenant_id = $2 AND normalized = $3
+             SELECT block_id, CASE WHEN kind = 'text' THEN 1 ELSE 0 END AS tier, 0::real AS rank
+             FROM identifiers WHERE tenant_id = $2 AND normalized = $3
              UNION ALL
-             SELECT block_id, 1, 0 FROM identifiers
+             SELECT block_id, 2, 0 FROM identifiers
              WHERE tenant_id = $2 AND normalized LIKE $3 || '%'
              UNION ALL
-             SELECT block_id, 2, ts_rank_cd(search, websearch_to_tsquery('english', $1), 1)
+             SELECT block_id, 3, ts_rank_cd(search, websearch_to_tsquery('english', $1), 1)
              FROM block_contents
              WHERE tenant_id = $2 AND search @@ websearch_to_tsquery('english', $1)
          ), best AS (
              SELECT block_id, min(tier) AS tier, max(rank) AS rank FROM hits GROUP BY block_id
          ), top AS (
-             SELECT m.id AS manual_id, m.title AS manual_title, b.id, b.annotation, b.page, b.ord,
-                    best.tier, best.rank
-             FROM best
-             JOIN blocks b ON b.id = best.block_id
-             JOIN manuals m ON m.id = b.manual_id AND m.visibility = 'public'
-             WHERE $4::text IS NULL OR m.id = $4
-             ORDER BY best.tier, best.rank DESC, m.id, b.page, b.ord
-             LIMIT $5
+             SELECT b.*, best.tier, best.rank,
+                    row_number() OVER (ORDER BY best.tier, b.type <> 'part_row', best.rank DESC,
+                                                b.manual_id, b.page, b.ord) AS place
+             FROM best JOIN open_blocks b ON b.id = best.block_id
+             WHERE ($4::text IS NULL OR b.manual_id = $4) AND b.type <> 'callout'
+             ORDER BY place LIMIT $5
          )
-         SELECT top.manual_id, top.manual_title, top.annotation, c.content,
-                ts_headline('english', c.search_text, websearch_to_tsquery('english', $1), $6) AS snippet,
-                (ARRAY['identifier', 'identifier_prefix', 'text'])[top.tier + 1] AS matched
-         FROM top JOIN block_contents c ON c.block_id = top.id AND c.tenant_id = $2
-         ORDER BY top.tier, top.rank DESC, top.manual_id, top.page, top.ord",
+         SELECT m.title AS manual_title, top.annotation, top.content,
+                ts_headline('english', top.search_text, websearch_to_tsquery('english', $1), $6) AS snippet,
+                (ARRAY['identifier', 'identifier', 'identifier_prefix', 'text'])[top.tier + 1] AS matched
+         FROM top JOIN manuals m ON m.id = top.manual_id
+         ORDER BY top.place",
     )
     .bind(q)
     .bind(OPEN_LIBRARY)
@@ -103,7 +100,6 @@ pub async fn search(
 impl From<Row> for Hit {
     fn from(row: Row) -> Self {
         Self {
-            manual_id: row.manual_id,
             manual_title: row.manual_title,
             annotation: row.annotation,
             content: row.content,
@@ -130,25 +126,24 @@ fn segments(snippet: &str) -> Vec<Segment> {
 
 #[derive(Serialize, FromRow)]
 pub struct PartMatch {
-    manual_id: String,
     manual_title: String,
     annotation: Value,
     content: Value,
 }
 
-/// Every parts-list row that carries this part number, however it is punctuated.
+/// Every parts-list row with this part number or national stock number, however
+/// it is punctuated.
 pub async fn resolve_part(
     State(state): State<AppState>,
     Path(number): Path<String>,
 ) -> Result<Json<Vec<PartMatch>>, ApiError> {
     let rows = sqlx::query_as(
-        "SELECT m.id AS manual_id, m.title AS manual_title, b.annotation, c.content
+        "SELECT DISTINCT m.title AS manual_title, b.annotation, b.content, b.manual_id, b.page, b.ord
          FROM identifiers i
-         JOIN blocks b ON b.id = i.block_id AND b.type = 'part_row'
-         JOIN manuals m ON m.id = b.manual_id AND m.visibility = 'public'
-         JOIN block_contents c ON c.block_id = b.id AND c.tenant_id = i.tenant_id
-         WHERE i.tenant_id = $1 AND i.normalized = $2
-         ORDER BY m.id, b.page, b.ord LIMIT 200",
+         JOIN open_blocks b ON b.id = i.block_id AND b.type = 'part_row'
+         JOIN manuals m ON m.id = b.manual_id
+         WHERE i.tenant_id = $1 AND i.kind IN ('part_number', 'nsn') AND i.normalized = $2
+         ORDER BY b.manual_id, b.page, b.ord LIMIT 200",
     )
     .bind(OPEN_LIBRARY)
     .bind(identifiers::normalize(&number))

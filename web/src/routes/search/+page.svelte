@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { blockName, typeLabel } from '#lib/blocks.ts';
+	import { blockName, pageHref, typeLabel } from '#lib/blocks.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -15,9 +15,9 @@
 {/if}
 
 <ol>
-	{#each data.hits as hit (hit.annotation.id)}
+	{#each data.hits as hit (hit.annotation.block_id)}
 		<li>
-			<a href={resolve('/blocks/[id]', { id: hit.annotation.id })}>
+			<a href={resolve('/blocks/[id]', { id: hit.annotation.block_id })}>
 				{blockName(hit.annotation, hit.content)}
 			</a>
 			<div>
@@ -25,8 +25,8 @@
 						>{:else}{part.text}{/if}{/each}
 			</div>
 			<div class="muted">
-				{typeLabel(hit.annotation.type)} in {hit.manual_title}{#if hit.annotation.anchor},
-					page {hit.annotation.anchor.page}{/if}
+				{typeLabel(hit.annotation.type)} in {hit.manual_title},
+				<a href={pageHref(hit.annotation)}>page {hit.annotation.anchor.page}</a>
 			</div>
 		</li>
 	{/each}
@@ -42,6 +42,7 @@
 	li {
 		padding: 1rem 0;
 		border-top: 1px solid var(--line);
+		max-width: 60rem;
 		overflow-wrap: anywhere;
 	}
 </style>

@@ -1,36 +1,27 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { blockText, typeLabel } from '#lib/blocks.ts';
+	import { typeLabel } from '#lib/blocks.ts';
 	import type { Block } from '#lib/types.ts';
 
 	let { block }: { block: Block } = $props();
 
-	const text = $derived(blockText(block.content));
+	const text = $derived(block.content?.text || block.annotation.data.title);
 </script>
 
 <article data-type={block.annotation.type}>
-	<a class="type" href={resolve('/blocks/[id]', { id: block.annotation.id })}>
+	<a class="type" href={resolve('/blocks/[id]', { id: block.annotation.block_id })}>
 		{typeLabel(block.annotation.type)}
 	</a>
-	{#if text}
-		<p>{text}</p>
-	{:else}
-		<p class="muted">No text</p>
-	{/if}
+	<p>{text}</p>
 </article>
 
 <style>
 	article {
-		display: grid;
-		grid-template-columns: 7rem minmax(0, 1fr);
-		gap: 1rem;
-		padding: 0.625rem 0;
-		border-bottom: 1px solid var(--line);
+		padding: 0.5rem 0.75rem;
 	}
 
 	.type {
 		font-size: 0.8125rem;
-		line-height: 1.5rem;
 		text-decoration: none;
 	}
 
@@ -45,19 +36,14 @@
 	}
 
 	[data-type='section'] p,
-	[data-type='figure'] p {
+	[data-type='figure'] p,
+	[data-type='parts_list'] p {
 		font-weight: 600;
 	}
 
-	[data-type='part_row'] p {
+	[data-type='part_row'] p,
+	[data-type='index_entry'] p {
 		font-family: var(--mono);
-		font-size: 0.875rem;
-	}
-
-	@media (max-width: 40rem) {
-		article {
-			grid-template-columns: 1fr;
-			gap: 0;
-		}
+		font-size: 0.8125rem;
 	}
 </style>

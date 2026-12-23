@@ -1,32 +1,84 @@
-/** What the parser decided about a block. */
-export interface Annotation {
-	id: string;
+// The shapes in /schema, limited to the fields that the site uses.
+
+/** Left, top, right, bottom in PDF points, from the top left of the page. */
+export type Bbox = [number, number, number, number];
+
+export interface Anchor {
+	page: number;
+	bbox: Bbox;
+}
+
+export interface Link {
 	type: string;
-	parent_id?: string | null;
-	order: number;
-	anchor?: { page: number; bbox?: [number, number, number, number] } | null;
-	links?: { type: string; target: string }[];
-	trust?: string;
+	/** Null when the manual refers to something that was not found. */
+	target: string | null;
+	ref?: string;
 }
 
-/** The manual's own words. Each block type adds its own fields. */
-export interface Content {
+/** What the parser decided about a block. `data` depends on the type. */
+export interface Annotation<Data = Record<string, unknown>> {
 	block_id: string;
-	tenant_id: string;
-	text?: string | null;
-	[field: string]: unknown;
+	document_id: string;
+	key: string;
+	type: string;
+	anchor: Anchor;
+	continued?: Anchor[];
+	links: Link[];
+	data: Data;
 }
 
-export interface Block {
-	manual_id: string;
-	annotation: Annotation;
+/** The manual's own words. */
+export interface Content {
+	text: string;
+	fields?: { description?: string; notes?: string[] };
+}
+
+export interface Block<Data = Record<string, unknown>> {
+	annotation: Annotation<Data>;
 	content: Content | null;
+}
+
+export interface FigureData {
+	figure: string;
+	title: string;
+	sheets: number;
+}
+
+export interface SheetData {
+	figure: string;
+	sheet: number;
+	sheets: number;
+	image: string;
+	view_box: Bbox;
+}
+
+export interface CalloutData {
+	item: string;
+	part_of: boolean;
+	targets: { point: [number, number] }[];
+}
+
+export interface PartRowData {
+	item: string;
+	indent: number;
+	quantity: string | null;
+	part_number: string;
+	cagec: string;
+	nsns: string[];
+	usable_on?: string[];
+}
+
+export interface FigureSheet {
+	figure: Block<FigureData>;
+	sheet: Block<SheetData>;
+	callouts: Block<CalloutData>[];
+	part_rows: Block<PartRowData>[];
 }
 
 export interface ResolvedLink {
 	type: string;
 	direction: 'in' | 'out';
-	block_id: string;
+	ref: string | null;
 	annotation: Annotation | null;
 	content: Content | null;
 }
@@ -37,18 +89,34 @@ export interface BlockDetail extends Block {
 	links: ResolvedLink[];
 }
 
-export interface Manual {
+export interface PageInfo {
+	page: number;
+	width: number;
+	height: number;
+	image: string | null;
+	public: boolean;
+	reason?: string;
+}
+
+export interface ManualSummary {
 	id: string;
-	title: string;
-	revision: string | null;
-	license: string;
-	source_url: string | null;
-	page_count: number | null;
-	block_count: number;
+	document: {
+		title: string;
+		short_title?: string;
+		revision: string;
+		revision_label?: string;
+		publisher?: string;
+		identifiers: { system: string; value: string }[];
+		source: { page_count: number };
+		rights: { status: string; basis?: string; distribution_statement?: string };
+	};
+}
+
+export interface Manual extends ManualSummary {
+	document: ManualSummary['document'] & { pages: PageInfo[] };
 }
 
 export interface SearchHit extends Block {
-	content: Content;
 	manual_title: string;
 	snippet: { text: string; hit: boolean }[];
 	matched: 'identifier' | 'identifier_prefix' | 'text';

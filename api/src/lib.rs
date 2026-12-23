@@ -60,6 +60,10 @@ pub fn router(state: AppState) -> Router {
         .route("/v1/manuals", get(read::list_manuals))
         .route("/v1/manuals/{id}", get(read::get_manual))
         .route("/v1/manuals/{id}/blocks", get(read::list_blocks))
+        .route(
+            "/v1/manuals/{id}/figures/{figure}/sheets/{sheet}",
+            get(read::get_figure_sheet),
+        )
         .route("/v1/blocks/{id}", get(read::get_block))
         .route("/v1/search", get(search::search))
         .route("/v1/parts/{number}", get(search::resolve_part));

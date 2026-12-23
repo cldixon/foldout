@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { manualName } from '#lib/blocks.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -15,10 +16,10 @@
 	<ul>
 		{#each data.manuals as manual (manual.id)}
 			<li>
-				<a href={resolve('/manuals/[id]', { id: manual.id })}>{manual.title}</a>
+				<a href={resolve('/manuals/[id]', { id: manual.id })}>{manualName(manual)}</a>
 				<div class="muted">
-					{manual.id}{#if manual.page_count}, {manual.page_count} pages{/if},
-					{manual.block_count.toLocaleString('en-US')} blocks
+					{manual.document.identifiers.map((i) => `${i.system} ${i.value}`).join(', ')}.
+					{manual.document.source.page_count} pages.
 				</div>
 			</li>
 		{/each}
