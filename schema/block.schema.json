@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cldixon/foldout/schema/block.schema.json",
+  "title": "Block",
+  "description": "One line of blocks.ndjson. `annotation` is what the parser decided about the manual. `content` is the manual's own wording, held per tenant.",
+  "type": "object",
+  "required": ["annotation", "content"],
+  "additionalProperties": false,
+  "properties": {
+    "annotation": { "$ref": "#/$defs/annotation" },
+    "content": { "$ref": "#/$defs/content" }
+  },
+  "$defs": {
+    "block_id": { "type": "string", "pattern": "^blk_[0-9a-f]{20}$" },
+    "bbox": {
+      "description": "[left, top, right, bottom] in PDF points, origin at the top left of the page.",
+      "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4
+    },
+    "anchor": {
+      "type": "object",
+      "required": ["page", "bbox"],
+      "additionalProperties": false,
+      "properties": {
+        "page": { "description": "PDF page number, from 1.", "type": "integer", "minimum": 1 },
+        "bbox": { "$ref": "#/$defs/bbox" }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": ["type", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "callout: number on a drawing <-> its parts row. component_of: part -> the assembly it belongs to. breakdown: row -> the figure that breaks it down. made_from: row -> its bulk material. index: index entry -> parts row. contents: table of contents entry -> figure or group.",
+          "enum": ["callout", "component_of", "breakdown", "made_from", "index", "contents"]
+        },
+        "target": {
+          "description": "null when the manual refers to something that was not found. `ref` then says what.",
+          "oneOf": [{ "$ref": "#/$defs/block_id" }, { "type": "null" }]
+        },
+        "ref": { "description": "The reference as the manual gives it.", "type": "string" }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "required": ["block_id", "document_id", "revision", "key", "type", "parent_id", "order", "anchor", "links", "data", "content_hash", "trust", "public"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "description": "Unique across all documents and revisions. Derived from document_id, revision and key, so parsing again gives the same id.", "$ref": "#/$defs/block_id" },
+        "document_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "revision": { "type": "string" },
+        "key": { "description": "Readable address inside the document, such as fig-5/parts/14. Use it to match blocks between revisions.", "type": "string" },
+        "type": { "enum": ["section", "paragraph", "form", "toc_entry", "figure", "figure_sheet", "callout", "parts_list", "part_row", "index", "index_entry"] },
+        "parent_id": { "oneOf": [{ "$ref": "#/$defs/block_id" }, { "type": "null" }] },
+        "order": { "description": "Position among siblings, from 0.", "type": "integer", "minimum": 0 },
+        "anchor": { "$ref": "#/$defs/anchor" },
+        "continued": { "description": "Further anchors, for a block that runs over a page break or a heading that is repeated.", "type": "array", "items": { "$ref": "#/$defs/anchor" } },
+        "links": { "type": "array", "items": { "$ref": "#/$defs/link" } },
+        "data": { "description": "Facts, shaped by type.", "type": "object" },
+        "content_hash": { "description": "SHA-256 of content.text.", "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "trust": { "enum": ["ai_parsed", "human_verified", "manufacturer_published"] },
+        "public": { "description": "false: never serve this block outside a private workspace.", "type": "boolean" },
+        "rights_note": { "description": "Why a block is not public.", "type": "string" }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "section" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/section" } } } },
+        { "if": { "properties": { "type": { "const": "index" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/section" } } } },
+        { "if": { "properties": { "type": { "const": "paragraph" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/paragraph" } } } },
+        { "if": { "properties": { "type": { "const": "toc_entry" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/toc_entry" } } } },
+        { "if": { "properties": { "type": { "const": "figure" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/figure" } } } },
+        { "if": { "properties": { "type": { "const": "figure_sheet" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/figure_sheet" } } } },
+        { "if": { "properties": { "type": { "const": "callout" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/callout" } } } },
+        { "if": { "properties": { "type": { "const": "parts_list" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/parts_list" } } } },
+        { "if": { "properties": { "type": { "const": "part_row" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/part_row" } } } },
+        { "if": { "properties": { "type": { "const": "index_entry" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/index_entry" } } } }
+      ]
+    },
+    "content": {
+      "type": "object",
+      "required": ["block_id", "tenant_id", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "$ref": "#/$defs/block_id" },
+        "tenant_id": { "type": "string" },
+        "text": { "description": "The text as printed. Empty for a grouping the manual implies but does not print.", "type": "string" },
+        "fields": {
+          "description": "The same wording split up, for a part_row.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "description": { "description": "Without the leading dots, dot leader and quantity.", "type": "string" },
+            "notes": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "figure_number": { "description": "As printed. BULK is the bulk materials list, which has no drawing.", "type": "string", "pattern": "^(\\d+|BULK)$" },
+    "nsn": { "description": "National stock number.", "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{3}-\\d{4}$" },
+    "section": {
+      "type": "object",
+      "required": ["level"],
+      "additionalProperties": false,
+      "properties": {
+        "level": { "type": "integer", "minimum": 0 },
+        "title": { "type": "string" },
+        "group": { "description": "Functional group code.", "type": "string" },
+        "implied": { "description": "true when the manual does not print this heading. Do not highlight its anchor.", "type": "boolean" }
+      }
+    },
+    "paragraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "columns": { "description": "The text is set in columns. Lines are kept, with ' | ' between columns.", "type": "boolean" },
+        "emphasis": { "description": "Printed in bold.", "type": "boolean" }
+      }
+    },
+    "toc_entry": {
+      "type": "object",
+      "required": ["kind", "number", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["group", "figure", "index"] },
+        "number": { "type": "string" },
+        "title": { "type": "string" },
+        "folio": { "description": "Printed page number.", "type": "string" },
+        "no_parts": { "description": "The manual lists no parts for this group.", "type": "boolean" }
+      }
+    },
+    "figure": {
+      "type": "object",
+      "required": ["figure", "title", "sheets"],
+      "additionalProperties": false,
+      "properties": {
+        "figure": { "$ref": "#/$defs/figure_number" },
+        "title": { "type": "string" },
+        "sheets": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "figure_sheet": {
+      "type": "object",
+      "required": ["figure", "sheet", "sheets", "image", "view_box", "labels"],
+      "additionalProperties": false,
+      "properties": {
+        "figure": { "$ref": "#/$defs/figure_number" },
+        "sheet": { "type": "integer", "minimum": 1 },
+        "sheets": { "type": "integer", "minimum": 1 },
+        "image": { "description": "SVG of the whole page, relative to the bundle folder.", "type": "string" },
+        "view_box": { "description": "Every bbox and point on this page is in these units, so callouts overlay the SVG directly.", "$ref": "#/$defs/bbox" },
+        "labels": {
+          "description": "Other words on the drawing, such as view letters and TO SHEET 2.",
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["text", "bbox"], "additionalProperties": false,
+            "properties": { "text": { "type": "string" }, "bbox": { "$ref": "#/$defs/bbox" } }
+          }
+        }
+      }
+    },
+    "callout": {
+      "type": "object",
+      "required": ["item", "part_of", "reference", "targets"],
+      "additionalProperties": false,
+      "properties": {
+        "item": { "type": "string" },
+        "part_of": { "description": "Printed as P/O: this points at a piece supplied as part of the item.", "type": "boolean" },
+        "reference": { "description": "Printed as REF: shown for orientation, listed elsewhere.", "type": "boolean" },
+        "targets": {
+          "description": "Where the leader lines end on the drawing.",
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["point", "arrow"], "additionalProperties": false,
+            "properties": {
+              "point": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+              "arrow": { "description": "false when the line has no arrowhead, which makes the end less certain.", "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "parts_list": {
+      "type": "object",
+      "required": ["figure", "title"],
+      "additionalProperties": false,
+      "properties": { "figure": { "$ref": "#/$defs/figure_number" }, "title": { "type": "string" } }
+    },
+    "part_row": {
+      "type": "object",
+      "required": ["figure", "item", "indent", "quantity", "part_number", "part_number_normalized", "cagec", "nsns", "smr"],
+      "additionalProperties": false,
+      "properties": {
+        "figure": { "$ref": "#/$defs/figure_number" },
+        "item": { "description": "Not unique in a figure: one item can have a row per equipment model.", "type": "string" },
+        "indent": { "description": "Leading dots in the description. A row belongs to the nearest row above with one dot fewer.", "type": "integer", "minimum": 0 },
+        "quantity": { "description": "A count, V (varies), REF (listed elsewhere) or AR (as required).", "type": ["string", "null"], "pattern": "^(\\d+|V|REF|AR)$" },
+        "part_number": { "type": "string" },
+        "part_number_normalized": { "description": "Uppercase letters and digits only, for search.", "type": "string" },
+        "cagec": { "description": "Manufacturer code (Commercial and Government Entity).", "type": "string" },
+        "nsns": { "description": "From the part number index, only where its part number and manufacturer code match this row.", "type": "array", "items": { "$ref": "#/$defs/nsn" } },
+        "smr": {
+          "description": "Source, maintenance and recoverability codes by service.",
+          "type": "object", "required": ["army", "air_force", "usmc"], "additionalProperties": false,
+          "properties": { "army": { "type": "string" }, "air_force": { "type": "string" }, "usmc": { "type": "string" } }
+        },
+        "usable_on": { "description": "Usable-on codes. Absent means every model. See equipment in document.json.", "type": "array", "items": { "type": "string" } },
+        "see_figure": { "type": "string" },
+        "make_from": {
+          "type": "object", "required": ["part_number", "cagec"], "additionalProperties": false,
+          "properties": { "part_number": { "type": "string" }, "cagec": { "type": "string" }, "amount": { "type": "string" } }
+        }
+      }
+    },
+    "index_entry": {
+      "type": "object",
+      "required": ["index", "nsn", "refs", "complete"],
+      "additionalProperties": false,
+      "properties": {
+        "index": { "enum": ["nsn", "part_number"] },
+        "nsn": { "oneOf": [{ "$ref": "#/$defs/nsn" }, { "type": "null" }] },
+        "cagec": { "type": "string" },
+        "part_number": { "type": "string" },
+        "part_number_normalized": { "type": "string" },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["figure", "item"], "additionalProperties": false,
+            "properties": { "figure": { "$ref": "#/$defs/figure_number" }, "item": { "type": "string" } }
+          }
+        },
+        "complete": { "type": "boolean" }
+      }
+    }
+  }
+}

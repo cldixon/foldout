@@ -1,0 +1,587 @@
+[
+  {
+    "check": "items_in_sequence",
+    "description": "Item numbers in each parts list run in order",
+    "checked": 848,
+    "passed": 848,
+    "issues": []
+  },
+  {
+    "check": "row_is_complete",
+    "description": "Every parts row has a manufacturer code, part number, quantity and valid SMR codes",
+    "checked": 848,
+    "passed": 848,
+    "issues": []
+  },
+  {
+    "check": "callout_has_row",
+    "description": "Every callout number on a drawing has a row in that figure's parts list",
+    "checked": 1593,
+    "passed": 1592,
+    "issues": [
+      {
+        "message": "no item 138 in the figure 4 parts list",
+        "page": 38,
+        "block_id": "blk_67efd034320e98415b03",
+        "key": "fig-4/sheet-9/callout-138"
+      }
+    ]
+  },
+  {
+    "check": "row_has_callout",
+    "description": "Every parts row is called out on at least one sheet",
+    "checked": 834,
+    "passed": 823,
+    "issues": [
+      {
+        "message": "item 66 is not called out on any sheet of figure 4",
+        "page": 43,
+        "block_id": "blk_b8bf4179e704a974d425",
+        "key": "fig-4/parts/66"
+      },
+      {
+        "message": "item 93 is not called out on any sheet of figure 4",
+        "page": 43,
+        "block_id": "blk_81178696f5d066feb234",
+        "key": "fig-4/parts/93"
+      },
+      {
+        "message": "item 11 is not called out on any sheet of figure 6",
+        "page": 63,
+        "block_id": "blk_60309d33e29e99ed5093",
+        "key": "fig-6/parts/11"
+      },
+      {
+        "message": "item 12 is not called out on any sheet of figure 6",
+        "page": 63,
+        "block_id": "blk_47e970ecb93966c17c98",
+        "key": "fig-6/parts/12"
+      },
+      {
+        "message": "item 16 is not called out on any sheet of figure 6",
+        "page": 63,
+        "block_id": "blk_d17c6f81e89ec128fa49",
+        "key": "fig-6/parts/16"
+      },
+      {
+        "message": "item 66 is not called out on any sheet of figure 10",
+        "page": 78,
+        "block_id": "blk_bd8e3b8c01906042b3c7",
+        "key": "fig-10/parts/66"
+      },
+      {
+        "message": "item 21 is not called out on any sheet of figure 15",
+        "page": 99,
+        "block_id": "blk_de45e476b0ab78b741c9",
+        "key": "fig-15/parts/21"
+      },
+      {
+        "message": "item 22 is not called out on any sheet of figure 15",
+        "page": 99,
+        "block_id": "blk_c83ba6c52642af5066a5",
+        "key": "fig-15/parts/22"
+      },
+      {
+        "message": "item 24 is not called out on any sheet of figure 17",
+        "page": 103,
+        "block_id": "blk_61bd7afecf7bf7b1241f",
+        "key": "fig-17/parts/24"
+      },
+      {
+        "message": "item 25 is not called out on any sheet of figure 17",
+        "page": 103,
+        "block_id": "blk_9b78940dce56a44ad247",
+        "key": "fig-17/parts/25"
+      },
+      {
+        "message": "item 37 is not called out on any sheet of figure 19",
+        "page": 111,
+        "block_id": "blk_7184b063c5020942c4b0",
+        "key": "fig-19/parts/37"
+      }
+    ]
+  },
+  {
+    "check": "callout_reaches_drawing",
+    "description": "Every callout has a leader line to a point on the drawing",
+    "checked": 1593,
+    "passed": 1593,
+    "issues": []
+  },
+  {
+    "check": "sheets_are_complete",
+    "description": "Every sheet of every figure was found",
+    "checked": 25,
+    "passed": 25,
+    "issues": []
+  },
+  {
+    "check": "row_in_part_index",
+    "description": "Every parts row matches the part number index at the back of the manual",
+    "checked": 848,
+    "passed": 802,
+    "issues": [
+      {
+        "message": "parts list says A52425-1 (4U407); part number index says A52425-1 (58536)",
+        "page": 27,
+        "block_id": "blk_594908b40d974769c7a9",
+        "key": "fig-2/parts/2",
+        "index_block_ids": [
+          "blk_13ff978fc941f953e691"
+        ]
+      },
+      {
+        "message": "parts list says A52425-2 (4U407); part number index says AA-52425-2 (58536)",
+        "page": 27,
+        "block_id": "blk_cc2c6c7190dfa1b88045",
+        "key": "fig-2/parts/4",
+        "index_block_ids": [
+          "blk_b29c438796f76331ae57"
+        ]
+      },
+      {
+        "message": "parts list says 88-21683 (19207); part number index says 88-21683 (30554)",
+        "page": 27,
+        "block_id": "blk_09ecb38d12de9bc462df",
+        "key": "fig-2/parts/10",
+        "index_block_ids": [
+          "blk_c1512ac97fa927cc4c39"
+        ]
+      },
+      {
+        "message": "parts list says C7931-1032-38 (78553); part number index says C7931-1032-3B (78553)",
+        "page": 41,
+        "block_id": "blk_eb8d03297c143d64ed8d",
+        "key": "fig-4/parts/5",
+        "index_block_ids": [
+          "blk_530848c67f0f01d3c307"
+        ]
+      },
+      {
+        "message": "parts list says 122NN-2500-060A (11897); part number index says MS21266-2N (96906)",
+        "page": 42,
+        "block_id": "blk_60856059337939a1a652",
+        "key": "fig-4/parts/36",
+        "index_block_ids": [
+          "blk_ec3e1f029ed835ae39be"
+        ]
+      },
+      {
+        "message": "parts list says P-15121-5 (45722); part number index says P-15121-20 (45722)",
+        "page": 45,
+        "block_id": "blk_c1caa5a9de6265eff519",
+        "key": "fig-4/parts/134",
+        "index_block_ids": [
+          "blk_615c5536a9cc4c2825da"
+        ]
+      },
+      {
+        "message": "parts list says 88-20564-1 (30554); part number index says MS51412-2 (96906)",
+        "page": 57,
+        "block_id": "blk_26e9ed796f307e36429c",
+        "key": "fig-5/parts/3",
+        "index_block_ids": [
+          "blk_72ca3060b70827ae6202"
+        ]
+      },
+      {
+        "message": "parts list says 800-1030-0337-50 (83330); part number index says 800-1030-0337-504 (83330)",
+        "page": 57,
+        "block_id": "blk_482dfef44ca7b0e7c3eb",
+        "key": "fig-5/parts/7",
+        "index_block_ids": [
+          "blk_bca1bb332dab72dd65d7"
+        ]
+      },
+      {
+        "message": "parts list says HLM-10-10Z13OIJ (91637); part number index says HLM-10-10Z1301J (91637)",
+        "page": 57,
+        "block_id": "blk_d97c88a21432674cbfd0",
+        "key": "fig-5/parts/35",
+        "index_block_ids": [
+          "blk_a45de6f652ead1c07298"
+        ]
+      },
+      {
+        "message": "parts list says MS25043-18DA (77820); part number index says RNS832-120KT2 (78276)",
+        "page": 58,
+        "block_id": "blk_ad24c87f0df84612fe18",
+        "key": "fig-5/parts/42",
+        "index_block_ids": [
+          "blk_8aee7ec7b7224d68e54c"
+        ]
+      },
+      {
+        "message": "parts list says 9760-22 (77820); part number index says 9760-22 (02660)",
+        "page": 58,
+        "block_id": "blk_82f2aeda7c25ebda93ba",
+        "key": "fig-5/parts/43",
+        "index_block_ids": [
+          "blk_3b1bbf7e53ff329e8ab3"
+        ]
+      },
+      {
+        "message": "parts list says 1320E6744-62 (97403); part number index says 13230E6744-62 (97403)",
+        "page": 58,
+        "block_id": "blk_1af776755d787bc9e52a",
+        "key": "fig-5/parts/52",
+        "index_block_ids": [
+          "blk_7a34670b11fb7f3608e0"
+        ]
+      },
+      {
+        "message": "parts list says RB25177M (56501); part number index says RB25177 (56501)",
+        "page": 58,
+        "block_id": "blk_603f042f6c7940ce43ea",
+        "key": "fig-5/parts/62",
+        "index_block_ids": [
+          "blk_f78d51a59e04114e6fa5"
+        ]
+      },
+      {
+        "message": "parts list says RB2573M (56501); part number index says RB2573 (15912)",
+        "page": 58,
+        "block_id": "blk_18a9c605413da86781dc",
+        "key": "fig-5/parts/63",
+        "index_block_ids": [
+          "blk_ef747134c91691151809"
+        ]
+      },
+      {
+        "message": "parts list says 12325869 (19207); part number index says 88-22596 (30554)",
+        "page": 59,
+        "block_id": "blk_954dfe983fafaa3d3971",
+        "key": "fig-5/parts/81",
+        "index_block_ids": [
+          "blk_a923ad32edd656dae773"
+        ]
+      },
+      {
+        "message": "parts list says 1320E6744-63 (97403); part number index says 13230E6744-63 (97403)",
+        "page": 59,
+        "block_id": "blk_01b6bd349a39e6a2ad71",
+        "key": "fig-5/parts/95",
+        "index_block_ids": [
+          "blk_3ff10889eaa99b3471ae"
+        ]
+      },
+      {
+        "message": "parts list says 5600030 (5Y409); part number index says 5600030 (5Y407)",
+        "page": 63,
+        "block_id": "blk_f92251bce6da419b334c",
+        "key": "fig-6/parts/3",
+        "index_block_ids": [
+          "blk_64bc4361973ef1b636c4"
+        ]
+      },
+      {
+        "message": "parts list says P21-2368 (18265); part number index says P21-2638 (18265)",
+        "page": 67,
+        "block_id": "blk_1f6b405732735f456542",
+        "key": "fig-7/parts/5",
+        "index_block_ids": [
+          "blk_3813e97e1523f96e02bd"
+        ]
+      },
+      {
+        "message": "parts list says 88-21674-3 (30554); part number index says 88-22790-1 (30554)",
+        "page": 67,
+        "block_id": "blk_e39a5cdb14688cf01f1a",
+        "key": "fig-7/parts/6",
+        "index_block_ids": [
+          "blk_d719867f978888024043"
+        ]
+      },
+      {
+        "message": "parts list says RA2573M (56501); part number index says RA2573 (56501)",
+        "page": 67,
+        "block_id": "blk_600868d530c17a2aea38",
+        "key": "fig-7/parts/32",
+        "index_block_ids": [
+          "blk_21da2a6f3782a5e2e677"
+        ]
+      },
+      {
+        "message": "parts list says RA25177M (56501); part number index says RA25177 (56501)",
+        "page": 67,
+        "block_id": "blk_e90ee0a2e9c7d1c0486f",
+        "key": "fig-7/parts/33",
+        "index_block_ids": [
+          "blk_aeb85a860631a7b8921f"
+        ]
+      },
+      {
+        "message": "parts list says P-15121-64 (45722); part number index says P-15121-63 (45722)",
+        "page": 67,
+        "block_id": "blk_6d9535397df2ce0c8fa6",
+        "key": "fig-7/parts/35",
+        "index_block_ids": [
+          "blk_30033043c82b34a88bfa"
+        ]
+      },
+      {
+        "message": "parts list says 1R424A (16327); part number index says 1R424A (25795)",
+        "page": 73,
+        "block_id": "blk_d7577e12226f7def03d1",
+        "key": "fig-9/parts/1",
+        "index_block_ids": [
+          "blk_c80efab36a7e18e248c9"
+        ]
+      },
+      {
+        "message": "parts list says B1821BH038C100N (80204); part number index says B1821BH038C1OON (80204)",
+        "page": 77,
+        "block_id": "blk_ad130a87350048114244",
+        "key": "fig-10/parts/4",
+        "index_block_ids": [
+          "blk_5abde4e04b5b3471fa8e"
+        ]
+      },
+      {
+        "message": "parts list says 96-23548 (73540); part number index says 96-23548 (30554)",
+        "page": 78,
+        "block_id": "blk_d6690bb0a3ada85969ed",
+        "key": "fig-10/parts/38",
+        "index_block_ids": [
+          "blk_e3ed6bac53c85dcfb6ef"
+        ]
+      },
+      {
+        "message": "parts list says 125AZY-10M (48370); part number index says 125AZY-10M (15526)",
+        "page": 78,
+        "block_id": "blk_cd7e033489cb17d45c33",
+        "key": "fig-10/parts/44",
+        "index_block_ids": [
+          "blk_32628b5eabde47c4e2fe"
+        ]
+      },
+      {
+        "message": "parts list says 00904F-504-J04-0 (79470); part number index says 00904F-504-J04-00963 (79470)",
+        "page": 83,
+        "block_id": "blk_447f0713aae00d994818",
+        "key": "fig-11/parts/7",
+        "index_block_ids": [
+          "blk_552e9e61658b57c5e29f"
+        ]
+      },
+      {
+        "message": "parts list says RA2573M (56501); part number index says RA2573 (56501)",
+        "page": 89,
+        "block_id": "blk_0210ca0f1e1e135e0b93",
+        "key": "fig-13/parts/2",
+        "index_block_ids": [
+          "blk_21da2a6f3782a5e2e677"
+        ]
+      },
+      {
+        "message": "parts list says RA25177M (56501); part number index says RA25177 (56501)",
+        "page": 89,
+        "block_id": "blk_9fec68ec57d207310a2e",
+        "key": "fig-13/parts/3",
+        "index_block_ids": [
+          "blk_aeb85a860631a7b8921f"
+        ]
+      },
+      {
+        "message": "parts list says 69-662-36 (45722); part number index says 69-662-36 (30554)",
+        "page": 93,
+        "block_id": "blk_77803d419e1c16c49557",
+        "key": "fig-14/parts/13",
+        "index_block_ids": [
+          "blk_94a5512db7007f103f8b"
+        ]
+      },
+      {
+        "message": "parts list says 61-101041-90-014 (78189); part number index says 61-101041-90-0142B-0542B (78189)",
+        "page": 94,
+        "block_id": "blk_c9fafbaaf6b249df8ceb",
+        "key": "fig-14/parts/33",
+        "index_block_ids": [
+          "blk_d0e70a5ba0b0e38c195d"
+        ]
+      },
+      {
+        "message": "parts list says AA-8704-06 (98410); part number index says AA-8704-06 (27264)",
+        "page": 94,
+        "block_id": "blk_2c357d46ac99602f41c7",
+        "key": "fig-14/parts/36",
+        "index_block_ids": [
+          "blk_63a4737428bb4bba3840"
+        ]
+      },
+      {
+        "message": "parts list says BB-837-06 (98410); part number index says BB-837-11 (98410)",
+        "page": 99,
+        "block_id": "blk_f9d221efe4dd9f54fe8e",
+        "key": "fig-15/parts/6",
+        "index_block_ids": [
+          "blk_82e86e83b7602f7dfd2e"
+        ]
+      },
+      {
+        "message": "parts list says BB-837-08 (98410); part number index says BB-837-12 (98410)",
+        "page": 99,
+        "block_id": "blk_6951c1191c8b52faa572",
+        "key": "fig-15/parts/15",
+        "index_block_ids": [
+          "blk_c741ba82e179944c7c21"
+        ]
+      },
+      {
+        "message": "parts list says 88-22764 (30554); part number index says 88-22764 (36024)",
+        "page": 103,
+        "block_id": "blk_b1a3c56e3418280d253c",
+        "key": "fig-17/parts/6",
+        "index_block_ids": [
+          "blk_d20c6f1a375d4e8e6716"
+        ]
+      },
+      {
+        "message": "88-20260-25 (30554) is not in the index",
+        "page": 103,
+        "block_id": "blk_a2bcae4796b131412d0b",
+        "key": "fig-17/parts/13",
+        "index_block_ids": []
+      },
+      {
+        "message": "parts list says FF-W-92 TYPE A C (81348); part number index says FF-W-92 TYPE A CLE GRI (81348)",
+        "page": 103,
+        "block_id": "blk_e1c0aeac15c6819860e6",
+        "key": "fig-17/parts/19",
+        "index_block_ids": [
+          "blk_352adf2340c307be534e"
+        ]
+      },
+      {
+        "message": "parts list says RB2573 (56501); part number index says RB2573 (15912)",
+        "page": 105,
+        "block_id": "blk_7929d9e3b3c727698286",
+        "key": "fig-18/parts/3",
+        "index_block_ids": [
+          "blk_ef747134c91691151809"
+        ]
+      },
+      {
+        "message": "parts list says 99-20544-4 (30554); part number index says 88-20544-4 (30554)",
+        "page": 111,
+        "block_id": "blk_1f3afa312eba724350ec",
+        "key": "fig-19/parts/8",
+        "index_block_ids": [
+          "blk_d92b81bfcd7c14e49a7a"
+        ]
+      },
+      {
+        "message": "parts list says 30682-10-10B (87373); part number index says 30682-10-10B (98441)",
+        "page": 113,
+        "block_id": "blk_c65e83952ab9728140e0",
+        "key": "fig-20/parts/2",
+        "index_block_ids": [
+          "blk_008cec62e8e90b6ab7bb"
+        ]
+      },
+      {
+        "message": "parts list says 96-23632 (30554); part number index says 88-21009 (30554)",
+        "page": 117,
+        "block_id": "blk_f56a5d779ca0dc841033",
+        "key": "fig-21/parts/14",
+        "index_block_ids": [
+          "blk_1e450a7a13848a79ab3e"
+        ]
+      },
+      {
+        "message": "parts list says 88-21009 (38151); part number index says 88-21009 (30554) or 88-21010 (38151)",
+        "page": 117,
+        "block_id": "blk_ba9ee8f77e98634b147d",
+        "key": "fig-21/parts/15",
+        "index_block_ids": [
+          "blk_1e450a7a13848a79ab3e",
+          "blk_9076027954d6970dcdb7"
+        ]
+      },
+      {
+        "message": "parts list says 933-ZY-M16-25 (15526); part number index says 933-ZY-M16-50 (15526)",
+        "page": 125,
+        "block_id": "blk_dc5d2a63cfee7d63a491",
+        "key": "fig-24/parts/6",
+        "index_block_ids": [
+          "blk_5111941749d69efd5761"
+        ]
+      },
+      {
+        "message": "parts list says 125AZY-10M (15526); part number index says 125AZY-10 (15526)",
+        "page": 125,
+        "block_id": "blk_042c10d81728a9e277f7",
+        "key": "fig-24/parts/15",
+        "index_block_ids": [
+          "blk_822f4270c87b6a209eca"
+        ]
+      },
+      {
+        "message": "parts list says 483666 (02280); part number index says MIL-H-13444,TYPEI,1/4 IN. ID. (81349)",
+        "page": 128,
+        "block_id": "blk_fe7671051c45d3024a2e",
+        "key": "bulk/parts/9",
+        "index_block_ids": [
+          "blk_9c0f38568503d20a36c2"
+        ]
+      },
+      {
+        "message": "parts list says M5086/2-16-9 (81349); part number index says M5086/2-16-9 (30554)",
+        "page": 128,
+        "block_id": "blk_fd894155888a0a16eaf7",
+        "key": "bulk/parts/14",
+        "index_block_ids": [
+          "blk_88c5f61ef8ffd5ddc25d"
+        ]
+      }
+    ]
+  },
+  {
+    "check": "index_points_to_row",
+    "description": "Every index reference leads to a parts row",
+    "checked": 1366,
+    "passed": 1366,
+    "issues": []
+  },
+  {
+    "check": "indexes_agree",
+    "description": "The stock number index and part number index agree",
+    "checked": 516,
+    "passed": 516,
+    "issues": []
+  },
+  {
+    "check": "reference_resolves",
+    "description": "Assembly, 'see figure' and 'make from' references lead somewhere",
+    "checked": 185,
+    "passed": 183,
+    "issues": [
+      {
+        "message": "made from SAE J20R5 (81348) was not found",
+        "page": 77,
+        "block_id": "blk_39844ac23ad39959f33d",
+        "key": "fig-10/parts/20"
+      },
+      {
+        "message": "made from 483666 (03380) was not found",
+        "page": 77,
+        "block_id": "blk_130a8dc1079694256911",
+        "key": "fig-10/parts/29"
+      }
+    ]
+  },
+  {
+    "check": "contents_match",
+    "description": "Figures match the table of contents",
+    "checked": 25,
+    "passed": 25,
+    "issues": []
+  },
+  {
+    "check": "text_is_covered",
+    "description": "Every printed character belongs to a block",
+    "checked": 118109,
+    "passed": 118109,
+    "issues": []
+  }
+]
