@@ -1,0 +1,57 @@
+use std::net::{Ipv4Addr, Ipv6Addr};
+
+use anyhow::Context;
+use foldout_api::{AppState, router};
+use sqlx::postgres::PgPoolOptions;
+use tokio::net::TcpListener;
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "info,tower_http=info".into()),
+        )
+        .init();
+
+    let database_url = std::env::var("DATABASE_URL").context("DATABASE_URL is not set")?;
+    let port: u16 = match std::env::var("PORT") {
+        Ok(port) => port.parse().context("PORT is not a port number")?,
+        Err(_) => 8080,
+    };
+    let ingest_token = std::env::var("INGEST_TOKEN").ok().filter(|t| !t.is_empty());
+    if ingest_token.is_none() {
+        tracing::warn!("INGEST_TOKEN is not set, so ingest is turned off");
+    }
+
+    let pool = PgPoolOptions::new()
+        .max_connections(10)
+        .connect(&database_url)
+        .await
+        .context("could not connect to Postgres")?;
+    sqlx::migrate!()
+        .run(&pool)
+        .await
+        .context("migrations failed")?;
+
+    // Railway's private network is IPv6; this address also accepts IPv4. Some
+    // containers have no IPv6 at all.
+    let listener = match TcpListener::bind((Ipv6Addr::UNSPECIFIED, port)).await {
+        Ok(listener) => listener,
+        Err(_) => TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).await?,
+    };
+    tracing::info!(port, "listening");
+    axum::serve(listener, router(AppState::new(pool, ingest_token)))
+        .with_graceful_shutdown(shutdown())
+        .await?;
+    Ok(())
+}
+
+async fn shutdown() {
+    use tokio::signal::unix::{SignalKind, signal};
+    let mut terminate = signal(SignalKind::terminate()).expect("SIGTERM handler");
+    tokio::select! {
+        _ = tokio::signal::ctrl_c() => {}
+        _ = terminate.recv() => {}
+    }
+}
