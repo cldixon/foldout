@@ -5,14 +5,22 @@
 
 	let { block }: { block: Block } = $props();
 
-	const text = $derived(block.content?.text || block.annotation.data.title);
+	const { type, data } = $derived(block.annotation);
+	const text = $derived(block.content?.text || data.title);
+	const cells = $derived(type === 'table_row' ? block.content?.fields?.cells : undefined);
 </script>
 
-<article data-type={block.annotation.type}>
+<article data-type={type} data-severity={data.severity} data-kind={data.kind}>
 	<a class="type" href={resolve('/blocks/[id]', { id: block.annotation.block_id })}>
-		{typeLabel(block.annotation.type)}
+		{typeLabel(type)}
 	</a>
-	<p>{text}</p>
+	{#if cells && cells.length > 1}
+		<div class="cells">
+			{#each cells as cell, i (i)}<p>{cell}</p>{/each}
+		</div>
+	{:else}
+		<p>{text}</p>
+	{/if}
 </article>
 
 <style>
@@ -37,7 +45,9 @@
 
 	[data-type='section'] p,
 	[data-type='figure'] p,
-	[data-type='parts_list'] p {
+	[data-type='parts_list'] p,
+	[data-type='table'] p,
+	[data-type='table_row']:is([data-kind='header'], [data-kind='heading']) p {
 		font-weight: 600;
 	}
 
@@ -45,5 +55,27 @@
 	[data-type='index_entry'] p {
 		font-family: var(--mono);
 		font-size: 0.8125rem;
+	}
+
+	.cells {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		gap: 1rem;
+	}
+
+	[data-type='notice'] {
+		border-left: 4px solid var(--muted);
+	}
+
+	[data-severity='danger'],
+	[data-severity='warning'] {
+		border-color: #c62828;
+		background: rgb(198 40 40 / 0.08);
+	}
+
+	[data-severity='caution'] {
+		border-color: #b27b00;
+		background: rgb(178 123 0 / 0.1);
 	}
 </style>

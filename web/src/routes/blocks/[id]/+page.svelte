@@ -29,6 +29,10 @@
 	<a href={pageHref(block.annotation)}>page {block.annotation.anchor.page}</a>
 </p>
 
+{#each block.notices as notice (notice.annotation.block_id)}
+	<BlockView block={notice} />
+{/each}
+
 {#if part}
 	<dl>
 		<dt>Part number</dt>

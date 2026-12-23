@@ -28,6 +28,9 @@ export function blockName({ type, data }: Annotation, content: Content | null): 
 		case 'index':
 			name = field('title');
 			break;
+		case 'notice':
+			name = typeLabel(field('severity') ?? type);
+			break;
 		case 'callout':
 			name = `Callout ${content?.text}`;
 			break;

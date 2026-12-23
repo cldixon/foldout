@@ -30,7 +30,7 @@ export interface Annotation<Data = Record<string, unknown>> {
 /** The manual's own words. */
 export interface Content {
 	text: string;
-	fields?: { description?: string; notes?: string[] };
+	fields?: { description?: string; notes?: string[]; cells?: string[] };
 }
 
 export interface Block<Data = Record<string, unknown>> {
@@ -48,7 +48,8 @@ export interface SheetData {
 	figure: string;
 	sheet: number;
 	sheets: number;
-	image: string;
+	/** Null when the drawing is withheld. */
+	image: string | null;
 	view_box: Bbox;
 }
 
@@ -85,6 +86,8 @@ export interface ResolvedLink {
 
 export interface BlockDetail extends Block {
 	ancestors: Block[];
+	/** Warnings printed earlier that apply to this block. */
+	notices: Block[];
 	children: Block[];
 	links: ResolvedLink[];
 }

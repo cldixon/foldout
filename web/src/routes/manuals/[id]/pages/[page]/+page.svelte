@@ -101,7 +101,7 @@
 						id,
 						figure: String(annotation.data.figure),
 						sheet: String(annotation.data.sheet)
-					})}>Open this drawing with its parts</a
+					})}>Open this drawing</a
 				>
 			</p>
 		{/each}

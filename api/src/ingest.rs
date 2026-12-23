@@ -362,9 +362,9 @@ async fn save(
         .await?;
 
     sqlx::query(
-        "INSERT INTO blocks (manual_id, id, key, parent_id, type, ord, page, public, annotation)
+        "INSERT INTO blocks (manual_id, id, key, parent_id, type, ord, page, public, annotation, seq)
          SELECT $1, * FROM unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::int[],
-                                  $7::int[], $8::bool[], $9::jsonb[])",
+                                  $7::int[], $8::bool[], $9::jsonb[]) WITH ORDINALITY",
     )
     .bind(&document.document_id)
     .bind(blocks.ids)

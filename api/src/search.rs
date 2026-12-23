@@ -74,7 +74,7 @@ pub async fn search(
          ), top AS (
              SELECT b.*, best.tier, best.rank,
                     row_number() OVER (ORDER BY best.tier, b.type <> 'part_row', best.rank DESC,
-                                                b.manual_id, b.page, b.ord) AS place
+                                                b.manual_id, b.seq) AS place
              FROM best JOIN open_blocks b ON b.id = best.block_id
              WHERE ($4::text IS NULL OR b.manual_id = $4) AND b.type <> 'callout'
              ORDER BY place LIMIT $5
@@ -138,12 +138,12 @@ pub async fn resolve_part(
     Path(number): Path<String>,
 ) -> Result<Json<Vec<PartMatch>>, ApiError> {
     let rows = sqlx::query_as(
-        "SELECT DISTINCT m.title AS manual_title, b.annotation, b.content, b.manual_id, b.page, b.ord
+        "SELECT DISTINCT m.title AS manual_title, b.annotation, b.content, b.manual_id, b.seq
          FROM identifiers i
          JOIN open_blocks b ON b.id = i.block_id AND b.type = 'part_row'
          JOIN manuals m ON m.id = b.manual_id
          WHERE i.tenant_id = $1 AND i.kind IN ('part_number', 'nsn') AND i.normalized = $2
-         ORDER BY b.manual_id, b.page, b.ord LIMIT 200",
+         ORDER BY b.manual_id, b.seq LIMIT 200",
     )
     .bind(OPEN_LIBRARY)
     .bind(identifiers::normalize(&number))

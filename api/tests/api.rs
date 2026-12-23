@@ -279,3 +279,49 @@ async fn stores_and_revalidates_assets(pool: PgPool) {
     ingest(&app, &withheld).await;
     assert_eq!(get(&app, uri).await.0, StatusCode::NOT_FOUND);
 }
+
+#[sqlx::test]
+async fn gives_a_block_the_warnings_before_it(pool: PgPool) {
+    let app = app(pool);
+    let mut manual = bundle("public");
+    manual["blocks"] = json!([
+        block("proc", "3-1", "section", None, 0, "Diesel engine"),
+        block(
+            "before",
+            "3-1/a",
+            "paragraph",
+            Some("proc"),
+            0,
+            "a. Inspect."
+        ),
+        block(
+            "warn",
+            "3-1/warning",
+            "notice",
+            Some("proc"),
+            1,
+            "WARNING! Lock out the engine."
+        ),
+        block(
+            "step",
+            "3-1/b",
+            "paragraph",
+            Some("proc"),
+            2,
+            "b. Remove the cover."
+        ),
+        block(
+            "sub",
+            "3-1/b/1",
+            "paragraph",
+            Some("step"),
+            0,
+            "(1) Loosen the bolts."
+        ),
+    ]);
+    ingest(&app, &manual).await;
+    for (id, notices) in [("before", 0), ("step", 1), ("sub", 1)] {
+        let (_, block) = get(&app, &format!("/v1/blocks/{id}")).await;
+        assert_eq!(block["notices"].as_array().unwrap().len(), notices, "{id}");
+    }
+}

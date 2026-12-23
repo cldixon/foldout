@@ -64,9 +64,13 @@
 	</nav>
 {/if}
 
-<div class="layout">
+<div class={['layout', { alone: data.part_rows.length === 0 }]}>
 	<div class="drawing">
-		<img src={fileHref(params.id, sheet.image)} alt={data.sheet.content?.text} />
+		{#if sheet.image}
+			<img src={fileHref(params.id, sheet.image)} alt={data.sheet.content?.text} />
+		{:else}
+			<p>This drawing is withheld.</p>
+		{/if}
 		<svg {viewBox} role="group" aria-label="Callouts">
 			{#each data.callouts as { annotation, content } (annotation.block_id)}
 				{const [left, top, right, bottom] = $derived(annotation.anchor.bbox)}
@@ -106,51 +110,53 @@
 		</svg>
 	</div>
 
-	<div class="parts">
-		<label>
-			<input type="checkbox" bind:checked={showAll} />
-			Show parts from every sheet
-		</label>
-		<div class="scroll">
-			<table>
-				<thead>
-					<tr><th>Item</th><th>Part number</th><th>Description</th><th>Qty</th></tr>
-				</thead>
-				<tbody>
-					{#each rows as { annotation, content } (annotation.block_id)}
-						{const id = $derived(annotation.block_id)}
-						<tr
-							{id}
-							class={{ active: active.has(id) }}
-							onpointerenter={() => (hovered = [id])}
-							onpointerleave={() => (hovered = [])}
-							onclick={() => pick([id])}
-						>
-							<td>{annotation.data.item}</td>
-							<td class="number">
-								<a href={resolve('/blocks/[id]', { id })}>{annotation.data.part_number}</a>
-							</td>
-							<td style:padding-left="{0.5 + annotation.data.indent}rem">
-								{content?.fields?.description ?? content?.text}
-								{#if annotation.data.usable_on}
-									<span class="muted">({annotation.data.usable_on.join(', ')})</span>
-								{/if}
-							</td>
-							<td>{annotation.data.quantity ?? ''}</td>
-						</tr>
-					{:else}
-						<tr><td colspan="4">No parts are linked to this sheet.</td></tr>
-					{/each}
-				</tbody>
-			</table>
+	{#if data.part_rows.length > 0}
+		<div class="parts">
+			<label>
+				<input type="checkbox" bind:checked={showAll} />
+				Show parts from every sheet
+			</label>
+			<div class="scroll">
+				<table>
+					<thead>
+						<tr><th>Item</th><th>Part number</th><th>Description</th><th>Qty</th></tr>
+					</thead>
+					<tbody>
+						{#each rows as { annotation, content } (annotation.block_id)}
+							{const id = $derived(annotation.block_id)}
+							<tr
+								{id}
+								class={{ active: active.has(id) }}
+								onpointerenter={() => (hovered = [id])}
+								onpointerleave={() => (hovered = [])}
+								onclick={() => pick([id])}
+							>
+								<td>{annotation.data.item}</td>
+								<td class="number">
+									<a href={resolve('/blocks/[id]', { id })}>{annotation.data.part_number}</a>
+								</td>
+								<td style:padding-left="{0.5 + annotation.data.indent}rem">
+									{content?.fields?.description ?? content?.text}
+									{#if annotation.data.usable_on}
+										<span class="muted">({annotation.data.usable_on.join(', ')})</span>
+									{/if}
+								</td>
+								<td>{annotation.data.quantity ?? ''}</td>
+							</tr>
+						{:else}
+							<tr><td colspan="4">No parts are linked to this sheet.</td></tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+			{#if unmatched.length > 0}
+				<p>
+					Callouts with no matching part:
+					{unmatched.map((c) => c.content?.text).join(', ')}
+				</p>
+			{/if}
 		</div>
-		{#if unmatched.length > 0}
-			<p>
-				Callouts with no matching part:
-				{unmatched.map((c) => c.content?.text).join(', ')}
-			</p>
-		{/if}
-	</div>
+	{/if}
 </div>
 
 <style>
@@ -180,6 +186,10 @@
 		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
 		gap: 1.5rem;
 		align-items: start;
+	}
+
+	.layout.alone {
+		grid-template-columns: minmax(0, 52rem);
 	}
 
 	.drawing {

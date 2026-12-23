@@ -54,7 +54,7 @@ pub struct BlockFilter {
     page: Option<i32>,
     r#type: Option<String>,
     key: Option<String>,
-    /// Return the blocks after this many, in page order.
+    /// Return the blocks after this many, in reading order.
     #[serde(default)]
     offset: i64,
     limit: Option<i64>,
@@ -82,7 +82,7 @@ pub async fn list_blocks(
                 OR annotation -> 'continued' @> jsonb_build_array(jsonb_build_object('page', $2)))
            AND ($3::text IS NULL OR type = $3)
            AND ($4::text IS NULL OR key = $4)
-         ORDER BY page, (annotation #>> '{anchor,bbox,1}')::float8, ord, id
+         ORDER BY seq
          OFFSET $5 LIMIT $6",
     )
     .bind(&id)
@@ -102,6 +102,8 @@ pub struct BlockDetail {
     block: Block,
     /// From the top of the manual down to this block's parent.
     ancestors: Vec<Block>,
+    /// Warnings, cautions and notes printed earlier that apply to this block.
+    notices: Vec<Block>,
     children: Vec<Block>,
     links: Vec<ResolvedLink>,
 }
@@ -140,6 +142,21 @@ pub async fn get_block(
     .bind(&id)
     .fetch_all(&state.pool);
 
+    // A notice applies to the siblings after it, and to all that they contain.
+    let notices = sqlx::query_as(
+        "WITH RECURSIVE up AS (
+             SELECT manual_id, parent_id, seq FROM blocks WHERE id = $1
+             UNION ALL
+             SELECT b.manual_id, b.parent_id, b.seq FROM up JOIN blocks b ON b.id = up.parent_id
+         )
+         SELECT n.annotation, n.content
+         FROM up JOIN open_blocks n
+             ON n.manual_id = up.manual_id AND n.parent_id IS NOT DISTINCT FROM up.parent_id
+         WHERE n.type = 'notice' AND n.seq < up.seq ORDER BY n.seq",
+    )
+    .bind(&id)
+    .fetch_all(&state.pool);
+
     let children = sqlx::query_as(
         "SELECT annotation, content FROM open_blocks WHERE parent_id = $1 ORDER BY ord, id",
     )
@@ -161,15 +178,17 @@ pub async fn get_block(
          SELECT e.type, e.direction, e.ref, b.annotation, b.content
          FROM ends e LEFT JOIN open_blocks b ON b.id = e.other
          WHERE b.id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM blocks WHERE id = e.other)
-         ORDER BY e.direction DESC, e.type, b.page, b.ord, e.ord",
+         ORDER BY e.direction DESC, e.type, b.manual_id, b.seq, e.ord",
     )
     .bind(&id)
     .fetch_all(&state.pool);
 
-    let (ancestors, children, links) = tokio::try_join!(ancestors, children, links)?;
+    let (ancestors, notices, children, links) =
+        tokio::try_join!(ancestors, notices, children, links)?;
     Ok(Json(BlockDetail {
         block,
         ancestors,
+        notices,
         children,
         links,
     }))

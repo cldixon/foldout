@@ -34,7 +34,7 @@
 </p>
 
 {#if data.figures.length > 0}
-	<h2>Figures and their parts</h2>
+	<h2>Figures</h2>
 	<ol>
 		{#each data.figures as { annotation } (annotation.block_id)}
 			<li>
