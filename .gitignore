@@ -1,0 +1,13 @@
+# Rust
+/api/target/
+
+# Web
+node_modules/
+/web/build/
+/web/.svelte-kit/
+
+# Local settings and data
+.env
+.env.*
+!.env.example
+.DS_Store
