@@ -56,9 +56,10 @@
           "page": { "type": "integer", "minimum": 1 },
           "width": { "description": "Points.", "type": "number" },
           "height": { "description": "Points.", "type": "number" },
-          "kind": { "enum": ["prose", "toc", "figure", "parts_list", "index", "form", "blank", "withheld"] },
+          "kind": { "enum": ["prose", "toc", "figure", "parts_list", "index", "form", "scan", "blank", "withheld"] },
           "image": { "description": "Relative to the bundle folder. null for a withheld page.", "type": ["string", "null"] },
           "public": { "type": "boolean" },
+          "redacted": { "description": "Regions greyed out in the image because they are not public.", "type": "array", "items": { "type": "array", "items": { "type": "number" } } },
           "reason": { "description": "Why the page is withheld.", "type": "string" }
         }
       }

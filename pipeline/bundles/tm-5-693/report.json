@@ -1,0 +1,85 @@
+[
+  {
+    "check": "contents_found",
+    "description": "Everything in the table of contents was found",
+    "checked": 92,
+    "passed": 92,
+    "issues": []
+  },
+  {
+    "check": "contents_agree",
+    "description": "Titles and page numbers match the table of contents",
+    "checked": 92,
+    "passed": 90,
+    "issues": [
+      {
+        "message": "title is 'Various battery rack configurations (courtesy of Excide Technologies)'; the contents say 'Various battery rack configurations (courtesy of Excide Electronics)'",
+        "page": 72,
+        "block_id": "blk_2d3d872c779e2212b1ef",
+        "key": "fig-4-2"
+      },
+      {
+        "message": "title is 'Rotary UPS system 200 to 10,000 kVA (courtesy of HITEC Power Protection)'; the contents say 'Rotary UPS system 200 kVA to 10,000 kVA (courtesy of HITEC Power Protection)'",
+        "page": 75,
+        "block_id": "blk_efdd65273f04e140eb6f",
+        "key": "fig-4-4"
+      }
+    ]
+  },
+  {
+    "check": "contents_complete",
+    "description": "Every numbered paragraph, table and figure is in the table of contents",
+    "checked": 92,
+    "passed": 92,
+    "issues": []
+  },
+  {
+    "check": "markers_in_sequence",
+    "description": "Lettered and numbered paragraphs run in order",
+    "checked": 319,
+    "passed": 319,
+    "issues": []
+  },
+  {
+    "check": "regions_read",
+    "description": "Every table and figure has content",
+    "checked": 71,
+    "passed": 71,
+    "issues": []
+  },
+  {
+    "check": "task_has_frequency",
+    "description": "Every maintenance task has a frequency",
+    "checked": 0,
+    "passed": 0,
+    "issues": []
+  },
+  {
+    "check": "reference_resolves",
+    "description": "References to paragraphs, tables and figures lead somewhere",
+    "checked": 109,
+    "passed": 108,
+    "issues": [
+      {
+        "message": "figure F-11 was not found",
+        "page": 99,
+        "block_id": "blk_0cbc8d47154ed54ffdd8",
+        "key": "para-5-2/d"
+      }
+    ]
+  },
+  {
+    "check": "text_is_covered",
+    "description": "Every printed character belongs to a block, unless withheld",
+    "checked": 278942,
+    "passed": 278942,
+    "issues": []
+  },
+  {
+    "check": "withheld_text_is_absent",
+    "description": "No withheld text appears in any block",
+    "checked": 94,
+    "passed": 94,
+    "issues": []
+  }
+]
