@@ -6,7 +6,7 @@ use axum::{
     body::Body,
     http::{Request, StatusCode, header},
 };
-use foldout_api::{AppState, router, update_index};
+use foldout_api::{AppState, Files, move_assets, router, update_index};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -15,7 +15,7 @@ use tower::ServiceExt;
 const TOKEN: &str = "test-token";
 
 fn app(pool: PgPool) -> Router {
-    router(AppState::new(pool, Some(TOKEN.into())))
+    router(AppState::new(pool, Files::in_memory(), Some(TOKEN.into())))
 }
 
 async fn send(app: &Router, request: Request<Body>) -> (StatusCode, Value) {
@@ -280,7 +280,7 @@ async fn rejects_bad_ingests(pool: PgPool) {
     );
 
     // Without a configured token, nothing can be ingested.
-    let closed = router(AppState::new(pool, None));
+    let closed = router(AppState::new(pool, Files::in_memory(), None));
     assert_eq!(
         ingest(&closed, &bundle("public")).await.0,
         StatusCode::UNAUTHORIZED
@@ -321,6 +321,116 @@ async fn stores_and_revalidates_assets(pool: PgPool) {
     withheld["document"]["pages"][0]["public"] = json!(false);
     ingest(&app, &withheld).await;
     assert_eq!(get(&app, uri).await.0, StatusCode::NOT_FOUND);
+}
+
+fn put(uri: &str, kind: &str, body: &'static str) -> Request<Body> {
+    Request::put(uri)
+        .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
+        .header(header::CONTENT_TYPE, kind)
+        .body(Body::from(body))
+        .unwrap()
+}
+
+/// The keys in one of the manual's folders.
+async fn stored(files: &Files, folder: &str) -> Vec<String> {
+    let mut keys = files.keys().await.unwrap();
+    keys.retain(|key| key.starts_with(&format!("manuals/tm-1/{folder}/")));
+    keys
+}
+
+#[sqlx::test]
+async fn keeps_only_the_files_in_use(pool: PgPool) {
+    let files = Files::in_memory();
+    let app = router(AppState::new(pool, files.clone(), Some(TOKEN.into())));
+    let uri = "/v1/manuals/tm-1/assets/pages/29.png";
+    ingest(&app, &bundle("public")).await;
+    send(&app, put(uri, "image/png", "first")).await;
+    let first = stored(&files, "assets").await;
+    assert_eq!(first.len(), 1);
+    assert_eq!(stored(&files, "bundle").await.len(), 1);
+
+    // The same bundle and file again change nothing.
+    ingest(&app, &bundle("public")).await;
+    send(&app, put(uri, "image/png", "first")).await;
+    assert_eq!(stored(&files, "assets").await, first);
+    assert_eq!(stored(&files, "bundle").await.len(), 1);
+
+    send(&app, put(uri, "image/png", "second")).await;
+    let second = stored(&files, "assets").await;
+    assert_eq!(second.len(), 1);
+    assert_ne!(second, first);
+
+    // A page that is withheld later leaves the store too.
+    let mut withheld = bundle("public");
+    withheld["document"]["pages"][0]["public"] = json!(false);
+    ingest(&app, &withheld).await;
+    assert!(stored(&files, "assets").await.is_empty());
+    assert_eq!(stored(&files, "bundle").await.len(), 1);
+}
+
+#[sqlx::test]
+async fn keeps_the_original_pdf_but_never_serves_it(pool: PgPool) {
+    let files = Files::in_memory();
+    let app = router(AppState::new(pool, files.clone(), Some(TOKEN.into())));
+    let mut manual = bundle("public");
+    // The hash of "%PDF original".
+    manual["document"]["source"]["sha256"] =
+        json!("83c00fb2636ab7323daef872ba0c786f57e833b44361abde31befa08d623829d");
+    ingest(&app, &manual).await;
+
+    let uri = "/v1/manuals/tm-1/source";
+    let open = Request::put(uri).body(Body::from("%PDF original")).unwrap();
+    assert_eq!(send(&app, open).await.0, StatusCode::UNAUTHORIZED);
+    let other = put(uri, "application/pdf", "%PDF other");
+    assert_eq!(send(&app, other).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    let original = put(uri, "application/pdf", "%PDF original");
+    assert_eq!(send(&app, original).await.0, StatusCode::NO_CONTENT);
+
+    let keys = stored(&files, "source").await;
+    assert_eq!(keys.len(), 1);
+    assert_eq!(get(&app, uri).await.0, StatusCode::METHOD_NOT_ALLOWED);
+    let name = keys[0].rsplit('/').next().unwrap();
+    for path in ["original.pdf", name, &keys[0]] {
+        let uri = format!("/v1/manuals/tm-1/assets/{path}");
+        assert_eq!(get(&app, &uri).await.0, StatusCode::NOT_FOUND);
+    }
+
+    // It stays when the same revision is loaded again, and goes when
+    // another one replaces it.
+    ingest(&app, &manual).await;
+    assert_eq!(stored(&files, "source").await, keys);
+    manual["document"]["source"]["sha256"] = json!("another");
+    ingest(&app, &manual).await;
+    assert!(stored(&files, "source").await.is_empty());
+}
+
+#[sqlx::test]
+async fn moves_files_out_of_the_database(pool: PgPool) {
+    let files = Files::in_memory();
+    let app = router(AppState::new(
+        pool.clone(),
+        files.clone(),
+        Some(TOKEN.into()),
+    ));
+    ingest(&app, &bundle("public")).await;
+    sqlx::query(
+        "INSERT INTO assets (manual_id, path, content_type, sha256, bytes)
+         VALUES ('tm-1', 'pages/29.png', 'image/png', '0123456789abcdef0123', 'png bytes')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    move_assets(&pool, &files).await.unwrap();
+    move_assets(&pool, &files).await.unwrap();
+
+    let request = Request::get("/v1/manuals/tm-1/assets/pages/29.png");
+    let response = app
+        .oneshot(request.body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    assert_eq!(bytes, "png bytes");
 }
 
 #[sqlx::test]

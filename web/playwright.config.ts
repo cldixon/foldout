@@ -6,6 +6,8 @@ const TOKEN = 'e2e';
 // The tests load the real manuals into this database, replacing any copies that it has.
 const DATABASE_URL =
 	process.env.DATABASE_URL ?? 'postgres://foldout:foldout@localhost:5432/foldout';
+// The database names the files in this folder, so it goes with that database.
+const FILES_DIR = process.env.FILES_DIR ?? '../.files';
 
 /**
  * Tests of the whole product: the API, the loader and the built site, run as they are when
@@ -30,7 +32,7 @@ export default defineConfig({
 		{
 			command: 'cargo run --locked --manifest-path ../api/Cargo.toml',
 			url: `${API}/healthz`,
-			env: { DATABASE_URL, INGEST_TOKEN: TOKEN, PORT: '8180', WEB_URL: SITE },
+			env: { DATABASE_URL, FILES_DIR, INGEST_TOKEN: TOKEN, PORT: '8180', WEB_URL: SITE },
 			timeout: 300_000
 		},
 		{

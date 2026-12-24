@@ -8,7 +8,7 @@ use axum::{
     body::Body,
     http::{Request, StatusCode, header},
 };
-use foldout_api::{AppState, router};
+use foldout_api::{AppState, Files, router};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -66,7 +66,7 @@ fn answers(accepted: &str, found: &str) -> bool {
 
 #[sqlx::test]
 async fn answers_technicians(pool: PgPool) {
-    let app = router(AppState::new(pool, Some(TOKEN.into())));
+    let app = router(AppState::new(pool, Files::in_memory(), Some(TOKEN.into())));
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     for folder in fs::read_dir(root.join("../pipeline/bundles")).unwrap() {
         load(&app, &folder.unwrap().path()).await;

@@ -1,7 +1,7 @@
 use std::net::{Ipv4Addr, Ipv6Addr};
 
 use anyhow::Context;
-use foldout_api::{AppState, router, update_index};
+use foldout_api::{AppState, Bucket, Files, move_assets, router, update_index};
 use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
 
@@ -26,6 +26,8 @@ async fn main() -> anyhow::Result<()> {
 
     let web_url = std::env::var("WEB_URL").ok().filter(|u| !u.is_empty());
 
+    let files = files().context("file storage is not set up")?;
+
     let pool = PgPoolOptions::new()
         .max_connections(10)
         .connect(&database_url)
@@ -39,6 +41,10 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("could not update the search index")?;
 
+    move_assets(&pool, &files)
+        .await
+        .context("could not move files to object storage")?;
+
     // Railway's private network is IPv6; this address also accepts IPv4. Some
     // containers have no IPv6 at all.
     let listener = match TcpListener::bind((Ipv6Addr::UNSPECIFIED, port)).await {
@@ -46,11 +52,28 @@ async fn main() -> anyhow::Result<()> {
         Err(_) => TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).await?,
     };
     tracing::info!(port, "listening");
-    let state = AppState::new(pool, ingest_token).with_web_url(web_url);
+    let state = AppState::new(pool, files, ingest_token).with_web_url(web_url);
     axum::serve(listener, router(state))
         .with_graceful_shutdown(shutdown())
         .await?;
     Ok(())
+}
+
+/// A folder if FILES_DIR is set, and otherwise a bucket.
+fn files() -> anyhow::Result<Files> {
+    if let Some(folder) = std::env::var_os("FILES_DIR").filter(|f| !f.is_empty()) {
+        return Files::in_folder(folder.as_ref());
+    }
+    let var = |name: &'static str| {
+        std::env::var(name).with_context(|| format!("neither FILES_DIR nor {name} is set"))
+    };
+    Files::in_bucket(Bucket {
+        name: var("BUCKET_NAME")?,
+        endpoint: var("BUCKET_ENDPOINT")?,
+        region: var("BUCKET_REGION")?,
+        access_key_id: var("BUCKET_ACCESS_KEY_ID")?,
+        secret_access_key: var("BUCKET_SECRET_ACCESS_KEY")?,
+    })
 }
 
 async fn shutdown() {
