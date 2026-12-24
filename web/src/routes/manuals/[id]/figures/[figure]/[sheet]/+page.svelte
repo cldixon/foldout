@@ -1,16 +1,19 @@
 <script lang="ts">
+	import { tick, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { assemblyPlaces, awayFromAssembly } from '#lib/assembly.ts';
 	import { fileHref } from '#lib/blocks.ts';
 	import PartName from '#lib/components/PartName.svelte';
 	import AddToJob from '#lib/components/AddToJob.svelte';
+	import ZoomPan from '#lib/components/ZoomPan.svelte';
 	import { drawingCrop } from '#lib/figures.ts';
 	import { partFromBlock } from '#lib/jobs.ts';
 	import { figureHref, manualName, partHref, readHref } from '#lib/manual.ts';
 	import { smrHint } from '#lib/smr.ts';
 	import { visit } from '#lib/state/recents.svelte.ts';
-	import { showSource } from '#lib/state/ui.svelte.ts';
+	import { showSource, ui } from '#lib/state/ui.svelte.ts';
 	import type { Annotation, Bbox, CalloutData } from '#lib/types.ts';
+	import { MAX_ZOOM, nearest, whole, type View } from '#lib/zoom.ts';
 	import type { PageProps } from './$types';
 
 	let { data, params }: PageProps = $props();
@@ -29,6 +32,10 @@
 	const width = $derived(crop[2] - crop[0]);
 	const height = $derived(crop[3] - crop[1]);
 	const ratio = $derived(width / height);
+
+	/** What is in sight of the drawing. It starts whole again on another sheet. */
+	let view = $derived<View>(whole(crop));
+	let zoomer = $state<ReturnType<typeof ZoomPan>>();
 
 	const position = $derived(data.figures.findIndex((f) => f.figure === figure.figure));
 	const previous = $derived(data.figures[position - 1]);
@@ -66,15 +73,137 @@
 	function pick(ids: string[], scroll = false) {
 		const same = ids.length === picked.length && ids.every((id) => picked.includes(id));
 		picked = same ? [] : ids;
-		if (scroll && !same && ids[0]) {
-			document.getElementById(ids[0])?.scrollIntoView({ block: 'nearest' });
+		wanted = sought = '';
+		if (same) return;
+		if (scroll) showRow(ids[0]);
+		else zoomer?.reveal(boxesOf(ids));
+	}
+
+	/** The callouts that point at any of these rows. */
+	const boxesOf = (ids: string[]) =>
+		data.callouts
+			.filter((c) => rowsOf(c.annotation).some((id) => ids.includes(id)))
+			.map((c) => c.annotation.anchor.bbox);
+
+	let list = $state<HTMLElement>();
+
+	/** Scrolls the parts list to a row, and only the list, so that the drawing stays in sight. */
+	function showRow(id: string | undefined) {
+		const row = id && document.getElementById(id);
+		if (!list || !row) return;
+		const pane = list.getBoundingClientRect();
+		const { top, bottom } = row.getBoundingClientRect();
+		const head = list.querySelector('thead')?.clientHeight ?? 0;
+		if (top < pane.top + head) list.scrollTop -= pane.top + head - top;
+		else if (bottom > pane.bottom) list.scrollTop += bottom - pane.bottom;
+	}
+
+	// Pointing at a row brings one of its callouts into view. It waits a moment, so that the drawing
+	// doesn't lurch about while the pointer crosses the list. A callout under the pointer is in view.
+	$effect(() => {
+		const ids = hovered;
+		if (ids.length === 0) return;
+		const wait = setTimeout(() => zoomer?.glance(boxesOf(ids)), 200);
+		return () => clearTimeout(wait);
+	});
+
+	/** What is typed under "Find item", and the item last looked for. */
+	let wanted = $state('');
+	let sought = $state('');
+	const itemsOf = (item: string) => data.callouts.filter((c) => c.annotation.data.item === item);
+	const found = $derived(sought ? itemsOf(sought) : []);
+	const foundRow = $derived(
+		sought ? data.part_rows.find((row) => row.annotation.data.item === sought) : undefined
+	);
+	const elsewhere = $derived(
+		sought ? (data.item_sheets[sought] ?? []).filter((n) => n !== sheet.sheet) : []
+	);
+
+	function find() {
+		// "007" and "p/o 7" are both item 7.
+		const item = wanted.trim().toUpperCase().replace(/^P\/O\s*/, '').replace(/^0+(?=.)/, '');
+		if (item === sought) return;
+		sought = item;
+		// The pointer may still lie on a row, which would stay lit in place of what was found.
+		hovered = [];
+		picked = data.part_rows
+			.filter((row) => item && row.annotation.data.item === item)
+			.map((row) => row.annotation.block_id);
+		if (found.length > 0) {
+			zoomer?.reveal(
+				found.map((c) => c.annotation.anchor.bbox),
+				true
+			);
+		}
+		// A row that no sheet points at is left out of the list until asked for.
+		else if (picked.length > 0 && elsewhere.length === 0) showAll = true;
+		void tick().then(() => showRow(picked[0]));
+	}
+
+	// It looks as you type, once the number seems finished.
+	$effect(() => {
+		if (!wanted) return;
+		const wait = setTimeout(find, 350);
+		return () => clearTimeout(wait);
+	});
+
+	// On arriving at a sheet: the part that the address asks for, or an item looked for on the sheet
+	// before, close enough to read its number.
+	let searched = '';
+	$effect(() => {
+		const id = requested;
+		const at = data.figure.annotation.block_id;
+		void data.sheet;
+		untrack(() => {
+			if (searched !== at) wanted = sought = '';
+			searched = at;
+			const boxes = id ? boxesOf([id]) : found.map((c) => c.annotation.anchor.bbox);
+			if (boxes.length > 0) zoomer?.reveal(boxes, true);
+		});
+	});
+
+	const chosen = $derived(data.part_rows.find((row) => row.annotation.block_id === picked[0]));
+
+	/** The drawing and its parts over the whole screen. */
+	let panes = $state<HTMLElement>();
+	let full = $state(false);
+	let beside = $state(true);
+
+	async function openFull() {
+		if (!panes) return;
+		ui.source = null;
+		full = true;
+		try {
+			await panes.requestFullscreen();
+		} catch {
+			// An iPhone can't, and a page in a frame may not be let. Then it covers the page instead: a
+			// popover is over everything else, wherever in the page it is.
+			if (!full || !panes.showPopover) return;
+			panes.popover = 'manual';
+			panes.showPopover();
 		}
 	}
+
+	function closeFull() {
+		full = false;
+		if (document.fullscreenElement) void document.exitFullscreen();
+		if (panes?.popover) {
+			panes.hidePopover();
+			panes.popover = null;
+		}
+	}
+
+	/** Another sheet of the figure, at the item that was looked for. */
+	const itemHref = (n: number) =>
+		figureHref(params.id, params.figure, n) +
+		(foundRow ? `?part=${foundRow.annotation.block_id}` : '');
 
 	/** The unit of the reader that the figure is printed in. */
 	const inUnit = $derived(data.units.find((u) => u.key === data.figures[position]?.unit));
 
 	function openSource() {
+		// The drawer opens beside the page, which full screen would hide.
+		if (full) closeFull();
 		showSource({
 			manualId: params.id,
 			page: data.sheet.annotation.anchor.page,
@@ -99,6 +228,17 @@
 		>Figure {figure.figure}, sheet {sheet.sheet}. {figure.title} · {manualName(data.manual)}</title
 	>
 </svelte:head>
+
+<svelte:document
+	onfullscreenchange={() => {
+		if (!document.fullscreenElement) full = false;
+	}}
+/>
+<svelte:window
+	onkeydown={(event) => {
+		if (full && event.key === 'Escape' && !ui.palette) closeFull();
+	}}
+/>
 
 <div class="page wide">
 	<div class="head">
@@ -157,61 +297,184 @@
 		</div>
 	</div>
 
-	<div class={['panes', { alone: data.part_rows.length === 0 }]}>
-		<div class="drawing" style:--ratio={ratio}>
-			<div class="fit">
-				{#if sheet.image}
-					<img
-						src={fileHref(params.id, sheet.image)}
-						alt={data.sheet.content?.text}
-						style:width="{((sheet.view_box[2] - sheet.view_box[0]) / width) * 100}%"
-						style:height="{((sheet.view_box[3] - sheet.view_box[1]) / height) * 100}%"
-						style:left="{((sheet.view_box[0] - crop[0]) / width) * 100}%"
-						style:top="{((sheet.view_box[1] - crop[1]) / height) * 100}%"
-					/>
-				{:else}
-					<p class="withheld">This drawing is withheld from the open library.</p>
-				{/if}
-				<svg
-					class="on-paper"
-					viewBox="{crop[0]} {crop[1]} {width} {height}"
-					role="group"
-					aria-label="Callouts"
-				>
-					{#each data.callouts as { annotation, content } (annotation.block_id)}
-						{const [left, top, right, bottom] = $derived(annotation.anchor.bbox)}
-						{const targets = $derived(rowsOf(annotation))}
-						<g
-							role="button"
-							tabindex="0"
-							aria-label="Callout {content?.text}"
-							class={{
-								lit: targets.some((id) => active.has(id)),
-								unmatched: targets.length === 0
-							}}
-							onpointerenter={() => (hovered = targets)}
-							onpointerleave={() => (hovered = [])}
-							onfocus={() => (hovered = targets)}
-							onblur={() => (hovered = [])}
-							onclick={() => pick(targets, true)}
-							onkeydown={(event) => {
-								if (event.key !== 'Enter' && event.key !== ' ') return;
+	<div
+		class={['panes', { alone: data.part_rows.length === 0 || (full && !beside), full }]}
+		bind:this={panes}
+	>
+		<div class="drawing">
+			{#if sheet.image}
+				<div class="tools">
+					{#if data.callouts.length > 0}
+						<form
+							role="search"
+							onsubmit={(event) => {
 								event.preventDefault();
-								pick(targets, true);
+								find();
 							}}
 						>
-							{#each annotation.data.targets as { point: [x, y] }, i (i)}
-								<circle cx={x} cy={y} r="4" />
-							{/each}
-							<rect
-								x={left - 3}
-								y={top - 3}
-								width={right - left + 6}
-								height={bottom - top + 6}
-							/>
-						</g>
-					{/each}
-				</svg>
+							<label>
+								Find item
+								<input
+									class="field mono"
+									type="text"
+									inputmode="numeric"
+									enterkeyhint="search"
+									autocomplete="off"
+									bind:value={wanted}
+									oninput={() => {
+										if (!wanted) find();
+									}}
+								/>
+							</label>
+						</form>
+						<p class="said" role="status">
+							{#if sought && found.length === 0}
+								{#if elsewhere.length > 0}
+									Item {sought} is on sheet
+									{#each elsewhere as n, i (n)}{i > 0 ? ', ' : ''}<a href={itemHref(n)}>{n}</a>{/each}
+								{:else if foundRow}
+									No callout points at item {sought}
+								{:else}
+									No item {sought} on this figure
+								{/if}
+							{:else if chosen}
+								<span class="mono">{chosen.annotation.data.item}</span>
+								{chosen.content?.fields?.description ?? chosen.content?.text}
+							{:else if sought}
+								Item {sought} has no part in the list
+							{/if}
+						</p>
+					{/if}
+					{#if full && sheet.sheets > 1}
+						<nav class="buttons" aria-label="Sheets">
+							<span class="mono">Sheet {sheet.sheet}/{sheet.sheets}</span>
+							{#if sheet.sheet > 1}
+								<a
+									class="field"
+									href={figureHref(params.id, params.figure, sheet.sheet - 1)}
+									aria-label="Previous sheet">‹</a
+								>
+							{/if}
+							{#if sheet.sheet < sheet.sheets}
+								<a
+									class="field"
+									href={figureHref(params.id, params.figure, sheet.sheet + 1)}
+									aria-label="Next sheet">›</a
+								>
+							{/if}
+						</nav>
+					{/if}
+					<div class="buttons">
+						<button
+							class="field"
+							disabled={view.zoom <= 1}
+							onclick={() => zoomer?.zoomBy(1 / 1.5)}
+							aria-label="Zoom out">−</button
+						>
+						<button
+							class="field"
+							disabled={view.zoom >= MAX_ZOOM}
+							onclick={() => zoomer?.zoomBy(1.5)}
+							aria-label="Zoom in">+</button
+						>
+						<button
+							class="field"
+							disabled={view.zoom <= 1}
+							onclick={() => zoomer?.reset()}
+							aria-label="Fit the whole drawing">Fit</button
+						>
+						{#if full && data.part_rows.length > 0}
+							<button class="field" aria-pressed={beside} onclick={() => (beside = !beside)}>
+								Parts
+							</button>
+						{/if}
+						<button class="field" onclick={() => (full ? closeFull() : openFull())}>
+							{full ? 'Close' : 'Full screen'}
+						</button>
+					</div>
+				</div>
+			{/if}
+			<div class="room" style:--ratio={ratio}>
+				<ZoomPan
+					bind:this={zoomer}
+					bind:view
+					box={crop}
+					alone={full}
+					label="Drawing. Plus and minus zoom, 0 fits it, and the arrow keys move it."
+					ontap={({ x, y, reach }, event) => {
+						if ((event.target as Element).closest('g')) return;
+						// Beside a number counts as on it: at this size it can be smaller than a fingertip.
+						const at = nearest(
+							data.callouts.map((c) => c.annotation.anchor.bbox),
+							x,
+							y,
+							reach
+						);
+						if (at >= 0) pick(rowsOf(data.callouts[at].annotation), true);
+					}}
+				>
+					{#if sheet.image}
+						<img
+							draggable="false"
+							src={fileHref(params.id, sheet.image)}
+							alt={data.sheet.content?.text}
+							style:width="{((sheet.view_box[2] - sheet.view_box[0]) / width) * 100}%"
+							style:height="{((sheet.view_box[3] - sheet.view_box[1]) / height) * 100}%"
+							style:left="{((sheet.view_box[0] - crop[0]) / width) * 100}%"
+							style:top="{((sheet.view_box[1] - crop[1]) / height) * 100}%"
+						/>
+					{:else}
+						<p class="withheld">This drawing is withheld from the open library.</p>
+					{/if}
+					<svg
+						class="on-paper"
+						viewBox="{crop[0]} {crop[1]} {width} {height}"
+						role="group"
+						aria-label="Callouts"
+					>
+						{#each data.callouts as { annotation, content } (annotation.block_id)}
+							{const [left, top, right, bottom] = $derived(annotation.anchor.bbox)}
+							{const targets = $derived(rowsOf(annotation))}
+							<g
+								role="button"
+								tabindex="0"
+								aria-label="Callout {content?.text}"
+								class={{
+									lit:
+										targets.some((id) => active.has(id)) ||
+										(sought !== '' && annotation.data.item === sought),
+									unmatched: targets.length === 0
+								}}
+								onpointerenter={() => (hovered = targets)}
+								onpointerleave={() => (hovered = [])}
+								onfocus={(event) => {
+									hovered = targets;
+									if (event.currentTarget.matches(':focus-visible')) {
+										zoomer?.reveal([annotation.anchor.bbox]);
+									}
+								}}
+								onblur={() => (hovered = [])}
+								onclick={() => pick(targets, true)}
+								onkeydown={(event) => {
+									if (event.key !== 'Enter' && event.key !== ' ') return;
+									event.preventDefault();
+									pick(targets, true);
+								}}
+							>
+								{#each annotation.data.targets as { point: [x, y] }, i (i)}
+									<circle cx={x} cy={y} r={4 / view.zoom} />
+								{/each}
+								<!-- The space around the number stays the same on the screen, whatever the zoom. -->
+								<rect
+									x={left - 3 / view.zoom}
+									y={top - 3 / view.zoom}
+									width={right - left + 6 / view.zoom}
+									height={bottom - top + 6 / view.zoom}
+								/>
+							</g>
+						{/each}
+					</svg>
+				</ZoomPan>
 			</div>
 		</div>
 
@@ -230,7 +493,7 @@
 						</label>
 					{/if}
 				</header>
-				<div class="scroll">
+				<div class="scroll" bind:this={list}>
 					<table class="grid">
 						<thead>
 							<tr>
@@ -248,7 +511,7 @@
 								<tr
 									{id}
 									{@attach (row) => {
-										if (id === requested) row.scrollIntoView({ block: 'nearest' });
+										if (id === requested) showRow(row.id);
 									}}
 									class={{ active: active.has(id) }}
 									onpointerenter={() => (hovered = [id])}
@@ -436,33 +699,120 @@
 	}
 
 	.drawing {
-		container-type: size;
-		display: grid;
-		place-items: center;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
 		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
 		background: var(--fo-color-paper);
 		color: var(--fo-color-on-paper);
 	}
 
-	/* As large as the pane allows, whatever the drawing's shape. */
-	.fit {
-		position: relative;
-		width: min(100cqw, 100cqh * var(--ratio));
-		aspect-ratio: var(--ratio);
-		overflow: hidden;
+	.room {
+		flex: 1;
+		min-height: 0;
 	}
 
-	.fit img {
+	.tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--fo-space-2) var(--fo-space-4);
+		padding: var(--fo-space-2) var(--fo-space-3);
+		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		background: var(--fo-color-surface);
+		color: var(--fo-color-muted);
+		font-size: var(--fo-font-size-sm);
+	}
+
+	/* They move the drawing about, which only a script can do. */
+	@media (scripting: none) {
+		.tools {
+			display: none;
+		}
+	}
+
+	.tools input {
+		width: 4rem;
+	}
+
+	.said {
+		flex: 1 1 8rem;
+		min-width: 0;
+		min-height: 1lh;
+		margin: 0;
+		overflow: hidden;
+		color: var(--fo-color-ink);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.buttons {
+		display: flex;
+		align-items: center;
+		margin-left: auto;
+		gap: var(--fo-space-2);
+	}
+
+	.buttons .field {
+		display: grid;
+		place-items: center;
+		min-width: var(--fo-size-control);
+		padding-inline: var(--fo-space-2);
+		color: var(--fo-color-ink);
+	}
+
+	.buttons [aria-pressed='true'] {
+		border-color: var(--fo-color-focus);
+		background: var(--fo-color-focus);
+		color: var(--fo-color-ground);
+	}
+
+	.drawing img {
 		position: absolute;
 		max-width: none;
 		mix-blend-mode: multiply;
 	}
 
-	.fit svg {
+	.drawing svg {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
+	}
+
+	/* A line is as thick close up as from afar. */
+	.drawing svg :is(rect, circle) {
+		vector-effect: non-scaling-stroke;
+	}
+
+	/* Over the whole screen, or over the whole page where that is as far as it goes. */
+	.panes.full {
+		position: fixed;
+		inset: 0;
+		z-index: 25;
+		grid-template-columns: minmax(0, 1fr) minmax(20rem, 28%);
+		gap: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		max-height: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: var(--fo-color-ground);
+		color: var(--fo-color-ink);
+	}
+
+	.panes.full.alone {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.panes.full.alone .parts {
+		display: none;
+	}
+
+	.panes.full .scroll {
+		overscroll-behavior: contain;
 	}
 
 	.withheld {
@@ -594,21 +944,72 @@
 			height: auto;
 		}
 
-		.drawing {
-			container-type: inline-size;
+		/* As tall as the drawing is at this width, and enough to look closer at a flat one. */
+		.room {
+			flex: none;
+			aspect-ratio: var(--ratio);
+			min-height: 16rem;
+			max-height: 80dvh;
 		}
 
-		.fit {
-			width: min(100cqw, 80dvh * var(--ratio));
+		/* The parts are a sheet along the bottom. */
+		.panes.full {
+			display: flex;
+			flex-direction: column;
+			height: 100%;
+		}
+
+		.full .drawing {
+			flex: 1;
+			min-height: 0;
+		}
+
+		.full .room {
+			flex: 1;
+			aspect-ratio: auto;
+			min-height: 0;
+			max-height: none;
+		}
+
+		.full .parts {
+			flex: 0 0 40%;
+			min-height: 0;
+		}
+
+		.full .parts footer {
+			display: none;
 		}
 
 		.scroll {
 			overflow: auto visible;
 		}
+
+		.full .scroll {
+			overflow: auto;
+		}
 	}
 
 	/* Room for every column on a phone. */
 	@container main (max-width: 30rem) {
+		/* What was found gets a line of its own, which is there from the start so nothing jumps. */
+		.said {
+			order: 1;
+			flex-basis: 100%;
+		}
+
+		.tools {
+			gap: var(--fo-space-2);
+		}
+
+		.tools input {
+			width: 3rem;
+			padding-inline: var(--fo-space-2);
+		}
+
+		.buttons {
+			gap: var(--fo-space-1);
+		}
+
 		.grid :is(th, td) {
 			padding-inline: var(--fo-space-1);
 		}

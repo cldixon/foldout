@@ -109,7 +109,7 @@ something was read from opens in a drawer beside it, with the place outlined.
 | `/agents` | The MCP server's address, how to connect, and the tools it lists |
 | `/manuals/{id}` | A manual's cover: what it covers, its contents and the ways into it |
 | `/manuals/{id}/read/{section}` | The reader, one chapter or parts group at a time. Any heading's key works as `{section}`, and `#{block id}` marks one block |
-| `/manuals/{id}/figures/{figure}/{sheet}` | A drawing with its callouts linked to the parts list, which shows the parts of an assembly under it |
+| `/manuals/{id}/figures/{figure}/{sheet}` | A drawing with its callouts linked to the parts list, which shows the parts of an assembly under it. It zooms, finds an item by its number and fills the screen. `?part={block id}` opens it at one part |
 | `/manuals/{id}/parts`, `/tables`, `/notices` | Every parts-list row, table and warning in the manual |
 | `/manuals/{id}/schedule` | Maintenance tasks by how often they are done, for manuals that have them. The filters are in the address: `every`, `equipment`, `part`, `q`. A filtered list is a checklist to tick off or print |
 | `/manuals/{id}/details` | Identity, parse and trust, revisions, access, activity and the source PDF |

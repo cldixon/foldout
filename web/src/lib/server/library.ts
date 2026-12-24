@@ -267,6 +267,22 @@ export function blockHref(data: ManualBlocks, blockId: string): string | null {
 	return readHref(data.manualId, unit.key, top ? undefined : blockId);
 }
 
+/** The sheets of a figure that have a callout for each item number. */
+export function itemSheets(data: ManualBlocks, figureId: string): Record<string, number[]> {
+	const items: Record<string, number[]> = {};
+	const start = data.at.get(figureId);
+	if (start === undefined) return items;
+	for (let i = start + 1; i < data.blocks.length; i++) {
+		const { type, key, data: facts } = data.blocks[i].annotation;
+		if (type === 'figure') break;
+		const sheet = type === 'callout' && Number(onSheet(key)?.[2]);
+		if (!sheet || typeof facts.item !== 'string') continue;
+		const sheets = (items[facts.item] ??= []);
+		if (!sheets.includes(sheet)) sheets.push(sheet);
+	}
+	return items;
+}
+
 /** The sheet of a figure that points at a part, or the first when none does. */
 function partSheet(data: ManualBlocks, links: Block['annotation']['links']): number {
 	for (const link of links) {
