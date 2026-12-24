@@ -1,4 +1,5 @@
 import { api } from '#lib/server/api.ts';
+import { breakdownOf, otherNotes, smrPassages } from '#lib/server/assembly.ts';
 import { blockHref, manualBlocks, unitOf } from '#lib/server/library.ts';
 import { manualName } from '#lib/manual.ts';
 import type { Bbox, Block, CalloutData, Manual, PartMatch, SheetData } from '#lib/types.ts';
@@ -47,7 +48,12 @@ export const load: PageServerLoad = async ({ fetch, params }) => {
 			nsns: facts.nsns,
 			usableOn: facts.usable_on ?? [],
 			description: content?.fields?.description ?? content?.text ?? '',
-			notes: (content?.fields?.notes ?? []).filter((note) => !note.startsWith('UOC:')),
+			notes: otherNotes(
+				(content?.fields?.notes ?? []).filter((note) => !note.startsWith('UOC:')),
+				facts
+			),
+			smr: facts.smr ?? {},
+			breakdown: breakdownOf(data, annotation.block_id),
 			href: blockHref(data, annotation.block_id),
 			sheets: new Set(callouts.map((c) => c.annotation.parent_id)).size,
 			source: [annotation.anchor, ...(annotation.continued ?? [])],
@@ -75,6 +81,19 @@ export const load: PageServerLoad = async ({ fetch, params }) => {
 		/** True when the number asked for is a stock number, which several part numbers can share. */
 		byStock,
 		places,
+		/** Where each manual explains its codes. */
+		passages: Object.fromEntries(
+			[...manuals].map(([id, { data }]) => {
+				const { code, missingNumber } = smrPassages(data);
+				return [
+					id,
+					{
+						code: code ? blockHref(data, code) : null,
+						missingNumber: missingNumber ? blockHref(data, missingNumber) : null
+					}
+				];
+			})
+		),
 		equipment: [...manuals.values()].flatMap(({ manual }) =>
 			(manual.document.equipment ?? []).map((e) => ({ ...e, manualId: manual.id }))
 		)

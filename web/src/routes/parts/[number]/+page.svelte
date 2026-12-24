@@ -5,6 +5,8 @@
 	import { visit } from '#lib/state/recents.svelte.ts';
 	import { showSource } from '#lib/state/ui.svelte.ts';
 	import type { PageProps } from './$types';
+	import Breakdown from './Breakdown.svelte';
+	import HowToGet from './HowToGet.svelte';
 
 	let { data }: PageProps = $props();
 
@@ -72,7 +74,8 @@
 		</header>
 
 		<div class="body">
-			<section aria-labelledby="where">
+			<div>
+				<HowToGet {places} passages={data.passages} />
 				<h2 id="where">Where it appears</h2>
 				<ul class="cards places">
 					{#each places as place (place.id)}
@@ -160,6 +163,7 @@
 									{#each place.notes as note, i (i)}
 										<p class="muted small">{note}</p>
 									{/each}
+									<Breakdown breakdown={place.breakdown} />
 									<p class="tools">
 										<button
 											class="quiet"
@@ -180,7 +184,7 @@
 						</li>
 					{/each}
 				</ul>
-			</section>
+			</div>
 
 			<aside aria-label="About this part">
 				<h2>Numbers</h2>
@@ -195,6 +199,9 @@
 							<a class="mono" href={partHref(nsn)}>{nsn}</a>
 							{@render copyText(nsn)}
 						</dd>
+					{:else}
+						<dt>Stock number</dt>
+						<dd class="muted">{manuals.length > 1 ? 'None in these manuals' : 'None in this manual'}</dd>
 					{/each}
 					{#each makers as cagec (cagec)}
 						<dt>Maker code</dt>
@@ -227,9 +234,9 @@
 				</p>
 
 				<p class="small"><CopyLink class="field" label="Copy link to this part" /></p>
-				<p class="planned small">
-					<strong>Ordering and stock are not part of Foldout yet.</strong> The numbers above are what
-					a supplier asks for.
+				<p class="muted small">
+					Foldout does not place orders or know what is in stock. The numbers above are what a
+					supplier asks for.
 				</p>
 			</aside>
 		</div>
