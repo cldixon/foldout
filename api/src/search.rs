@@ -1,3 +1,8 @@
+use std::{
+    collections::{HashMap, HashSet},
+    ops::Range,
+};
+
 use axum::{
     Json,
     extract::{Path, Query, State},
@@ -6,11 +11,15 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::FromRow;
 
-use crate::{AppState, OPEN_LIBRARY, error::ApiError, identifiers};
+use crate::{
+    AppState, OPEN_LIBRARY,
+    error::ApiError,
+    identifiers,
+    tokens::{self, Tokenizer, Variant, is_stop_word},
+};
 
-/// Marks around matched words. Control characters cannot appear in real text.
-const HIT_START: char = '\u{2}';
-const HIT_END: char = '\u{3}';
+/// A longer query is cut off here.
+const MAX_WORDS: usize = 40;
 
 #[derive(Deserialize)]
 pub struct SearchQuery {
@@ -24,7 +33,7 @@ struct Row {
     manual_title: String,
     annotation: Value,
     content: Value,
-    snippet: String,
+    text: String,
     matched: String,
 }
 
@@ -44,9 +53,22 @@ pub(crate) struct Segment {
     pub(crate) hit: bool,
 }
 
+/// BM25's usual settings: how fast repeats of a word stop counting, and how much
+/// a long block is marked down.
+const REPEATS: f64 = 1.2;
+const LENGTH_PENALTY: f64 = 0.75;
+
+const SNIPPET_WORDS: usize = 30;
+const SNIPPET_LEAD: usize = 5;
+
+/// One word of the query, and every term that counts as finding it.
+struct Word {
+    variants: Vec<Variant>,
+}
+
 /// Exact part and stock numbers come first, then other exact codes, then codes
-/// that start with the query, then full-text matches. In each group, parts-list
-/// rows come before the index entries that repeat them.
+/// that start with the query, then text matches by BM25. In each group,
+/// parts-list rows come before the index entries that repeat them.
 pub async fn search(
     State(state): State<AppState>,
     Query(query): Query<SearchQuery>,
@@ -57,71 +79,213 @@ pub async fn search(
     }
     let identifier = Some(identifiers::normalize(q))
         .filter(|id| id.len() >= 3 && id.bytes().any(|b| b.is_ascii_digit()));
+    let tokenizer = Tokenizer::new();
+    let words = query_words(q, &tokenizer);
+    let scores = term_scores(&state, &words).await?;
 
+    // A word counts once, by its best variant. Blocks that match only in the
+    // headings above them are left out, because the heading itself is a hit.
     let rows: Vec<Row> = sqlx::query_as(
-        "WITH hits AS (
-             SELECT block_id, CASE WHEN kind = 'text' THEN 1 ELSE 0 END AS tier, 0::real AS rank
-             FROM identifiers WHERE tenant_id = $2 AND normalized = $3
+        "WITH library AS (
+             SELECT greatest(sum(indexed_length) / greatest(sum(indexed_blocks), 1), 1) AS length
+             FROM manuals
+         ), words AS (
+             SELECT t.block_id, q.word, bool_or(t.own) AS own,
+                    max(q.score * t.weight / (t.weight + $7 * (1 - $8 + $8 * t.length / library.length))) AS score
+             FROM unnest($4::int[], $5::text[], $6::float8[]) AS q (word, term, score)
+             JOIN search_terms t ON t.tenant_id = $1 AND t.term = q.term
+             CROSS JOIN library
+             GROUP BY t.block_id, q.word
+         ), hits AS (
+             SELECT block_id, CASE WHEN kind = 'text' THEN 1 ELSE 0 END AS tier, 0::float8 AS score
+             FROM identifiers WHERE tenant_id = $1 AND normalized = $2
              UNION ALL
              SELECT block_id, 2, 0 FROM identifiers
-             WHERE tenant_id = $2 AND normalized LIKE $3 || '%'
+             WHERE tenant_id = $1 AND normalized LIKE $2 || '%'
              UNION ALL
-             SELECT block_id, 3, ts_rank_cd(search, websearch_to_tsquery('english', $1), 1)
-             FROM block_contents
-             WHERE tenant_id = $2 AND search @@ websearch_to_tsquery('english', $1)
+             SELECT block_id, 3, sum(score) FROM words GROUP BY block_id HAVING bool_or(own)
          ), best AS (
-             SELECT block_id, min(tier) AS tier, max(rank) AS rank FROM hits GROUP BY block_id
-         ), top AS (
-             SELECT b.*, best.tier, best.rank,
-                    row_number() OVER (ORDER BY best.tier, b.type <> 'part_row', best.rank DESC,
-                                                b.manual_id, b.seq) AS place
-             FROM best JOIN open_blocks b ON b.id = best.block_id
-             WHERE ($4::text IS NULL OR b.manual_id = $4) AND b.type <> 'callout'
-             ORDER BY place LIMIT $5
+             SELECT block_id, min(tier) AS tier, max(score) AS score FROM hits GROUP BY block_id
          )
-         SELECT coalesce(m.document ->> 'short_title', m.title) AS manual_title, top.annotation, top.content,
-                ts_headline('english', top.search_text, websearch_to_tsquery('english', $1), $6) AS snippet,
-                (ARRAY['identifier', 'identifier', 'identifier_prefix', 'text'])[top.tier + 1] AS matched
-         FROM top JOIN manuals m ON m.id = top.manual_id
-         ORDER BY top.place",
+         SELECT coalesce(m.document ->> 'short_title', m.title) AS manual_title, b.annotation, b.content,
+                coalesce(b.search_text, '') AS text,
+                (ARRAY['identifier', 'identifier', 'identifier_prefix', 'text'])[best.tier + 1] AS matched
+         FROM best
+         JOIN open_blocks b ON b.id = best.block_id
+         JOIN manuals m ON m.id = b.manual_id
+         WHERE ($3::text IS NULL OR b.manual_id = $3) AND b.type <> 'callout'
+           AND ($9::text IS NULL OR numnode(websearch_to_tsquery('english', $9)) = 0
+                OR b.search @@ websearch_to_tsquery('english', $9))
+         ORDER BY best.tier, b.type <> 'part_row' AND best.tier < 3,
+                  -- These repeat words that lead to the real thing.
+                  best.score * CASE WHEN b.type IN ('toc_entry', 'index_entry', 'figure_sheet')
+                                         OR b.key LIKE 'front/contents-%' THEN 0.5 ELSE 1 END DESC,
+                  b.manual_id, b.seq
+         LIMIT $10",
     )
-    .bind(q)
     .bind(OPEN_LIBRARY)
-    .bind(identifier)
+    .bind(&identifier)
     .bind(query.manual)
+    .bind(scores.words)
+    .bind(scores.terms)
+    .bind(scores.scores)
+    .bind(REPEATS)
+    .bind(LENGTH_PENALTY)
+    .bind(required(q))
     .bind(query.limit.unwrap_or(25).clamp(1, 100))
-    .bind(format!("StartSel={HIT_START}, StopSel={HIT_END}, MaxWords=30, MinWords=12"))
     .fetch_all(&state.pool)
     .await?;
 
-    Ok(Json(rows.into_iter().map(Hit::from).collect()))
+    let hits = rows.into_iter().map(|row| Hit {
+        snippet: snippet(&row.text, &words, identifier.as_deref(), &tokenizer),
+        manual_title: row.manual_title,
+        annotation: row.annotation,
+        content: row.content,
+        matched: row.matched,
+    });
+    Ok(Json(hits.collect()))
 }
 
-impl From<Row> for Hit {
-    fn from(row: Row) -> Self {
-        Self {
-            manual_title: row.manual_title,
-            annotation: row.annotation,
-            content: row.content,
-            snippet: segments(&row.snippet),
-            matched: row.matched,
-        }
+/// The words that say what the query is about, or all of them if none does.
+fn query_words(q: &str, tokenizer: &Tokenizer) -> Vec<Word> {
+    let all: Vec<&str> = tokens::words(q).into_iter().map(|w| &q[w]).collect();
+    let mut telling: Vec<&str> = all.iter().copied().filter(|w| !is_stop_word(w)).collect();
+    if telling.is_empty() {
+        telling = all;
     }
+    let mut seen = HashSet::new();
+    telling
+        .into_iter()
+        .filter(|w| seen.insert(w.to_lowercase()))
+        .take(MAX_WORDS)
+        .map(|w| Word {
+            variants: tokenizer.variants(w),
+        })
+        .collect()
 }
 
-fn segments(snippet: &str) -> Vec<Segment> {
-    let mut out = Vec::new();
-    let mut hit = false;
-    for text in snippet.split([HIT_START, HIT_END]) {
-        if !text.is_empty() {
-            out.push(Segment {
-                text: text.to_owned(),
-                hit,
+/// "Quoted phrases" that must be there and -words that must not.
+fn required(q: &str) -> Option<String> {
+    let mut parts = Vec::new();
+    for (i, text) in q.split('"').enumerate() {
+        if i % 2 == 1 {
+            parts.push(format!("\"{text}\""));
+        } else {
+            let excluded = text.split_whitespace().filter(|w| {
+                w.strip_prefix('-')
+                    .is_some_and(|w| w.starts_with(char::is_alphabetic))
             });
+            parts.extend(excluded.map(str::to_owned));
         }
-        hit = !hit;
     }
-    out
+    (!parts.is_empty()).then(|| parts.join(" "))
+}
+
+#[derive(Default)]
+struct TermScores {
+    words: Vec<i32>,
+    terms: Vec<String>,
+    scores: Vec<f64>,
+}
+
+/// What each term is worth: the rarer, the more.
+async fn term_scores(state: &AppState, words: &[Word]) -> Result<TermScores, ApiError> {
+    let terms: Vec<&str> = words
+        .iter()
+        .flat_map(|w| w.variants.iter().map(|v| v.term.as_str()))
+        .collect();
+    let counts: HashMap<String, i64> = sqlx::query_as(
+        "SELECT term, count(*) FROM search_terms WHERE tenant_id = $1 AND term = ANY ($2) GROUP BY term",
+    )
+    .bind(OPEN_LIBRARY)
+    .bind(terms)
+    .fetch_all(&state.pool)
+    .await?
+    .into_iter()
+    .collect();
+    let blocks: i64 = sqlx::query_scalar("SELECT coalesce(sum(indexed_blocks), 0) FROM manuals")
+        .fetch_one(&state.pool)
+        .await?;
+
+    let mut out = TermScores::default();
+    for (i, word) in (0..).zip(words) {
+        for variant in &word.variants {
+            let Some(&count) = counts.get(&variant.term) else {
+                continue;
+            };
+            let (count, blocks) = (count as f64, blocks as f64);
+            let rarity = (1.0 + (blocks - count + 0.5) / (count + 0.5)).ln();
+            out.words.push(i);
+            out.terms.push(variant.term.clone());
+            out.scores.push(rarity * f64::from(variant.weight));
+        }
+    }
+    Ok(out)
+}
+
+/// The part of the text with the most of the query's words in it.
+fn snippet(
+    text: &str,
+    query: &[Word],
+    identifier: Option<&str>,
+    tokenizer: &Tokenizer,
+) -> Vec<Segment> {
+    let words = tokens::words(text);
+    // The query word that each printed word matches, if any.
+    let matches: Vec<Option<usize>> = words
+        .iter()
+        .map(|range| {
+            let word = &text[range.clone()];
+            let terms = tokenizer.terms(word);
+            let cut = Tokenizer::cut_term(word);
+            query
+                .iter()
+                .position(|q| {
+                    let mut wanted = q.variants.iter().map(|v| &v.term);
+                    wanted.any(|t| terms.contains(t) || *t == cut)
+                })
+                .or_else(|| {
+                    identifier
+                        .is_some_and(|id| identifiers::normalize(word).starts_with(id))
+                        .then_some(query.len())
+                })
+        })
+        .collect();
+
+    let hits = (0..words.len()).filter(|&i| matches[i].is_some());
+    let found = |from: &usize| {
+        let window = matches
+            .iter()
+            .skip(*from)
+            .take(SNIPPET_WORDS - SNIPPET_LEAD);
+        window.flatten().collect::<HashSet<_>>().len()
+    };
+    // `rev` because the last of equals wins, and the first is wanted.
+    let first = hits.rev().max_by_key(found).unwrap_or(0);
+    let from = first.saturating_sub(SNIPPET_LEAD);
+    let to = words.len().min(from + SNIPPET_WORDS);
+
+    let start = if from == 0 { 0 } else { words[from].start };
+    let end = if to == words.len() {
+        text.len()
+    } else {
+        words[to - 1].end
+    };
+    let mut segments = Vec::new();
+    let mut add = |range: Range<usize>, hit| {
+        if !range.is_empty() {
+            let text = text[range].to_owned();
+            segments.push(Segment { text, hit });
+        }
+    };
+    let mut at = start;
+    for i in (from..to).filter(|&i| matches[i].is_some()) {
+        add(at..words[i].start, false);
+        add(words[i].clone(), true);
+        at = words[i].end;
+    }
+    add(at..end, false);
+    segments
 }
 
 #[derive(Serialize, FromRow)]
@@ -156,15 +320,53 @@ pub async fn resolve_part(
 mod tests {
     use super::*;
 
+    fn highlighted(q: &str, text: &str) -> (String, Vec<String>) {
+        let tokenizer = Tokenizer::new();
+        let id = identifiers::normalize(q);
+        let segments = snippet(text, &query_words(q, &tokenizer), Some(&id), &tokenizer);
+        let hits = segments.iter().filter(|s| s.hit);
+        let hits = hits.map(|s| s.text.clone()).collect();
+        (segments.into_iter().map(|s| s.text).collect(), hits)
+    }
+
     #[test]
-    fn splits_a_snippet_into_segments() {
-        let seg = |text: &str, hit| Segment {
-            text: text.into(),
-            hit,
-        };
+    fn marks_the_words_that_match() {
+        let text = "1 88-21210 CABLE,battery <b>";
+        for (q, hits) in [
+            ("8821210", vec!["88-21210"]),
+            ("88-212", vec!["88-21210"]),
+            ("how are batteries cabled", vec!["CABLE", "battery"]),
+            ("pump", vec![]),
+        ] {
+            assert_eq!(
+                highlighted(q, text),
+                (
+                    text.to_owned(),
+                    hits.iter().map(|s| s.to_string()).collect()
+                ),
+                "{q}"
+            );
+        }
+    }
+
+    #[test]
+    fn cuts_a_long_text_around_the_matches() {
+        let text = format!(
+            "fuel {}drain the fuel filter {}",
+            "word ".repeat(100),
+            "word ".repeat(100)
+        );
+        let (shown, hits) = highlighted("drain fuel filter", &text);
+        assert_eq!(hits, ["drain", "fuel", "filter"]);
+        assert_eq!(shown.split_whitespace().count(), SNIPPET_WORDS);
+    }
+
+    #[test]
+    fn reads_phrases_and_exclusions() {
+        assert_eq!(required("pump 88-21210 -5"), None);
         assert_eq!(
-            segments("\u{2}Battery\u{3} cable <b>"),
-            [seg("Battery", true), seg(" cable <b>", false)]
+            required("\"fuel oil\" pump -diesel").as_deref(),
+            Some("\"fuel oil\" -diesel")
         );
     }
 }

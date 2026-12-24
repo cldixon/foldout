@@ -41,7 +41,7 @@ its tests with `cargo test`, with `DATABASE_URL` set as above.
 | `GET /v1/manuals/{id}/blocks` | Its blocks. Filters: `page`, `type`, `key`, `offset`, `limit` |
 | `GET /v1/manuals/{id}/figures/{figure}/sheets/{sheet}` | A drawing, its callouts and the figure's parts list |
 | `GET /v1/blocks/{id}` | A block with its ancestors, children and links both ways |
-| `GET /v1/search?q=` | Exact part numbers first, then prefixes, then text matches. Filters: `manual`, `limit` |
+| `GET /v1/search?q=` | Exact part numbers first, then prefixes, then text ranked by BM25. `"a phrase"` must be there and `-word` must not. Filters: `manual`, `limit` |
 | `GET /v1/parts/{number}` | Parts-list rows with that part or stock number, with or without dashes |
 | `GET /v1/manuals/{id}/assets/{path}` | A page image or figure file |
 
@@ -60,6 +60,23 @@ What the parser decided (`annotation`) is stored apart from the manual's own
 words (`content`). Private manuals, and blocks marked `public: false`, are stored
 but never returned. The library holds one revision of each manual: loading
 another one replaces it.
+
+### How search ranks
+
+`api/src/tokens.rs` decides what counts as the same word, and `api/src/index.rs`
+builds the index. A code such as `MS25036-153` is found as printed, without
+punctuation and by its parts. A block is also found by words in the headings above
+it, which count for less, if it matches some of the query itself.
+
+`api/tests/questions.tsv` holds questions a technician might ask, with the blocks
+that answer them. After changing the ranking, see how each one does:
+
+```sh
+cargo test --test search_quality -- --nocapture
+```
+
+After changing the terms or weights in the index, raise `VERSION` in `index.rs`.
+The API then rebuilds the index when it starts.
 
 ## MCP server
 

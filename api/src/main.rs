@@ -1,7 +1,7 @@
 use std::net::{Ipv4Addr, Ipv6Addr};
 
 use anyhow::Context;
-use foldout_api::{AppState, router};
+use foldout_api::{AppState, router, update_index};
 use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
 
@@ -35,6 +35,9 @@ async fn main() -> anyhow::Result<()> {
         .run(&pool)
         .await
         .context("migrations failed")?;
+    update_index(&pool)
+        .await
+        .context("could not update the search index")?;
 
     // Railway's private network is IPv6; this address also accepts IPv4. Some
     // containers have no IPv6 at all.

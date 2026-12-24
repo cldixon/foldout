@@ -1,10 +1,12 @@
 mod assets;
 mod error;
 mod identifiers;
+mod index;
 mod ingest;
 mod mcp;
 mod read;
 mod search;
+mod tokens;
 
 use axum::{
     Json, Router,
@@ -21,6 +23,7 @@ use tower_http::{
 };
 
 pub use error::ApiError;
+pub use index::update as update_index;
 
 /// The tenant that owns the content of every public manual.
 pub(crate) const OPEN_LIBRARY: &str = "open_library";

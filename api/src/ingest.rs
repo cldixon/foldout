@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::types::Json as SqlJson;
 
-use crate::{AppState, OPEN_LIBRARY, error::ApiError, identifiers};
+use crate::{AppState, OPEN_LIBRARY, error::ApiError, identifiers, index};
 
 /// The parts of a bundle folder, as /schema describes them, in one body.
 #[derive(Deserialize)]
@@ -413,6 +413,7 @@ async fn save(
     .execute(&mut *tx)
     .await?;
 
+    index::build(&mut tx, &document.document_id).await?;
     tx.commit().await?;
     Ok(())
 }
