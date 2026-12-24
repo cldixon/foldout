@@ -128,8 +128,9 @@ export function toResults(hits: SearchHit[], q = ''): Result[] {
 				detail: '',
 				where: manual_title,
 				snippet: [],
-				href: blockHref(target ?? block_id),
-				blockId: target ?? block_id,
+				// The entry's own address leads on to its target, or to the entry when that is withheld.
+				href: blockHref(block_id),
+				blockId: block_id,
 				manualId: document_id
 			};
 		} else {
@@ -164,7 +165,7 @@ export function toResults(hits: SearchHit[], q = ''): Result[] {
 		...result,
 		where:
 			result.kind === 'part' && places > 1
-				? result.where.replace(/^Figure [^·]+/, `Listed ${places} times`)
+				? result.where.replace(/^Figure [^·]+(?= ·)/, `Listed ${places} times`)
 				: result.where
 	}));
 }

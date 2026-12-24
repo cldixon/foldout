@@ -368,3 +368,193 @@ async fn gives_a_block_the_warnings_before_it(pool: PgPool) {
         assert_eq!(block["notices"].as_array().unwrap().len(), notices, "{id}");
     }
 }
+
+type Change = fn(&mut Value);
+
+/// Everything about a bundle that the API must refuse, so that a bad parse
+/// never replaces a good one.
+#[sqlx::test]
+async fn refuses_a_bad_bundle_and_keeps_the_last_one(pool: PgPool) {
+    let app = app(pool);
+    ingest(&app, &bundle("public")).await;
+    let changes: [(&str, Change); 7] = [
+        ("repeated", |b| {
+            b["blocks"][6]["annotation"]["block_id"] = json!("row1")
+        }),
+        ("another document", |b| {
+            b["blocks"][0]["annotation"]["document_id"] = json!("tm-2");
+        }),
+        ("names block", |b| {
+            b["blocks"][0]["content"]["block_id"] = json!("fig");
+        }),
+        // Someone else's copy must not get into the open library.
+        ("must belong to", |b| {
+            b["blocks"][0]["content"]["tenant_id"] = json!("acme");
+        }),
+        ("blocks_manual_key", |b| {
+            b["blocks"][1]["annotation"]["key"] = json!("group-01");
+        }),
+        ("visibility", |b| {
+            b["document"]["source"]["visibility"] = json!("secret");
+        }),
+        ("block 3", |b| {
+            b["blocks"][3]["annotation"]["anchor"] = json!({});
+        }),
+    ];
+    for (reason, change) in changes {
+        let mut bad = bundle("public");
+        change(&mut bad);
+        let (status, answer) = ingest(&app, &bad).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{reason}");
+        let error = answer["error"].as_str().unwrap();
+        assert!(error.contains(reason), "{error} does not say {reason}");
+    }
+    let (_, blocks) = get(&app, "/v1/manuals/tm-1/blocks").await;
+    assert_eq!(blocks.as_array().unwrap().len(), 7);
+}
+
+#[sqlx::test]
+async fn keeps_manuals_apart(pool: PgPool) {
+    let app = app(pool);
+    ingest(&app, &bundle("public")).await;
+
+    // A block id belongs to one manual.
+    let mut other = bundle("public");
+    other["document"]["document_id"] = json!("tm-2");
+    for block in other["blocks"].as_array_mut().unwrap() {
+        block["annotation"]["document_id"] = json!("tm-2");
+    }
+    assert_eq!(
+        ingest(&app, &other).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+
+    let copy = other.to_string();
+    let copy = ["sec", "fig", "sheet", "call", "list", "row1", "row2"]
+        .iter()
+        .fold(copy, |text, id| {
+            text.replace(&format!("\"{id}\""), &format!("\"{id}-2\""))
+        });
+    let copy: Value = serde_json::from_str(&copy).unwrap();
+    assert_eq!(ingest(&app, &copy).await.0, StatusCode::OK);
+
+    let count = async |uri: &str| get(&app, uri).await.1.as_array().unwrap().len();
+    assert_eq!(count("/v1/parts/88-21210").await, 2);
+    assert_eq!(count("/v1/search?q=88-21210").await, 2);
+    let (_, hits) = get(&app, "/v1/search?q=88-21210&manual=tm-2").await;
+    assert_eq!(hits.as_array().unwrap().len(), 1);
+    assert_eq!(hits[0]["annotation"]["block_id"], "row1-2");
+
+    // Loading one again leaves the other as it was, and withdrawing it hides only it.
+    ingest(&app, &bundle("private")).await;
+    assert_eq!(count("/v1/manuals").await, 1);
+    assert_eq!(count("/v1/search?q=battery%20cable").await, 2);
+    assert_eq!(count("/v1/manuals/tm-2/blocks").await, 7);
+}
+
+#[sqlx::test]
+async fn lists_blocks_in_batches_that_fit_together(pool: PgPool) {
+    let app = app(pool);
+    let mut manual = bundle("public");
+    manual["blocks"][4]["annotation"]["continued"] =
+        json!([{ "page": 30, "bbox": [0, 0, 10, 10] }]);
+    ingest(&app, &manual).await;
+    let ids = async |query: &str| -> Vec<String> {
+        let (status, blocks) = get(&app, &format!("/v1/manuals/tm-1/blocks?{query}")).await;
+        assert_eq!(status, StatusCode::OK, "{query}");
+        let blocks = blocks.as_array().unwrap().iter();
+        blocks
+            .map(|b| b["annotation"]["block_id"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let all = ids("").await;
+    let mut batches = Vec::new();
+    for offset in [0, 3, 6] {
+        batches.extend(ids(&format!("offset={offset}&limit=3")).await);
+    }
+    assert_eq!(batches, all);
+    assert!(ids("offset=7").await.is_empty());
+    // Limits that make no sense are brought into range.
+    assert_eq!(ids("limit=0&offset=-5").await, ["sec"]);
+    assert_eq!(ids("key=fig-3/parts/2").await, ["row2"]);
+    // A list that runs onto page 30 is on that page too.
+    assert_eq!(ids("page=30").await, ["list"]);
+}
+
+#[sqlx::test]
+async fn guards_uploads_and_images(pool: PgPool) {
+    let app = app(pool);
+    ingest(&app, &bundle("public")).await;
+    let uri = "/v1/manuals/tm-1/assets/figures/3.svg";
+    let put = async |token: &str, kind: &str| {
+        let request = Request::put(uri)
+            .header(header::AUTHORIZATION, token)
+            .header(header::CONTENT_TYPE, kind)
+            .body(Body::from("<svg/>"))
+            .unwrap();
+        send(&app, request).await.0
+    };
+    let right = format!("Bearer {TOKEN}");
+    for wrong in ["Bearer wrong", "Bearer ", TOKEN, "Basic test-token"] {
+        assert_eq!(
+            put(wrong, "image/svg+xml").await,
+            StatusCode::UNAUTHORIZED,
+            "{wrong}"
+        );
+    }
+    assert_eq!(
+        put(&right, "text/html").await,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(get(&app, uri).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(put(&right, "image/svg+xml").await, StatusCode::NO_CONTENT);
+
+    // An SVG can hold scripts, which must not run when it is opened on its own.
+    let request = Request::get(uri).body(Body::empty()).unwrap();
+    let response = app.clone().oneshot(request).await.unwrap();
+    let policy = response.headers()[header::CONTENT_SECURITY_POLICY]
+        .to_str()
+        .unwrap();
+    assert!(policy.contains("sandbox") && policy.contains("default-src 'none'"));
+    assert_eq!(
+        response.headers()[header::X_CONTENT_TYPE_OPTIONS],
+        "nosniff"
+    );
+
+    // The files of a manual that is withdrawn go with it.
+    ingest(&app, &bundle("private")).await;
+    assert_eq!(get(&app, uri).await.0, StatusCode::NOT_FOUND);
+}
+
+#[sqlx::test]
+async fn survives_odd_searches(pool: PgPool) {
+    let app = app(pool);
+    ingest(&app, &bundle("public")).await;
+    for q in [
+        "",
+        "%20",
+        "%22",
+        "%22%22",
+        "-",
+        "-battery",
+        "%25",
+        "_",
+        "%5C",
+        "%27%3B--",
+        "%F0%9F%94%A7",
+        "the",
+        "%22battery",
+        "a%20%26%20%7C%20!%20(",
+    ] {
+        let (status, hits) = get(&app, &format!("/v1/search?q={q}")).await;
+        assert_eq!(status, StatusCode::OK, "{q}");
+        assert!(hits.is_array(), "{q}");
+    }
+    let long = "battery%20cable%20".repeat(300);
+    let (status, hits) = get(&app, &format!("/v1/search?q={long}&limit=1")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(hits.as_array().unwrap().len(), 1);
+    // Only a missing query is the caller's mistake.
+    assert_eq!(get(&app, "/v1/search").await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(get(&app, "/healthz").await.1["status"], "ok");
+}

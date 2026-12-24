@@ -1,5 +1,5 @@
 import { drawingCrop } from '#lib/figures.ts';
-import { figureHref, headingText, partHref, readHref } from '#lib/manual.ts';
+import { figureHref, headingText, partHref, readHref, sourcePageHref } from '#lib/manual.ts';
 import type {
 	Block,
 	FigureData,
@@ -240,7 +240,7 @@ const onSheet = (key: string | undefined) => key?.match(/^fig-(.+)\/sheet-(\d+)(
 export function blockHref(data: ManualBlocks, blockId: string): string | null {
 	const index = data.at.get(blockId);
 	if (index === undefined) return null;
-	const { type, key, data: facts, links } = data.blocks[index].annotation;
+	const { type, key, data: facts, links, anchor } = data.blocks[index].annotation;
 	if (type === 'figure' && typeof facts.figure === 'string') {
 		return figureHref(data.manualId, facts.figure);
 	}
@@ -253,11 +253,16 @@ export function blockHref(data: ManualBlocks, blockId: string): string | null {
 	}
 	if (type === 'toc_entry' || type === 'index_entry') {
 		const target = links.find((link) => link.target)?.target;
-		if (target && target !== blockId) return blockHref(data, target);
+		const href = target && target !== blockId ? blockHref(data, target) : null;
+		if (href) return href;
+		// The reader leaves out the printed contents, so a line that leads nowhere is shown on its page.
+		if (type === 'toc_entry') return sourcePageHref(data.manualId, anchor.page, blockId);
 	}
 	const unit = unitOf(data, blockId);
 	if (!unit) return null;
-	return readHref(data.manualId, unit.key, unit.id === blockId ? undefined : blockId);
+	// A grouping that the unit's heading replaces comes before it, and is not drawn.
+	const top = index <= data.at.get(unit.id)!;
+	return readHref(data.manualId, unit.key, top ? undefined : blockId);
 }
 
 /** The sheet of a figure that points at a part, or the first when none does. */
@@ -327,8 +332,23 @@ export function unitNodes(data: ManualBlocks, unit: Unit): ReaderNode[] {
 		return depth;
 	};
 
+	/** Blocks that are drawn with the table, figure, list or index that they belong to. */
+	const drawn = new Set<Block>();
+	/**
+	 * All that is under a block. It need not follow the block directly: a table that runs over a
+	 * page can have the text beside it in between.
+	 */
+	const inside = (i: number) => {
+		const found = blocks
+			.slice(i + 1, unit.end)
+			.filter((block) => under(block, blocks[i].annotation.block_id));
+		for (const block of found) drawn.add(block);
+		return found;
+	};
+
 	for (let i = unit.start; i < unit.end; i++) {
 		const block = blocks[i];
+		if (drawn.has(block)) continue;
 		const { annotation, content } = block;
 		const facts = annotation.data;
 		const base = { id: annotation.block_id, source: facts.implied ? [] : regions(block) };
@@ -345,8 +365,7 @@ export function unitNodes(data: ManualBlocks, unit: Unit): ReaderNode[] {
 			case 'index': {
 				if (annotation.type === 'index') {
 					const entries = [];
-					for (let j = i + 1; j < unit.end && under(blocks[j], annotation.block_id); j++) {
-						const entry = blocks[j].annotation;
+					for (const { annotation: entry } of inside(i)) {
 						if (entry.type !== 'index_entry') continue;
 						const refs = Array.isArray(entry.data.refs) ? entry.data.refs : [];
 						entries.push({
@@ -395,8 +414,7 @@ export function unitNodes(data: ManualBlocks, unit: Unit): ReaderNode[] {
 				break;
 			case 'table': {
 				const rows = [];
-				for (let j = i + 1; j < unit.end && under(blocks[j], annotation.block_id); j++) {
-					const row = blocks[j];
+				for (const row of inside(i)) {
 					const isNotice = row.annotation.type === 'notice';
 					rows.push({
 						id: row.annotation.block_id,
@@ -408,7 +426,6 @@ export function unitNodes(data: ManualBlocks, unit: Unit): ReaderNode[] {
 						severity: isNotice ? text(row.annotation.data.severity) || 'note' : undefined,
 						source: regions(row)
 					});
-					i = j;
 				}
 				nodes.push({
 					...base,
@@ -422,8 +439,8 @@ export function unitNodes(data: ManualBlocks, unit: Unit): ReaderNode[] {
 			case 'figure': {
 				const sheets = [];
 				let callouts = 0;
-				for (let j = i + 1; j < unit.end && under(blocks[j], annotation.block_id); j++) {
-					const inner = blocks[j].annotation as unknown as Block<SheetData>['annotation'];
+				for (const found of inside(i)) {
+					const inner = found.annotation as unknown as Block<SheetData>['annotation'];
 					if (inner.type === 'callout') callouts++;
 					if (inner.type === 'figure_sheet') {
 						sheets.push({
@@ -434,7 +451,6 @@ export function unitNodes(data: ManualBlocks, unit: Unit): ReaderNode[] {
 							href: figureHref(data.manualId, inner.data.figure, inner.data.sheet)
 						});
 					}
-					i = j;
 				}
 				nodes.push({
 					...base,
@@ -449,11 +465,8 @@ export function unitNodes(data: ManualBlocks, unit: Unit): ReaderNode[] {
 			}
 			case 'parts_list': {
 				const rows: PartLine[] = [];
-				for (let j = i + 1; j < unit.end && under(blocks[j], annotation.block_id); j++) {
-					if (blocks[j].annotation.type === 'part_row') {
-						rows.push(partLine(data, blocks[j]));
-					}
-					i = j;
+				for (const row of inside(i)) {
+					if (row.annotation.type === 'part_row') rows.push(partLine(data, row));
 				}
 				const figure = text(facts.figure);
 				nodes.push({
