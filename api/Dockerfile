@@ -6,6 +6,7 @@ RUN mkdir src && echo 'fn main() {}' > src/main.rs && touch src/lib.rs \
     && cargo build --release --locked && rm -r src
 COPY src ./src
 COPY migrations ./migrations
+COPY views ./views
 RUN touch src/main.rs src/lib.rs && cargo build --release --locked
 
 FROM debian:trixie-slim

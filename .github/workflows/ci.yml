@@ -7,6 +7,13 @@ permissions:
   contents: read
 
 jobs:
+  # What Railway deploys is built from the API's folder alone, so it can miss a file that the tests see.
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build api
+
   api:
     runs-on: ubuntu-latest
     defaults:
