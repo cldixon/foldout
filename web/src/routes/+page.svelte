@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import CopyLink from '#lib/components/CopyLink.svelte';
+	import HomeJobs from '#lib/components/HomeJobs.svelte';
 	import ManualCard from '#lib/components/ManualCard.svelte';
 	import Recents from '#lib/components/Recents.svelte';
 	import { count, plural, searchHref } from '#lib/manual.ts';
@@ -56,6 +57,8 @@
 		<h2 id="recent">Pick up where you left off</h2>
 		<Recents />
 	</section>
+
+	<HomeJobs />
 
 	<section aria-labelledby="library">
 		<div class="head">

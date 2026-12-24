@@ -97,6 +97,8 @@ something was read from opens in a drawer beside it, with the place outlined.
 | `/manuals/{id}/details` | Identity, parse and trust, revisions, access, activity and the source PDF |
 | `/manuals/{id}/source/{page}` | A page of the PDF, with what was read from it |
 | `/parts/{number}` | A part across the library, by part number or stock number |
+| `/jobs`, `/jobs/{id}` | Jobs: parts to pull or order, with the pages that explain the work and the warnings that apply. They are kept in the browser |
+| `/jobs/shared#{job}` | A job that someone sent as a link, which holds all of it |
 | `/blocks/{id}` | The lasting address of a block. It leads to wherever the block is shown |
 
 `/manuals/{id}/pages/{page}`, the reader's old address, leads to the source page.

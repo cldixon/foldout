@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { fileHref } from '#lib/blocks.ts';
+	import AddToJob from '#lib/components/AddToJob.svelte';
 	import CopyLink from '#lib/components/CopyLink.svelte';
+	import { partFrom } from '#lib/jobs.ts';
 	import { manualHref, partHref, plural, searchHref } from '#lib/manual.ts';
 	import { visit } from '#lib/state/recents.svelte.ts';
 	import { showSource } from '#lib/state/ui.svelte.ts';
@@ -161,6 +163,7 @@
 										<p class="muted small">{note}</p>
 									{/each}
 									<p class="tools">
+										<AddToJob class="field" part={partFrom(place)} />
 										<button
 											class="quiet"
 											onclick={() =>

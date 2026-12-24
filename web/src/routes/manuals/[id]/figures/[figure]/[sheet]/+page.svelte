@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { fileHref } from '#lib/blocks.ts';
+	import AddToJob from '#lib/components/AddToJob.svelte';
 	import { drawingCrop } from '#lib/figures.ts';
+	import { partFromBlock } from '#lib/jobs.ts';
 	import { figureHref, manualName, partHref, readHref } from '#lib/manual.ts';
 	import { visit } from '#lib/state/recents.svelte.ts';
 	import { showSource } from '#lib/state/ui.svelte.ts';
@@ -102,6 +104,17 @@
 			<h1>{figure.title}</h1>
 		</div>
 		<div class="ways">
+			<AddToJob
+				class="field"
+				pin={{
+					id: data.figure.annotation.block_id,
+					manualId: params.id,
+					kind: 'figure',
+					title: `Figure ${figure.figure}. ${figure.title}`,
+					page: data.sheet.annotation.anchor.page,
+					href: figureHref(params.id, figure.figure, sheet.sheet)
+				}}
+			/>
 			{#if sheet.sheets > 1}
 				<nav class="sheets" aria-label="Sheets">
 					<span class="eyebrow">Sheet</span>
@@ -214,10 +227,12 @@
 								<th>Part number</th>
 								<th>Description</th>
 								<th class="qty">Qty</th>
+								<th class="job">Job</th>
 							</tr>
 						</thead>
 						<tbody>
-							{#each rows as { annotation, content } (annotation.block_id)}
+							{#each rows as row (row.annotation.block_id)}
+								{const { annotation, content } = $derived(row)}
 								{const id = $derived(annotation.block_id)}
 								<tr
 									{id}
@@ -245,9 +260,21 @@
 										{/if}
 									</td>
 									<td class="mono qty">{annotation.data.quantity ?? ''}</td>
+									<td class="job">
+										<AddToJob
+											compact
+											part={partFromBlock(
+												row,
+												// A row from another sheet is found by its lasting address.
+												onSheet.has(id)
+													? `${figureHref(params.id, figure.figure, sheet.sheet)}?part=${id}`
+													: ''
+											)}
+										/>
+									</td>
 								</tr>
 							{:else}
-								<tr><td colspan="4">No parts are linked to this sheet.</td></tr>
+								<tr><td colspan="5">No parts are linked to this sheet.</td></tr>
 							{/each}
 						</tbody>
 					</table>
@@ -585,6 +612,14 @@
 		}
 
 		.item {
+			width: 2.5rem;
+		}
+
+		.grid td:nth-child(3) {
+			overflow-wrap: anywhere;
+		}
+
+		.grid :is(th, td).job {
 			width: 2.5rem;
 		}
 	}
