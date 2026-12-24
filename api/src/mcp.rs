@@ -2,7 +2,10 @@
 //! the same handlers as the HTTP API, and all else that they read goes through
 //! `open_blocks`, so nothing private or withheld can be served.
 
-use std::collections::{HashMap, HashSet};
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::{Arc, LazyLock},
+};
 
 use axum::{
     Json,
@@ -11,43 +14,42 @@ use axum::{
 use base64::{Engine, prelude::BASE64_STANDARD};
 use rmcp::{
     ErrorData, ServerHandler,
-    handler::server::wrapper::Parameters,
+    handler::server::{router::tool::ToolRouter, wrapper::Parameters},
     model::{CallToolResult, ContentBlock, Implementation, ServerCapabilities, ServerConfig},
     schemars, tool, tool_handler, tool_router,
     transport::streamable_http_server::{
         StreamableHttpServerConfig, StreamableHttpService, session::never::NeverSessionManager,
     },
 };
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use sqlx::FromRow;
 
 use crate::{
     AppState,
     error::ApiError,
+    identifiers,
     read::{self, Block},
     search::{self, SearchQuery},
 };
 
 const INSTRUCTIONS: &str = "\
-Foldout holds industrial maintenance manuals, split into blocks: sections, paragraphs, tables, \
-warnings, figures and parts-list rows. Start with search, or with resolve_part when you have a \
-part number or national stock number. Then read around a result with get_section, and see a \
-drawing with get_figure.
+Foldout is a library of industrial maintenance manuals, split into blocks: sections, paragraphs, \
+tables, notices, figures and parts-list rows.
 
-Cite the manual, its revision and the page for every fact you take from it, with a link \
-that opens the printed page at that passage: the result's url, or url_of_block with the block's id \
-in it. Pages are PDF pages, and a bbox \
-is left, top, right, bottom in PDF points from the top left of the page. The text was parsed by \
-software, so have the reader check torque values, part numbers and other critical details against \
-the page.
+Start with search, or with resolve_part for a whole part or stock number. Snippets are cut short, \
+so read around a result with get_section before you rely on it. See a drawing with get_figure.
 
-Always pass on the notices (dangers, warnings and cautions) that come with a procedure, before \
-its steps. Material under someone else's copyright is left out, so a table or figure that the \
-text mentions may be missing here.";
+Cite the manual, revision and page for every fact, and link to url_of_block with the block's id \
+in place of {id}: it opens the printed page at that passage. Pages are PDF pages.
 
-/// About 3,000 tokens of the manual's text, before ids and positions.
-const MAX_SECTION_CHARS: usize = 12_000;
+Give the notices (dangers, warnings and cautions) that apply to a procedure before its steps. \
+Software parsed the text, so have the reader check torques, part numbers and other critical \
+values on the page. Copyrighted material is left out, so a table or figure that the text mentions \
+may be missing.";
+
+/// About 5,000 tokens of blocks as JSON, which is what the reader pays for.
+const MAX_SECTION_CHARS: usize = 20_000;
 
 /// When a section is too long to give whole, it starts up to this many blocks
 /// and characters before the one asked for.
@@ -55,14 +57,19 @@ const LEAD_IN_BLOCKS: usize = 3;
 const LEAD_IN_CHARS: usize = 2_000;
 
 /// Facts that repeat the text or only matter for drawing a page.
-const UNUSED_FACTS: [&str; 11] = [
+const UNUSED_FACTS: [&str; 16] = [
     "columns",
+    "complete",
     "emphasis",
+    "folio",
+    "frequency",
     "image",
     "implied",
+    "index",
     "labels",
     "level",
     "marker",
+    "number",
     "part_number_normalized",
     "targets",
     "term",
@@ -90,6 +97,35 @@ pub fn service(state: AppState) -> Service {
     )
 }
 
+/// The tools, with input schemas cut down to what a model needs: every client
+/// puts them in the context of every chat.
+static ROUTER: LazyLock<ToolRouter<Tools>> = LazyLock::new(|| {
+    let mut router = Tools::tool_router();
+    for route in router.map.values_mut() {
+        slim(Arc::make_mut(&mut route.attr.input_schema));
+    }
+    router
+});
+
+/// Drops the schema's dialect, the sizes of integers, and null as a type:
+/// what is not in `required` can be left out anyway.
+fn slim(schema: &mut Map<String, Value>) {
+    schema.remove("$schema");
+    let properties = schema.get_mut("properties").and_then(Value::as_object_mut);
+    for property in properties.into_iter().flat_map(Map::values_mut) {
+        if let Some(property) = property.as_object_mut() {
+            property.remove("format");
+            if let Some(kinds) = property.get_mut("type").and_then(Value::as_array_mut) {
+                kinds.retain(|kind| kind != "null");
+                if let [kind] = kinds.as_slice() {
+                    let kind = kind.clone();
+                    property.insert("type".into(), kind);
+                }
+            }
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct Tools {
     state: AppState,
@@ -97,45 +133,43 @@ pub struct Tools {
 
 #[derive(Deserialize, schemars::JsonSchema)]
 struct SearchArgs {
-    /// Words to look for, or a part number, stock number, paragraph number or code.
+    /// Words or a number. A "quoted phrase" must appear and a -word must not.
     query: String,
-    /// Search only this manual, by its id from list_manuals or an earlier result.
+    /// Search only this manual.
     manual_id: Option<String>,
-    /// How many results to return, up to 25. The default is 10.
+    /// Up to 25. Default 10.
     limit: Option<i64>,
 }
 
 #[derive(Deserialize, schemars::JsonSchema)]
 struct SectionArgs {
-    /// The id of any block, such as a search result or its section.
+    /// Any block's id.
     id: String,
-    /// Where to start, as a number of blocks from the top of the section. Use next_offset from
-    /// the last call to read on.
+    /// To read on, next_offset from the last call.
     offset: Option<usize>,
 }
 
 #[derive(Deserialize, schemars::JsonSchema)]
 struct FigureArgs {
-    /// The manual's id.
     manual_id: String,
-    /// The figure's number as printed, such as "5" or "2-11".
+    /// The printed number, such as 5 or 2-11.
     figure: String,
-    /// The sheet of a figure that has several. The default is 1.
+    /// Default 1.
     sheet: Option<i32>,
-    /// Whether to return the drawing itself. The default is true.
+    /// False leaves out the drawing. Default true.
     include_image: Option<bool>,
 }
 
 #[derive(Deserialize, schemars::JsonSchema)]
 struct PartArgs {
-    /// A whole part number or national stock number, with or without its dashes.
+    /// With or without dashes.
     number: String,
 }
 
 #[tool_router]
 impl Tools {
     #[tool(
-        description = "List the manuals in the library, with their ids, revisions and the equipment they cover.",
+        description = "List the manuals, with the equipment that each one covers.",
         annotations(title = "List manuals", read_only_hint = true, open_world_hint = false)
     )]
     async fn list_manuals(&self) -> Result<CallToolResult, ErrorData> {
@@ -143,7 +177,7 @@ impl Tools {
     }
 
     #[tool(
-        description = "Search the manuals. Exact part and stock numbers come first, then codes that start with the query, then text matches. Each result has a snippet, a citation and the section it is in, with that section's approximate size.",
+        description = "Search every manual, or one, for words, part or stock numbers, and paragraph, table or figure numbers. Exact numbers come first. Each result has a snippet, and the section it is in with the approximate tokens to read it all.",
         annotations(
             title = "Search manuals",
             read_only_hint = true,
@@ -158,7 +192,7 @@ impl Tools {
     }
 
     #[tool(
-        description = "Read the section, table or parts list that a block is in, with the warnings that apply to it. A long one comes in parts: the first part starts just before the block you asked for, and next_offset continues.",
+        description = "Read the section, table or parts list that a block is in, and the notices that apply to it. A long one comes in parts, starting just before the block.",
         annotations(
             title = "Read a section",
             read_only_hint = true,
@@ -173,7 +207,7 @@ impl Tools {
     }
 
     #[tool(
-        description = "See one sheet of a figure: the drawing, its numbered callouts and the part that each callout points to.",
+        description = "See one sheet of a figure: the drawing, and the parts that its callouts point to.",
         annotations(title = "See a figure", read_only_hint = true, open_world_hint = false)
     )]
     async fn get_figure(
@@ -191,7 +225,7 @@ impl Tools {
     }
 
     #[tool(
-        description = "Find every parts-list row for a part number or national stock number, with the figure sheets that show it. Only a whole number matches; use search for part of one.",
+        description = "Find every parts-list row for a whole part number or national stock number, and the figure sheets that show it. Use search for part of a number.",
         annotations(
             title = "Look up a part",
             read_only_hint = true,
@@ -206,7 +240,7 @@ impl Tools {
     }
 }
 
-#[tool_handler]
+#[tool_handler(router = ROUTER)]
 impl ServerHandler for Tools {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
@@ -222,7 +256,7 @@ fn reply(result: Result<Value, ApiError>) -> Result<CallToolResult, ErrorData> {
     match result {
         Ok(value) => Ok(CallToolResult::success(vec![text(&value)])),
         Err(ApiError::NotFound) => Ok(CallToolResult::error(vec![ContentBlock::text(
-            "Not found. Check the id or number against a result from search or list_manuals. Material under someone else's copyright is also left out.",
+            "Not found. Use an id from another result. Copyrighted material is also left out.",
         )])),
         Err(ApiError::Invalid(reason)) => {
             Ok(CallToolResult::error(vec![ContentBlock::text(reason)]))
@@ -259,13 +293,6 @@ struct Member {
     refs: Option<Value>,
 }
 
-#[derive(PartialEq, Serialize)]
-struct Callout {
-    label: String,
-    /// Ids of rows in `parts`. Empty when the callout's part was not found.
-    parts: Vec<String>,
-}
-
 impl Tools {
     async fn manuals(&self) -> Result<Value, ApiError> {
         let Json(manuals) = read::list_manuals(State(self.state.clone())).await?;
@@ -288,6 +315,9 @@ impl Tools {
         if args.query.trim().is_empty() {
             return Err(ApiError::Invalid("The query is empty.".into()));
         }
+        if let Some(manual) = &args.manual_id {
+            self.check_manual(manual).await?;
+        }
         let query = SearchQuery {
             q: args.query,
             manual: args.manual_id,
@@ -301,34 +331,40 @@ impl Tools {
             .iter()
             .zip(&ids)
             .map(|(hit, id)| {
-                let mut out = self.cited(&hit.manual_title, &hit.annotation, Some(&hit.content));
-                let snippet: String = hit
-                    .snippet
-                    .iter()
-                    .map(|s| match s.hit {
-                        true => format!("**{}**", s.text),
-                        false => s.text.clone(),
-                    })
-                    .collect();
-                // The snippet stands in for the text, which can be long.
-                out.remove("text");
-                out.remove("cells");
-                out.insert("snippet".into(), json!(snippet));
-                out.insert("matched".into(), json!(hit.matched));
+                let mut out = block(&hit.annotation, Some(&hit.content));
+                out.insert("manual".into(), hit.annotation["document_id"].clone());
+                if hit.annotation["type"] == "part_row" {
+                    out.remove("smr");
+                } else {
+                    // The snippet stands in for the text, which can be long.
+                    for name in ["text", "cells", "columns"] {
+                        out.remove(name);
+                    }
+                    let snippet: String = hit.snippet.iter().map(|s| s.text.as_str()).collect();
+                    out.insert("snippet".into(), json!(snippet));
+                }
+                if hit.matched != "text" {
+                    out.insert("matched".into(), json!(hit.matched));
+                }
                 if let Some(sheets) = sheets.get(id) {
                     out.insert("shown_on_sheets".into(), json!(sheets));
                 }
                 if let Some(section) = sections.get(id) {
-                    out.insert("section".into(), section_summary(section));
+                    out.insert("section".into(), section_summary(section, id));
                 }
                 out.into()
             })
             .collect();
-        let mut out = json!({ "results": results });
+        let manuals = hits.iter().map(|h| (&*h.manual_title, &h.annotation));
+        let mut out = self.sources(manuals);
+        out.insert("results".into(), json!(results));
         if results.is_empty() {
-            out["note"] = json!("Nothing matched. Try fewer words, or other ones.");
+            out.insert(
+                "note".into(),
+                json!("Nothing matched. Try fewer words, or other ones."),
+            );
         }
-        Ok(out)
+        Ok(out.into())
     }
 
     async fn section(&self, args: SectionArgs) -> Result<Value, ApiError> {
@@ -354,18 +390,49 @@ impl Tools {
         .fetch_all(&self.state.pool)
         .await?;
 
-        let sizes: Vec<usize> = members.iter().map(|m| chars(m.content.as_ref())).collect();
-        let asked_for = members.iter().position(|m| m.id == args.id).unwrap_or(0);
+        // A table gives its column headings once, not again as a row.
+        let columns: HashMap<String, Value> = members
+            .iter()
+            .filter(|m| m.annotation["type"] == "table")
+            .map(|m| (m.id.clone(), m.annotation["data"]["columns"].clone()))
+            .collect();
+        let members: Vec<(String, Map<String, Value>)> = members
+            .into_iter()
+            .filter(|m| {
+                let table = m.annotation["parent_id"].as_str();
+                let columns = table.and_then(|id| columns.get(id));
+                m.annotation["data"]["kind"] != "header"
+                    || m.content.as_ref().map(|c| &c["fields"]["cells"]) != columns
+            })
+            .map(|m| {
+                let mut block = block(&m.annotation, m.content.as_ref());
+                if around.r#type == "parts_list" {
+                    block.remove("figure");
+                }
+                if let Some(refs) = m.refs {
+                    block.insert("references".into(), refs);
+                }
+                (m.id, block)
+            })
+            .collect();
+
+        let sizes: Vec<usize> = members
+            .iter()
+            .map(|(_, block)| json!(block).to_string().len())
+            .collect();
+        let asked_for = members
+            .iter()
+            .position(|(id, _)| *id == args.id)
+            .unwrap_or(0);
         let window = window(&sizes, asked_for, args.offset);
         let shown = &members[window.clone()];
-        let first = shown.first().ok_or_else(|| {
+        let (first, _) = shown.first().ok_or_else(|| {
             ApiError::Invalid(format!("The section has only {} blocks.", members.len()))
         })?;
 
         // The notices that apply to the first block shown are all those that
         // apply to any block shown and are not themselves shown.
-        let Json(context) =
-            read::get_block(State(self.state.clone()), Path(first.id.clone())).await?;
+        let Json(context) = read::get_block(State(self.state.clone()), Path(first.clone())).await?;
         let manual = self.manual_of(&around.annotation).await?;
 
         let mut out = json!({
@@ -380,14 +447,8 @@ impl Tools {
                 .map(|n| block(&n.annotation, n.content.as_ref()))
                 .collect::<Vec<_>>(),
             "blocks": shown.iter()
-                .filter(|m| m.id != around.id)
-                .map(|m| {
-                    let mut block = block(&m.annotation, m.content.as_ref());
-                    if let Some(refs) = &m.refs {
-                        block.insert("references".into(), refs.clone());
-                    }
-                    block
-                })
+                .filter(|(id, _)| *id != around.id)
+                .map(|(_, block)| block)
                 .collect::<Vec<_>>(),
             "offset": window.start,
             "total_blocks": members.len(),
@@ -399,45 +460,66 @@ impl Tools {
     }
 
     async fn figure(&self, args: FigureArgs) -> Result<(Value, Option<ContentBlock>), ApiError> {
-        let path = Path((args.manual_id, args.figure, args.sheet.unwrap_or(1)));
-        let Json(found) = read::get_figure_sheet(State(self.state.clone()), path).await?;
+        let number = args
+            .figure
+            .trim_start_matches(|c: char| !c.is_ascii_digit())
+            .trim_end();
+        let sheet = args.sheet.unwrap_or(1);
+        let path = Path((args.manual_id.clone(), number.to_owned(), sheet));
+        let found = match read::get_figure_sheet(State(self.state.clone()), path).await {
+            Ok(Json(found)) => found,
+            Err(ApiError::NotFound) => {
+                self.check_manual(&args.manual_id).await?;
+                return Err(self.missing_sheet(&args.manual_id, number, sheet).await?);
+            }
+            Err(error) => return Err(error),
+        };
         let sheet = &found.sheet.annotation;
 
-        let rows: HashSet<String> = found
-            .part_rows
-            .iter()
-            .map(|r| block_id(&r.annotation))
-            .collect();
-        // A number that is printed at several places on the sheet is listed once.
-        let mut callouts: Vec<Callout> = Vec::new();
+        // The labels that point to each row. One that is printed at several
+        // places on the sheet is listed once.
+        let mut labels: HashMap<&str, Vec<&str>> = HashMap::new();
+        let mut unlinked: Vec<&str> = Vec::new();
         for callout in &found.callouts {
-            let callout = Callout {
-                label: printed(callout.content.as_ref()).to_owned(),
-                parts: link_targets(&callout.annotation)
-                    .filter(|target| rows.contains(*target))
-                    .map(str::to_owned)
-                    .collect(),
-            };
-            if !callouts.contains(&callout) {
-                callouts.push(callout);
+            let label = printed(callout.content.as_ref());
+            let mut linked = false;
+            for row in &found.part_rows {
+                let Some(id) = row.annotation["block_id"].as_str() else {
+                    continue;
+                };
+                if link_targets(&callout.annotation).any(|target| target == id) {
+                    linked = true;
+                    let labels = labels.entry(id).or_default();
+                    if !labels.contains(&label) {
+                        labels.push(label);
+                    }
+                }
+            }
+            if !linked && !unlinked.contains(&label) {
+                unlinked.push(label);
             }
         }
-        let on_sheet: HashSet<&String> = callouts.iter().flat_map(|c| &c.parts).collect();
         let parts: Vec<_> = found
             .part_rows
             .iter()
-            .filter(|r| on_sheet.contains(&block_id(&r.annotation)))
-            .map(|r| block(&r.annotation, r.content.as_ref()))
+            .filter_map(|r| {
+                let labels = labels.get(r.annotation["block_id"].as_str()?)?;
+                let mut part = block(&r.annotation, r.content.as_ref());
+                part.remove("figure");
+                part.insert("callouts".into(), json!(labels));
+                Some(part)
+            })
             .collect();
 
         let mut out = json!({
             "manual": self.manual_of(sheet).await?,
             "url_of_block": self.url("{id}"),
-            "figure": block(&found.figure.annotation, found.figure.content.as_ref()),
             "sheet": block(sheet, found.sheet.content.as_ref()),
-            "callouts": callouts,
             "parts": parts,
         });
+        if !unlinked.is_empty() {
+            out["callouts_without_a_part"] = json!(unlinked);
+        }
         if let Some(row) = found.part_rows.first() {
             out["parts_list"] =
                 json!({ "id": row.annotation["parent_id"], "rows": found.part_rows.len() });
@@ -450,28 +532,35 @@ impl Tools {
     }
 
     async fn part(&self, args: PartArgs) -> Result<Value, ApiError> {
+        if identifiers::normalize(&args.number).is_empty() {
+            return Err(ApiError::Invalid("The number is empty.".into()));
+        }
         let Json(rows) =
             search::resolve_part(State(self.state.clone()), Path(args.number.clone())).await?;
         if rows.is_empty() {
             return Err(ApiError::Invalid(format!(
-                "No parts list has {}. Use search to look for part of a number, or for a description.",
+                "No parts list has {}. Search also finds part of a number, a description, or a number elsewhere in a manual.",
                 args.number
             )));
         }
         let ids: Vec<String> = rows.iter().map(|r| block_id(&r.annotation)).collect();
         let sheets = self.sheets_showing(&ids).await?;
+        let manuals = rows.iter().map(|r| (&*r.manual_title, &r.annotation));
+        let mut out = self.sources(manuals);
         let rows: Vec<_> = rows
             .iter()
             .zip(&ids)
             .map(|(row, id)| {
-                let mut out = self.cited(&row.manual_title, &row.annotation, Some(&row.content));
+                let mut out = block(&row.annotation, Some(&row.content));
+                out.insert("manual".into(), row.annotation["document_id"].clone());
                 if let Some(sheets) = sheets.get(id) {
                     out.insert("shown_on_sheets".into(), json!(sheets));
                 }
                 out
             })
             .collect();
-        Ok(json!({ "rows": rows }))
+        out.insert("rows".into(), json!(rows));
+        Ok(out.into())
     }
 
     async fn enclosing(&self, ids: &[String]) -> Result<HashMap<String, Enclosing>, sqlx::Error> {
@@ -555,26 +644,60 @@ impl Tools {
         Ok(manual_summary(&manual.document))
     }
 
-    /// A block with the manual it is from, for results that mix manuals.
-    fn cited(
+    /// What is needed to cite blocks from several manuals: each manual once, by
+    /// its id, and where to link to.
+    fn sources<'a>(
         &self,
-        manual_title: &str,
-        annotation: &Value,
-        content: Option<&Value>,
+        blocks: impl Iterator<Item = (&'a str, &'a Value)>,
     ) -> Map<String, Value> {
-        let mut out = block(annotation, content);
-        out.insert(
-            "manual".into(),
-            json!({
-                "id": annotation["document_id"],
-                "title": manual_title,
-                "revision": annotation["revision"],
-            }),
-        );
-        if let Some(url) = self.url(&block_id(annotation)) {
-            out.insert("url".into(), json!(url));
+        let manuals: BTreeMap<&str, Value> = blocks
+            .filter_map(|(title, annotation)| {
+                let manual = json!({ "title": title, "revision": annotation["revision"] });
+                Some((annotation["document_id"].as_str()?, manual))
+            })
+            .collect();
+        let mut out = Map::new();
+        if !manuals.is_empty() {
+            out.insert("manuals".into(), json!(manuals));
+            if let Some(url) = self.url("{id}") {
+                out.insert("url_of_block".into(), json!(url));
+            }
         }
         out
+    }
+
+    async fn check_manual(&self, id: &str) -> Result<(), ApiError> {
+        match read::get_manual(State(self.state.clone()), Path(id.to_owned())).await {
+            Err(ApiError::NotFound) => Err(ApiError::Invalid(format!(
+                "There is no manual {id}. list_manuals gives the ids."
+            ))),
+            found => found.map(|_| ()),
+        }
+    }
+
+    /// Why a figure sheet was not found.
+    async fn missing_sheet(
+        &self,
+        manual_id: &str,
+        figure: &str,
+        sheet: i32,
+    ) -> Result<ApiError, ApiError> {
+        let sheets: Option<Option<i32>> = sqlx::query_scalar(
+            "SELECT (annotation #>> '{data,sheets}')::int FROM open_blocks
+             WHERE manual_id = $1 AND key = $2",
+        )
+        .bind(manual_id)
+        .bind(format!("fig-{figure}"))
+        .fetch_optional(&self.state.pool)
+        .await?;
+        Ok(ApiError::Invalid(match sheets.flatten() {
+            Some(sheets) if !(1..=sheets).contains(&sheet) => {
+                format!("Figure {figure} has sheets 1 to {sheets}.")
+            }
+            _ => format!(
+                "Figure {figure} is not in this manual, or is left out as copyrighted. Search finds figures by title."
+            ),
+        }))
     }
 
     /// The page on the website that shows a block where it is printed.
@@ -590,15 +713,22 @@ fn block(annotation: &Value, content: Option<&Value>) -> Map<String, Value> {
     out.insert("id".into(), annotation["block_id"].clone());
     out.insert("type".into(), annotation["type"].clone());
     out.insert("page".into(), annotation["anchor"]["page"].clone());
-    out.insert("bbox".into(), annotation["anchor"]["bbox"].clone());
-    if let Some(continued) = annotation.get("continued") {
-        out.insert("continued".into(), continued.clone());
+    if let Some(more) = annotation["continued"].as_array() {
+        let pages: Vec<&Value> = more.iter().map(|place| &place["page"]).collect();
+        out.insert("continued_on_pages".into(), json!(pages));
     }
+    let text = printed(content);
     if let Some(facts) = annotation["data"].as_object() {
-        let useful = facts.iter().filter(|(name, value)| {
-            !UNUSED_FACTS.contains(&name.as_str())
-                && !value.is_null()
-                && value.as_array().is_none_or(|a| !a.is_empty())
+        let useful = facts.iter().filter(|(name, value)| match name.as_str() {
+            // These go without saying.
+            "indent" => **value != 0,
+            "kind" => **value != "row",
+            "title" => !value.as_str().is_some_and(|title| text.contains(title)),
+            name => {
+                !UNUSED_FACTS.contains(&name)
+                    && !value.is_null()
+                    && value.as_array().is_none_or(|a| !a.is_empty())
+            }
         });
         out.extend(useful.map(|(name, value)| (name.clone(), value.clone())));
     }
@@ -619,9 +749,10 @@ fn block(annotation: &Value, content: Option<&Value>) -> Map<String, Value> {
                 out.insert("notes".into(), fields["notes"].clone());
             }
         }
-        _ => {
-            out.insert("text".into(), json!(printed(content)));
+        _ if !text.is_empty() => {
+            out.insert("text".into(), json!(text));
         }
+        _ => {}
     }
 
     out
@@ -635,32 +766,40 @@ fn manual_summary(document: &Value) -> Value {
     })
 }
 
-fn section_summary(section: &Enclosing) -> Value {
-    json!({
-        "id": section.id,
-        "type": section.r#type,
-        "title": title(&section.annotation, section.content.as_ref()),
-        // Ids and positions add about 200 characters to each block's text, and
-        // a token is about 4 characters.
-        "approx_tokens": (section.chars + 200 * section.blocks) / 4,
-    })
+/// The section around a block. One that is the block itself is already named.
+fn section_summary(section: &Enclosing, block_id: &str) -> Value {
+    let mut out = Map::new();
+    out.insert("id".into(), json!(section.id));
+    if section.id != block_id {
+        out.insert("type".into(), json!(section.r#type));
+        out.insert(
+            "title".into(),
+            json!(title(&section.annotation, section.content.as_ref())),
+        );
+    }
+    // Ids and facts add about 100 characters to each block's text, and a token
+    // is about 4 characters.
+    let tokens = (section.chars + 100 * section.blocks) / 4;
+    out.insert("approx_tokens".into(), json!(tokens));
+    out.into()
 }
 
 /// The heading as printed, or the parser's name for a part without one.
 fn title(annotation: &Value, content: Option<&Value>) -> String {
-    match printed(content) {
+    let heading = match printed(content) {
         "" => annotation["data"]["title"].as_str().unwrap_or_default(),
         heading => heading,
-    }
-    .to_owned()
+    };
+    // Some headings are printed on several lines, over a rule of underscores.
+    let words = heading.split_whitespace();
+    words
+        .filter(|word| !word.trim_matches('_').is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 fn printed(content: Option<&Value>) -> &str {
     content.and_then(|c| c["text"].as_str()).unwrap_or_default()
-}
-
-fn chars(content: Option<&Value>) -> usize {
-    printed(content).chars().count()
 }
 
 fn block_id(annotation: &Value) -> String {
@@ -719,10 +858,10 @@ mod tests {
         assert_eq!(window(&[10, 10, 10], 2, Some(1)), 1..3);
         assert_eq!(window(&[10], 0, Some(5)), 1..1);
 
-        let long = [5_000; 10];
+        let long = [9_000; 10];
         assert_eq!(window(&long, 0, None), 0..2);
         assert_eq!(window(&long, 6, None), 6..8);
-        assert_eq!(window(&[1_000; 20], 6, None), 4..16);
+        assert_eq!(window(&[1_000; 30], 6, None), 4..24);
         assert_eq!(window(&long, 0, Some(9)), 9..10);
         assert_eq!(window(&[50_000, 10], 0, None), 0..1);
     }
