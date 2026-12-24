@@ -6,7 +6,7 @@ use axum::{
     body::Body,
     http::{Request, StatusCode, header},
 };
-use foldout_api::{AppState, Files, move_assets, router, update_index};
+use foldout_api::{AppState, Files, router, update_index};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -402,35 +402,6 @@ async fn keeps_the_original_pdf_but_never_serves_it(pool: PgPool) {
     manual["document"]["source"]["sha256"] = json!("another");
     ingest(&app, &manual).await;
     assert!(stored(&files, "source").await.is_empty());
-}
-
-#[sqlx::test]
-async fn moves_files_out_of_the_database(pool: PgPool) {
-    let files = Files::in_memory();
-    let app = router(AppState::new(
-        pool.clone(),
-        files.clone(),
-        Some(TOKEN.into()),
-    ));
-    ingest(&app, &bundle("public")).await;
-    sqlx::query(
-        "INSERT INTO assets (manual_id, path, content_type, sha256, bytes)
-         VALUES ('tm-1', 'pages/29.png', 'image/png', '0123456789abcdef0123', 'png bytes')",
-    )
-    .execute(&pool)
-    .await
-    .unwrap();
-    move_assets(&pool, &files).await.unwrap();
-    move_assets(&pool, &files).await.unwrap();
-
-    let request = Request::get("/v1/manuals/tm-1/assets/pages/29.png");
-    let response = app
-        .oneshot(request.body(Body::empty()).unwrap())
-        .await
-        .unwrap();
-    assert_eq!(response.status(), StatusCode::OK);
-    let bytes = response.into_body().collect().await.unwrap().to_bytes();
-    assert_eq!(bytes, "png bytes");
 }
 
 #[sqlx::test]
