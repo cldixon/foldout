@@ -138,12 +138,16 @@ claude mcp add --transport http foldout http://localhost:8080/mcp
 | `list_manuals` | The library, with the equipment that each manual covers |
 | `search` | The API's search, with each result's section and its approximate size |
 | `get_section` | The section, table or parts list around a block, and the warnings that apply to it. Long ones come in parts |
-| `get_figure` | A figure sheet as an image, with its callouts and their parts |
+| `get_figure` | A figure sheet as an image, with the parts that its callouts point to |
 | `resolve_part` | Parts-list rows for a part or stock number, and the sheets that show them |
 
-Results cite the manual, revision, page and position. The tools are in
-`api/src/mcp.rs` and call the handlers behind `/v1`, so a change to search
-reaches both.
+Results cite the manual, revision and page, and `url_of_block` makes the link to
+the printed passage. The tools are in `api/src/mcp.rs` and call the handlers
+behind `/v1`, so a change to search reaches both.
+
+An agent pays for every word it is sent, so results leave out what only matters
+for drawing a page, and a test limits the size of the tool definitions. One call
+of `get_section` returns at most about 20,000 characters.
 
 ## Settings
 

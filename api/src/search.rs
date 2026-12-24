@@ -167,8 +167,10 @@ fn query_words(q: &str, tokenizer: &Tokenizer) -> Vec<Word> {
 /// "Quoted phrases" that must be there and -words that must not.
 fn required(q: &str) -> Option<String> {
     let mut parts = Vec::new();
+    // A mark without a pair is an inch mark, as in 1/2" hose.
+    let quotes = q.matches('"').count();
     for (i, text) in q.split('"').enumerate() {
-        if i % 2 == 1 {
+        if i % 2 == 1 && i < quotes {
             parts.push(format!("\"{text}\""));
         } else {
             let excluded = text.split_whitespace().filter(|w| {
@@ -368,5 +370,6 @@ mod tests {
             required("\"fuel oil\" pump -diesel").as_deref(),
             Some("\"fuel oil\" -diesel")
         );
+        assert_eq!(required("1/2\" hose"), None);
     }
 }
