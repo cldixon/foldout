@@ -21,6 +21,7 @@ export interface Annotation<Data = Record<string, unknown>> {
 	document_id: string;
 	key: string;
 	type: string;
+	parent_id: string | null;
 	anchor: Anchor;
 	continued?: Anchor[];
 	links: Link[];
@@ -60,6 +61,7 @@ export interface CalloutData {
 }
 
 export interface PartRowData {
+	figure?: string;
 	item: string;
 	indent: number;
 	quantity: string | null;
@@ -112,7 +114,28 @@ export interface ManualSummary {
 		identifiers: { system: string; value: string }[];
 		source: { page_count: number };
 		rights: { status: string; basis?: string; distribution_statement?: string };
+		equipment?: { model: string; description: string; nsn?: string }[];
+		/** How many blocks of each type the manual has. */
+		block_counts?: Record<string, number>;
 	};
+}
+
+/** A heading of the manual, as the contents list shows it. */
+export interface Section {
+	id: string;
+	parent: string | null;
+	/** 0 for a part of the manual that the parser named, then 1 for chapters, and so on. */
+	level: number;
+	label: string;
+	page: number;
+}
+
+export interface FigureSummary {
+	id: string;
+	figure: string;
+	title: string;
+	sheets: number;
+	page: number;
 }
 
 export interface Manual extends ManualSummary {

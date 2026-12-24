@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { fileHref, pageHref } from '#lib/blocks.ts';
+	import { page } from '$app/state';
+	import { blockHref, fileHref, sourceHref } from '#lib/blocks.ts';
+	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
+	import { figureHref, manualName } from '#lib/manual.ts';
 	import type { Annotation, CalloutData } from '#lib/types.ts';
 	import type { PageProps } from './$types';
 
@@ -13,8 +16,15 @@
 		return `${left} ${top} ${right - left} ${bottom - top}`;
 	});
 
+	const position = $derived(data.figures.findIndex((f) => f.figure === figure.figure));
+	const previous = $derived(data.figures[position - 1]);
+	const next = $derived(position < 0 ? undefined : data.figures[position + 1]);
+
+	/** A part that the address asks for, as links from a part's own page do. */
+	const requested = $derived(page.url.searchParams.get('part'));
+
 	/** The rows picked with a click, which stay lit, or else those under the pointer. */
-	let picked = $state<string[]>([]);
+	let picked = $derived<string[]>(requested ? [requested] : []);
 	let hovered = $state<string[]>([]);
 	const active = $derived(new Set(hovered.length > 0 ? hovered : picked));
 
@@ -25,7 +35,10 @@
 	const unmatched = $derived(data.callouts.filter((c) => rowsOf(c.annotation).length === 0));
 	let showAll = $state(false);
 	const rows = $derived(
-		data.part_rows.filter((row) => showAll || onSheet.has(row.annotation.block_id))
+		data.part_rows.filter(
+			(row) =>
+				showAll || onSheet.has(row.annotation.block_id) || row.annotation.block_id === requested
+		)
 	);
 
 	function pick(ids: string[], scroll = false) {
@@ -40,29 +53,48 @@
 </script>
 
 <svelte:head>
-	<title>Figure {figure.figure}, sheet {sheet.sheet}. {figure.title} · Foldout</title>
+	<title
+		>Figure {figure.figure}, sheet {sheet.sheet}. {figure.title} · {manualName(data.manual)}</title
+	>
 </svelte:head>
 
-<h1>Figure {figure.figure}. {figure.title}</h1>
-<p>
-	<a href={resolve('/manuals/[id]', { id: params.id })}>All figures</a>
-	· <a href={pageHref(data.sheet.annotation)}>Original page</a>
-</p>
+<Breadcrumbs
+	items={[
+		{ label: 'Figures', href: resolve('/manuals/[id]/figures', { id: params.id }) },
+		{ label: `Figure ${figure.figure}` }
+	]}
+/>
 
-{#if sheet.sheets > 1}
-	<nav aria-label="Sheets">
-		Sheet
-		{#each { length: sheet.sheets }, i (i)}
-			<a
-				href={resolve('/manuals/[id]/figures/[figure]/[sheet]', {
-					...params,
-					sheet: String(i + 1)
-				})}
-				aria-current={sheet.sheet === i + 1 ? 'page' : undefined}>{i + 1}</a
-			>
-		{/each}
+<div class="toolbar">
+	<h1>Figure {figure.figure}. {figure.title}</h1>
+	<nav aria-label="Figures">
+		{#if previous}
+			<a href={figureHref(params.id, previous.figure)} rel="prev">Previous figure</a>
+		{/if}
+		{#if next}<a href={figureHref(params.id, next.figure)} rel="next">Next figure</a>{/if}
 	</nav>
-{/if}
+</div>
+
+<div class="toolbar">
+	<nav class="sheets" aria-label="Sheets">
+		{#if sheet.sheets > 1}
+			Sheet
+			{#each { length: sheet.sheets }, i (i)}
+				<a
+					href={figureHref(params.id, params.figure, i + 1)}
+					aria-current={sheet.sheet === i + 1 ? 'page' : undefined}
+				>
+					{i + 1}
+				</a>
+			{/each}
+		{/if}
+	</nav>
+	<p>
+		<a href={sourceHref(data.sheet.annotation)}>
+			Printed on page {data.sheet.annotation.anchor.page}
+		</a>
+	</p>
+</div>
 
 <div class={['layout', { alone: data.part_rows.length === 0 }]}>
 	<div class="drawing">
@@ -117,7 +149,7 @@
 				Show parts from every sheet
 			</label>
 			<div class="scroll">
-				<table>
+				<table class="grid">
 					<thead>
 						<tr><th>Item</th><th>Part number</th><th>Description</th><th>Qty</th></tr>
 					</thead>
@@ -126,14 +158,17 @@
 							{const id = $derived(annotation.block_id)}
 							<tr
 								{id}
+								{@attach (row) => {
+									if (id === requested) row.scrollIntoView({ block: 'nearest' });
+								}}
 								class={{ active: active.has(id) }}
 								onpointerenter={() => (hovered = [id])}
 								onpointerleave={() => (hovered = [])}
 								onclick={() => pick([id])}
 							>
 								<td>{annotation.data.item}</td>
-								<td class="number">
-									<a href={resolve('/blocks/[id]', { id })}>{annotation.data.part_number}</a>
+								<td class="mono">
+									<a href={blockHref(id)}>{annotation.data.part_number}</a>
 								</td>
 								<td style:padding-left="{0.5 + annotation.data.indent}rem">
 									{content?.fields?.description ?? content?.text}
@@ -160,22 +195,18 @@
 </div>
 
 <style>
-	nav {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem;
-		align-items: center;
-		margin-bottom: 1rem;
+	h1 {
+		font-size: 1.375rem;
 	}
 
-	nav a {
+	.sheets a {
 		min-width: 2rem;
 		padding: 0.25rem;
 		text-align: center;
 		border-radius: 4px;
 	}
 
-	nav a[aria-current] {
+	.sheets a[aria-current] {
 		background: var(--accent);
 		color: var(--bg);
 		text-decoration: none;
@@ -253,36 +284,12 @@
 		border: 1px solid var(--line);
 	}
 
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.875rem;
-	}
-
-	th {
-		position: sticky;
-		top: 0;
-		background: var(--surface);
-		text-align: left;
-	}
-
-	th,
-	td {
-		padding: 0.375rem 0.5rem;
-		border-bottom: 1px solid var(--line);
-		vertical-align: top;
-	}
-
 	tbody tr {
 		cursor: pointer;
 	}
 
 	tr.active {
 		background: var(--mark);
-	}
-
-	.number {
-		font-family: var(--mono);
 	}
 
 	@media (max-width: 50rem) {

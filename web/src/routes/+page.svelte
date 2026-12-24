@@ -1,44 +1,53 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { manualName } from '#lib/blocks.ts';
+	import { count, identifiers, manualName } from '#lib/manual.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	const plural = (n: number, word: string) =>
+		`${n.toLocaleString('en')} ${word}${n === 1 ? '' : 's'}`;
 </script>
 
 <svelte:head><title>Foldout</title></svelte:head>
 
-<h1>Library</h1>
+<div class="narrow">
+	<h1>Library</h1>
+	<p class="muted">
+		{plural(data.manuals.length, 'manual')}, each read into sections, tables, figures and parts that
+		link back to the printed page.
+	</p>
 
-{#if data.manuals.length === 0}
-	<p class="muted">No manuals have been loaded yet.</p>
-{:else}
-	<ul>
-		{#each data.manuals as manual (manual.id)}
-			<li>
-				<a href={resolve('/manuals/[id]', { id: manual.id })}>{manualName(manual)}</a>
-				<div class="muted">
-					{manual.document.identifiers.map((i) => `${i.system} ${i.value}`).join(', ')}.
-					{manual.document.source.page_count} pages.
-				</div>
-			</li>
-		{/each}
-	</ul>
-{/if}
+	{#if data.manuals.length === 0}
+		<p class="muted">No manuals have been loaded yet.</p>
+	{:else}
+		<ul class="rows">
+			{#each data.manuals as manual (manual.id)}
+				{const figures = $derived(count(manual, 'figure'))}
+				{const parts = $derived(count(manual, 'part_row'))}
+				<li>
+					<a class="name" href={resolve('/manuals/[id]', { id: manual.id })}>
+						{manualName(manual)}
+					</a>
+					<div>{identifiers(manual)}</div>
+					<div class="muted">
+						{manual.document.revision_label ?? manual.document.revision}
+						· {plural(manual.document.source.page_count, 'page')}
+						{#if figures}· {plural(figures, 'figure')}{/if}
+						{#if parts}· {plural(parts, 'part')}{/if}
+					</div>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+</div>
 
 <style>
-	ul {
-		margin: 1.5rem 0;
-		padding: 0;
-		list-style: none;
+	.rows {
+		margin-top: 1.5rem;
 	}
 
-	li {
-		padding: 1rem 0;
-		border-top: 1px solid var(--line);
-	}
-
-	a {
+	.name {
 		font-size: 1.125rem;
 		font-weight: 600;
 	}

@@ -1,93 +1,109 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
-	import { manualName } from '#lib/blocks.ts';
+	import Contents from '#lib/components/Contents.svelte';
+	import { count, manualName, manualTabs } from '#lib/manual.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	const id = $derived(data.manual.id);
 	const document = $derived(data.manual.document);
+	const tabs = $derived(manualTabs(data.manual).slice(1));
+	const counts = $derived({
+		pages: document.source.page_count,
+		figures: count(data.manual, 'figure'),
+		parts: count(data.manual, 'part_row')
+	});
 </script>
 
 <svelte:head><title>{manualName(data.manual)} · Foldout</title></svelte:head>
 
-<h1>{manualName(data.manual)}</h1>
-<p class="title">{document.title}</p>
+<div class="overview">
+	<div>
+		<h1>{document.title}</h1>
 
-<dl>
-	{#each document.identifiers as { system, value } (system)}
-		<dt>{system}</dt>
-		<dd>{value}</dd>
-	{/each}
-	<dt>Revision</dt>
-	<dd>{document.revision_label ?? document.revision}</dd>
-	{#if document.rights.distribution_statement}
-		<dt>Distribution</dt>
-		<dd>{document.rights.distribution_statement}</dd>
-	{/if}
-</dl>
+		<ul class="views">
+			{#each tabs as { tab, label, href } (tab)}
+				<li>
+					<a {href}>
+						<strong>{counts[tab as keyof typeof counts].toLocaleString('en')}</strong>
+						{label.toLowerCase()}
+					</a>
+				</li>
+			{/each}
+		</ul>
 
-<p>
-	<a href={resolve('/manuals/[id]/pages/[page]', { id, page: '1' })}>
-		Read all {document.source.page_count} pages
-	</a>
-</p>
+		<h2>Contents</h2>
+		{#if data.sections.length > 0}
+			<Contents manualId={data.manual.id} sections={data.sections} pages />
+		{:else}
+			<p class="muted">No headings were found in this manual.</p>
+		{/if}
+	</div>
 
-{#if data.figures.length > 0}
-	<h2>Figures</h2>
-	<ol>
-		{#each data.figures as { annotation } (annotation.block_id)}
-			<li>
-				<span class="muted">{annotation.data.figure}</span>
-				<a
-					href={resolve('/manuals/[id]/figures/[figure]/[sheet]', {
-						id,
-						figure: annotation.data.figure,
-						sheet: '1'
-					})}>{annotation.data.title}</a
-				>
-				{#if annotation.data.sheets > 1}
-					<span class="muted">{annotation.data.sheets} sheets</span>
-				{/if}
-			</li>
-		{/each}
-	</ol>
-{/if}
+	<aside aria-label="About this manual">
+		<h2>About this manual</h2>
+		<dl class="facts">
+			{#each document.identifiers as { system, value } (system)}
+				<dt>{system}</dt>
+				<dd>{value}</dd>
+			{/each}
+			<dt>Revision</dt>
+			<dd>{document.revision_label ?? document.revision}</dd>
+			{#if document.publisher}
+				<dt>Publisher</dt>
+				<dd>{document.publisher}</dd>
+			{/if}
+			{#if document.equipment?.length}
+				<dt>Covers</dt>
+				<dd>
+					{#each document.equipment as { model, description } (model)}
+						<div>{model}, {description}</div>
+					{/each}
+				</dd>
+			{/if}
+			{#if document.rights.distribution_statement}
+				<dt>Distribution</dt>
+				<dd>{document.rights.distribution_statement}</dd>
+			{/if}
+			{#if document.rights.basis}
+				<dt>Rights</dt>
+				<dd>{document.rights.basis}</dd>
+			{/if}
+		</dl>
+	</aside>
+</div>
 
 <style>
-	.title {
-		max-width: 48rem;
-	}
-
-	dl {
+	.overview {
 		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 0.25rem 1.5rem;
+		grid-template-columns: minmax(0, 44rem) minmax(16rem, 26rem);
+		gap: 1rem 4rem;
+		align-items: start;
 	}
 
-	dt {
-		color: var(--muted);
+	h1 {
+		font-size: 1.375rem;
 	}
 
-	dd {
-		margin: 0;
-	}
-
-	ol {
+	.views {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		margin: 1rem 0 0;
 		padding: 0;
 		list-style: none;
-		columns: 24rem 2;
 	}
 
-	li {
-		display: flex;
-		gap: 0.75rem;
-		padding: 0.25rem 0;
-		break-inside: avoid;
+	aside h2 {
+		margin-top: 0;
 	}
 
-	li > :first-child {
-		min-width: 1.5rem;
-		text-align: right;
+	aside .facts {
+		font-size: 0.875rem;
+	}
+
+	@media (max-width: 60rem) {
+		.overview {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 </style>
