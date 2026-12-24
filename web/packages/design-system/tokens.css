@@ -11,6 +11,7 @@
 	--fo-color-muted: light-dark(#5a5e62, #9aa0a6);
 	--fo-color-rule: light-dark(#c9c7bf, #34383d);
 	--fo-color-rule-soft: light-dark(#e3e1da, #2a2e33);
+	--fo-color-edge: light-dark(#1a1c1e, #34383d);
 	--fo-color-frame: light-dark(#1a1c1e, #5c626a);
 	--fo-color-highlight: light-dark(#f5c400, #f2a900);
 	--fo-color-on-highlight: light-dark(#1a1c1e, #15171a);
@@ -81,6 +82,7 @@
 		--fo-color-muted: #5a5e62;
 		--fo-color-rule: #c9c7bf;
 		--fo-color-rule-soft: #e3e1da;
+		--fo-color-edge: #1a1c1e;
 		--fo-color-frame: #1a1c1e;
 		--fo-color-highlight: #f5c400;
 		--fo-color-on-highlight: #1a1c1e;
@@ -103,6 +105,7 @@
 			--fo-color-muted: #9aa0a6;
 			--fo-color-rule: #34383d;
 			--fo-color-rule-soft: #2a2e33;
+			--fo-color-edge: #34383d;
 			--fo-color-frame: #5c626a;
 			--fo-color-highlight: #f2a900;
 			--fo-color-on-highlight: #15171a;
@@ -127,6 +130,7 @@
 	--fo-color-muted: #5a5e62;
 	--fo-color-rule: #c9c7bf;
 	--fo-color-rule-soft: #e3e1da;
+	--fo-color-edge: #1a1c1e;
 	--fo-color-frame: #1a1c1e;
 	--fo-color-highlight: #f5c400;
 	--fo-color-on-highlight: #1a1c1e;
@@ -149,6 +153,7 @@
 	--fo-color-muted: #9aa0a6;
 	--fo-color-rule: #34383d;
 	--fo-color-rule-soft: #2a2e33;
+	--fo-color-edge: #34383d;
 	--fo-color-frame: #5c626a;
 	--fo-color-highlight: #f2a900;
 	--fo-color-on-highlight: #15171a;

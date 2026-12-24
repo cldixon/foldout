@@ -18,8 +18,10 @@ theme is an instrument panel. They are the same layout with different colors.
 - **Square corners and thin lines.** Panels, fields, buttons and tabs have no radius.
   Structure comes from 1px rules, not from fills.
 - **One highlight color.** Yellow in the light theme, amber in the dark one. It marks
-  the item the reader chose: the selected row, that part's callouts on the drawing,
-  the active sheet. It is not decoration, and it is not for links or buttons.
+  the item the reader chose: the selected row and that part's callouts on the drawing.
+  It is not decoration, and it is not for links or buttons.
+- **What is switched on is filled.** The open sheet or a pressed filter is filled with
+  the focus color, which is ink in the light theme and amber in the dark one.
 - **Drawings lie on paper.** A figure or a source page is black line work, so its
   sheet stays light in both themes.
 - **Mono for anything exact.** Part numbers, manual numbers, NSNs and page numbers
