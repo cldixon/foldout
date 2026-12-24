@@ -93,7 +93,7 @@ fn blocks() -> Vec<Value> {
             "fig-3",
             "figure",
             Some("sec"),
-            json!({ "figure": "3" }),
+            json!({ "figure": "3", "sheets": 1 }),
             "Figure 3",
         ),
         block(
@@ -191,6 +191,19 @@ async fn introduces_itself_and_its_tools(pool: PgPool) {
             .iter()
             .all(|t| t["annotations"]["readOnlyHint"] == true)
     );
+
+    // Every chat that has the server connected pays for these.
+    let size = info["instructions"].as_str().unwrap().len() + json!(tools).to_string().len();
+    assert!(
+        size < 3_500,
+        "the definitions have grown to {size} characters"
+    );
+    let search = tools.iter().find(|t| t["name"] == "search").unwrap();
+    assert_eq!(search["inputSchema"]["required"], json!(["query"]));
+    assert_eq!(
+        search["inputSchema"]["properties"]["limit"],
+        json!({ "description": "Up to 25. Default 10.", "type": "integer" })
+    );
 }
 
 #[sqlx::test]
@@ -202,11 +215,14 @@ async fn searches_and_reads_with_citations(pool: PgPool) {
     let found = answer(&app, "search", json!({ "query": "remove" })).await;
     let hit = &found["results"][0];
     assert_eq!(hit["id"], "step");
-    assert_eq!(hit["manual"]["title"], "Parts");
-    assert_eq!(hit["manual"]["revision"], "2000-08-15");
+    assert_eq!(hit["manual"], "tm-1");
+    assert_eq!(
+        found["manuals"],
+        json!({ "tm-1": { "title": "Parts", "revision": "2000-08-15" } })
+    );
     assert_eq!(hit["page"], 29);
-    assert_eq!(hit["url"], "https://example.com/blocks/step");
-    assert!(hit["snippet"].as_str().unwrap().contains("**Remove**"));
+    assert_eq!(found["url_of_block"], "https://example.com/blocks/{id}");
+    assert_eq!(hit["snippet"], "a. Remove the cable. See figure 3.");
     assert_eq!(hit["section"]["id"], "sec");
     assert!(hit["section"]["approx_tokens"].as_i64().unwrap() > 0);
 
@@ -224,6 +240,11 @@ async fn searches_and_reads_with_citations(pool: PgPool) {
         let part = answer(&app, "get_section", request).await;
         assert_eq!(ids(&part["notices"]), ["warn"]);
     }
+    // A part is described by its facts, and an exact number says so.
+    let found = answer(&app, "search", json!({ "query": "88-21210" })).await;
+    assert_eq!(found["results"][0]["part_number"], "88-21210");
+    assert_eq!(found["results"][0]["matched"], "identifier");
+
     let past_the_end = json!({ "id": "sec", "offset": 99 });
     assert!(call(&app, "get_section", past_the_end).await.1);
 }
@@ -234,10 +255,7 @@ async fn shows_figures_and_parts(pool: PgPool) {
     let request = json!({ "manual_id": "tm-1", "figure": "3" });
     let (content, _) = call(&app, "get_figure", request).await;
     let figure: Value = serde_json::from_str(content[0]["text"].as_str().unwrap()).unwrap();
-    assert_eq!(
-        figure["callouts"],
-        json!([{ "label": "1", "parts": ["row"] }])
-    );
+    assert_eq!(figure["parts"][0]["callouts"], json!(["1"]));
     assert_eq!(figure["parts"][0]["part_number"], "88-21210");
     // The drawing is an SVG, so its page is sent. This is "pages/29.png".
     assert_eq!(content[1]["mimeType"], "image/png");
@@ -253,6 +271,77 @@ async fn shows_figures_and_parts(pool: PgPool) {
             .await
             .1
     );
+}
+
+#[sqlx::test]
+async fn says_how_to_put_a_request_right(pool: PgPool) {
+    let app = library(pool, "public", blocks()).await;
+    let figure = |number, sheet| json!({ "manual_id": "tm-1", "figure": number, "sheet": sheet });
+    assert!(!call(&app, "get_figure", figure("Figure 3", 1)).await.1);
+    for (tool, request, advice) in [
+        ("get_figure", figure("3", 2), "sheets 1 to 1"),
+        (
+            "get_figure",
+            figure("9", 1),
+            "Figure 9 is not in this manual",
+        ),
+        (
+            "get_figure",
+            json!({ "manual_id": "x", "figure": "3" }),
+            "list_manuals",
+        ),
+        (
+            "search",
+            json!({ "query": "cable", "manual_id": "x" }),
+            "list_manuals",
+        ),
+        ("resolve_part", json!({ "number": "--" }), "empty"),
+        ("resolve_part", json!({ "number": "88-2" }), "Search"),
+    ] {
+        let (content, failed) = call(&app, tool, request).await;
+        let text = content[0]["text"].as_str().unwrap();
+        assert!(failed && text.contains(advice), "{tool}: {text}");
+    }
+}
+
+#[sqlx::test]
+async fn gives_a_table_its_headings_once_and_a_long_section_in_parts(pool: PgPool) {
+    let row = |i: usize, kind: &str, cells: Value| {
+        let (id, key) = (format!("r{i:03}"), format!("t1/{i}"));
+        let mut row = block(
+            &id,
+            &key,
+            "table_row",
+            Some("table"),
+            json!({ "kind": kind }),
+            "x",
+        );
+        row["annotation"]["order"] = json!(i);
+        row["content"]["fields"] = json!({ "cells": cells });
+        row
+    };
+    let columns = json!(["Action", "Frequency"]);
+    let table = json!({ "table": "1", "title": "Pumps", "columns": columns });
+    let mut blocks = vec![block("table", "t1", "table", None, table, "Table 1. Pumps")];
+    blocks.push(row(0, "header", columns.clone()));
+    blocks.extend((1..=400).map(|i| row(i, "row", json!(["Check the pump.", "yr"]))));
+    let app = library(pool, "public", blocks).await;
+
+    let mut read = Vec::new();
+    let mut request = json!({ "id": "table" });
+    loop {
+        let part = answer(&app, "get_section", request).await;
+        assert_eq!(part["section"]["columns"], columns);
+        // Short rows count by their size as sent, not by their few words.
+        assert!(part.to_string().len() < 21_000);
+        read.extend(ids(&part["blocks"]).into_iter().map(str::to_owned));
+        if part["next_offset"].is_null() {
+            break;
+        }
+        request = json!({ "id": "table", "offset": part["next_offset"] });
+    }
+    let rows: Vec<String> = (1..=400).map(|i| format!("r{i:03}")).collect();
+    assert_eq!(read, rows);
 }
 
 #[sqlx::test]
