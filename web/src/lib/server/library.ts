@@ -1,5 +1,6 @@
 import { drawingCrop } from '#lib/figures.ts';
 import { figureHref, headingText, partHref, readHref, sourcePageHref } from '#lib/manual.ts';
+import { smrHint } from '#lib/smr.ts';
 import type {
 	Block,
 	FigureData,
@@ -14,6 +15,7 @@ import type {
 	UnitSummary
 } from '#lib/types.ts';
 import { api } from './api';
+import { assemblies } from './assembly';
 
 /**
  * A manual's blocks, kept in memory so that the reader can show a chapter without asking the API
@@ -265,6 +267,22 @@ export function blockHref(data: ManualBlocks, blockId: string): string | null {
 	return readHref(data.manualId, unit.key, top ? undefined : blockId);
 }
 
+/** The sheets of a figure that have a callout for each item number. */
+export function itemSheets(data: ManualBlocks, figureId: string): Record<string, number[]> {
+	const items: Record<string, number[]> = {};
+	const start = data.at.get(figureId);
+	if (start === undefined) return items;
+	for (let i = start + 1; i < data.blocks.length; i++) {
+		const { type, key, data: facts } = data.blocks[i].annotation;
+		if (type === 'figure') break;
+		const sheet = type === 'callout' && Number(onSheet(key)?.[2]);
+		if (!sheet || typeof facts.item !== 'string') continue;
+		const sheets = (items[facts.item] ??= []);
+		if (!sheets.includes(sheet)) sheets.push(sheet);
+	}
+	return items;
+}
+
 /** The sheet of a figure that points at a part, or the first when none does. */
 function partSheet(data: ManualBlocks, links: Block['annotation']['links']): number {
 	for (const link of links) {
@@ -276,7 +294,8 @@ function partSheet(data: ManualBlocks, links: Block['annotation']['links']): num
 	return 1;
 }
 
-function regions({ annotation }: Block): SourceRegion[] {
+/** The places on the manual's pages that a block was read from. */
+export function regions({ annotation }: Block): SourceRegion[] {
 	return [annotation.anchor, ...(annotation.continued ?? [])].map(({ page, bbox }) => ({
 		page,
 		bbox
@@ -289,6 +308,9 @@ export function partLine(data: ManualBlocks, block: Block): PartLine {
 	const { annotation, content } = block as unknown as Block<PartRowData>;
 	return {
 		id: annotation.block_id,
+		manualId: data.manualId,
+		figure: annotation.data.figure ?? '',
+		smr: annotation.data.smr,
 		item: annotation.data.item,
 		indent: annotation.data.indent,
 		partNumber: annotation.data.part_number,
@@ -303,6 +325,8 @@ export function partLine(data: ManualBlocks, block: Block): PartLine {
 			annotation.data.figure && annotation.data.figure !== 'BULK'
 				? blockHref(data, annotation.block_id)
 				: null,
+		...assemblies(data).places.get(annotation.block_id)!,
+		hint: smrHint(annotation.data.smr),
 		source: regions(block)
 	};
 }

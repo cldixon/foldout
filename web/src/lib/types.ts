@@ -1,4 +1,5 @@
 // The shapes in /schema, limited to the fields that the site uses.
+import type { SmrCodes } from './smr';
 
 /** Left, top, right, bottom in PDF points, from the top left of the page. */
 export type Bbox = [number, number, number, number];
@@ -72,6 +73,12 @@ export interface PartRowData {
 	cagec: string;
 	nsns: string[];
 	usable_on?: string[];
+	/** Source, maintenance and recoverability codes, by service. `smr.ts` reads them. */
+	smr?: SmrCodes;
+	/** The figure that shows what this part is made of. */
+	see_figure?: string;
+	/** The bulk stock to make it from, as printed. */
+	make_from?: { part_number: string; cagec: string; amount?: string };
 }
 
 export interface FigureSheet {
@@ -204,6 +211,10 @@ interface NodeBase {
 
 export interface PartLine {
 	id: string;
+	manualId: string;
+	/** Empty when the row is in no figure, and "BULK" for bulk items. */
+	figure: string;
+	smr?: Record<string, string>;
 	item: string;
 	indent: number;
 	partNumber: string;
@@ -216,6 +227,14 @@ export interface PartLine {
 	href: string;
 	/** The figure view with this part lit, when a figure shows it. */
 	inFigure: string | null;
+	/** The rows of the assembly this part is listed under. */
+	partOf: { id: string; partNumber: string }[];
+	/** True when the manual lists what this part is made of, under it or in another figure. */
+	assembly: boolean;
+	/** The figure view that breaks this part down. */
+	breakdown: { figure: string; href: string } | null;
+	/** How to get it, in a few words, when it is not simply ordered from stock. */
+	hint: string;
 	source: SourceRegion[];
 }
 

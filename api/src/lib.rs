@@ -1,4 +1,5 @@
 mod assets;
+mod connections;
 mod error;
 mod files;
 mod identifiers;
@@ -83,7 +84,12 @@ pub fn router(state: AppState) -> Router {
         )
         .route("/v1/blocks/{id}", get(read::get_block))
         .route("/v1/search", get(search::search))
-        .route("/v1/parts/{number}", get(search::resolve_part));
+        .route("/v1/parts/{number}", get(search::resolve_part))
+        .route("/v1/connections/parts", get(connections::common_parts))
+        .route(
+            "/v1/connections/publications",
+            get(connections::cited_publications),
+        );
 
     let ingest = Router::new()
         .route("/v1/ingest", post(ingest::ingest))

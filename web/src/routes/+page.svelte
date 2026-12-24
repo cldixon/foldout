@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import CopyLink from '#lib/components/CopyLink.svelte';
+	import HomeJobs from '#lib/components/HomeJobs.svelte';
 	import ManualCard from '#lib/components/ManualCard.svelte';
 	import Recents from '#lib/components/Recents.svelte';
+	import { connectionsHref } from '#lib/connections.ts';
 	import { count, plural, searchHref } from '#lib/manual.ts';
 	import { openPalette } from '#lib/state/ui.svelte.ts';
 	import type { PageProps } from './$types';
@@ -57,6 +59,8 @@
 		<Recents />
 	</section>
 
+	<HomeJobs />
+
 	<section aria-labelledby="library">
 		<div class="head">
 			<h2 id="library">Library</h2>
@@ -82,20 +86,45 @@
 	<div class="pair">
 		<section aria-labelledby="shared">
 			<h2 id="shared">Shared across manuals</h2>
-			<div class="planned small">
-				<p>
-					<strong>Parts and equipment that more than one manual names</strong> will be listed here:
-					the same stock number in two catalogs, or a procedure in one manual for a part in another.
-				</p>
-				<p>
-					{#if withParts < 2}
-						Today {withParts === 1 ? 'one manual in this library has' : 'no manual here has'} a parts
-						list, so there is nothing to compare yet. A part's own page already lists every figure
-						it is in.
-					{:else}
-						Not built yet. A part's own page already lists every manual and figure it is in.
-					{/if}
-				</p>
+			<div class="card small">
+				{#if data.connections}
+					{const { common, shared, cited, missing } = $derived(data.connections)}
+					<ul class="ties">
+						<li>
+							<a href="{connectionsHref()}#shared">
+								{shared > 0 ? plural(shared, 'part') : 'No parts'} shared between manuals
+							</a>
+							{#if withParts < 2}
+								<span class="muted">
+									{withParts === 1 ? 'Only one manual has' : 'No manual has'} a parts list so far.
+								</span>
+							{/if}
+						</li>
+						<li>
+							<a href="{connectionsHref()}#within">
+								{common > 0 ? plural(common, 'part') : 'No parts'} used in more than one figure
+							</a>
+							<span class="muted">These may be worth keeping in stock.</span>
+						</li>
+						<li>
+							<a href="{connectionsHref()}#publications">
+								{cited > 0 ? plural(cited, 'publication') : 'No publications'} cited by these manuals
+							</a>
+							{#if cited > 0}
+								<span class="muted">
+									{missing === 0 ? 'All are' : missing === cited ? 'None is' : `${missing} are not`} in
+									your library.
+								</span>
+							{/if}
+						</li>
+					</ul>
+				{:else}
+					<p>
+						<a href={connectionsHref()}>
+							See the parts that manuals share and the publications they cite
+						</a>
+					</p>
+				{/if}
 			</div>
 		</section>
 
@@ -186,6 +215,20 @@
 
 	.card p:last-child {
 		margin-bottom: 0;
+	}
+
+	.ties {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ties li + li {
+		margin-top: var(--fo-space-2);
+	}
+
+	.ties span {
+		display: block;
 	}
 
 	.endpoint {
