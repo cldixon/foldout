@@ -1,42 +1,52 @@
 <script lang="ts">
-	import { pageHref } from '#lib/manual.ts';
-	import type { Section } from '#lib/types.ts';
+	import { readHref } from '#lib/manual.ts';
+	import type { UnitSummary } from '#lib/types.ts';
 
 	/**
-	 * A manual's headings, indented by level, each linked to the reader. `current` marks the
-	 * headings that the open page falls under. `depth` leaves out the levels below it.
+	 * A manual's contents: its units and, under the open one or under all of them, their headings.
+	 * `current` is the unit that is open and `section` the heading in sight.
 	 */
 	let {
 		manualId,
-		sections,
-		current = [],
-		depth = Infinity,
-		pages = false
+		units,
+		current,
+		section,
+		all = false
 	}: {
 		manualId: string;
-		sections: Section[];
-		current?: string[];
-		depth?: number;
-		pages?: boolean;
+		units: UnitSummary[];
+		current?: string;
+		section?: string;
+		all?: boolean;
 	} = $props();
-
-	const shown = $derived(sections.filter((section) => section.level <= depth));
-	const innermost = $derived(shown.findLast((section) => current.includes(section.id))?.id);
 </script>
 
 <ol>
-	{#each shown as section (section.id)}
-		<li
-			class={{ part: section.level === 0, here: current.includes(section.id) }}
-			style:--level={Math.max(section.level - 1, 0)}
-		>
+	{#each units as unit (unit.key)}
+		{const here = $derived(unit.key === current)}
+		<li class={{ aside: unit.implied && unit.sections.length === 0 }}>
 			<a
-				href={pageHref(manualId, section.page, section.id)}
-				aria-current={section.id === innermost ? 'location' : undefined}
+				href={readHref(manualId, unit.key)}
+				aria-current={here && !section ? 'location' : undefined}
+				class={{ here }}
 			>
-				{section.label}
+				{#if unit.eyebrow}<span class="number">{unit.eyebrow}</span>{/if}
+				{unit.title}
 			</a>
-			{#if pages}<span class="muted">{section.page}</span>{/if}
+			{#if (all || here) && unit.sections.length > 0}
+				<ol>
+					{#each unit.sections as inner (inner.id)}
+						<li>
+							<a
+								href={readHref(manualId, unit.key, inner.id)}
+								aria-current={here && inner.id === section ? 'location' : undefined}
+							>
+								{inner.label}
+							</a>
+						</li>
+					{/each}
+				</ol>
+			{/if}
 		</li>
 	{/each}
 </ol>
@@ -48,37 +58,49 @@
 		list-style: none;
 	}
 
-	li {
-		display: flex;
-		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.1875rem 0 0.1875rem calc(var(--level) * 1rem);
-	}
-
-	li.part {
-		margin-top: 0.75rem;
-		font-weight: 600;
-	}
-
-	li.part:first-child {
-		margin-top: 0;
+	ol ol {
+		margin: 0.125rem 0 0.5rem;
+		padding-left: 0.75rem;
+		border-left: 1px solid var(--line);
 	}
 
 	a {
+		display: block;
+		padding: 0.25rem 0.5rem;
+		border-radius: 4px;
 		color: inherit;
 		text-decoration: none;
 		overflow-wrap: anywhere;
 	}
 
-	a:hover {
-		text-decoration: underline;
+	ol ol a {
+		color: var(--muted);
 	}
 
-	.here > a {
+	a:hover {
+		background: var(--accent-soft);
 		color: var(--accent);
 	}
 
+	.number {
+		display: block;
+		color: var(--muted);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+	}
+
+	.aside > a {
+		color: var(--muted);
+	}
+
+	a.here {
+		font-weight: 600;
+	}
+
 	a[aria-current] {
+		background: var(--accent-soft);
+		color: var(--accent);
 		font-weight: 600;
 	}
 </style>

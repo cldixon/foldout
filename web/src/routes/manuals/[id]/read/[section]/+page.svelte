@@ -1,0 +1,219 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import Contents from '#lib/components/Contents.svelte';
+	import ReaderNodes from '#lib/components/ReaderNodes.svelte';
+	import { manualName, readHref } from '#lib/manual.ts';
+	import { visit } from '#lib/state/recents.svelte.ts';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const id = $derived(data.manual.id);
+	const unit = $derived(data.units.find((u) => u.key === data.unit)!);
+	const name = $derived([unit.eyebrow, unit.title].filter(Boolean).join(' '));
+
+	let contentsOpen = $state(false);
+	/** Shows every piece's source page and link, for a screen that cannot hover. */
+	let pinned = $state(false);
+
+	/** The heading that is being read, for the contents to mark. */
+	let section = $state<string>();
+	let article = $state<HTMLElement>();
+
+	$effect(() => {
+		void data.unit;
+		section = undefined;
+		if (!article) return;
+		const ids = new Set(unit.sections.map((s) => s.id));
+		const headings = Array.from(article.querySelectorAll<HTMLElement>('.node.heading')).filter(
+			(element) => ids.has(element.id)
+		);
+		const update = () => {
+			const passed = headings.filter((h) => h.getBoundingClientRect().top < 160);
+			section = passed[passed.length - 1]?.id;
+		};
+		update();
+		window.addEventListener('scroll', update, { passive: true });
+		return () => window.removeEventListener('scroll', update);
+	});
+
+	$effect(() => {
+		visit({
+			href: readHref(id, data.unit),
+			title: name,
+			detail: manualName(data.manual),
+			kind: 'section',
+			manualId: id
+		});
+	});
+
+	// Opening another unit closes the contents that led to it.
+	$effect(() => {
+		void page.url.pathname;
+		contentsOpen = false;
+	});
+</script>
+
+<svelte:head>
+	<title>{name} · {manualName(data.manual)}</title>
+</svelte:head>
+
+<div class="reader">
+	<div class="bar">
+		<button
+			class="field toggle"
+			aria-expanded={contentsOpen}
+			aria-controls="contents"
+			onclick={() => (contentsOpen = !contentsOpen)}
+		>
+			Contents
+		</button>
+		<label class="small muted">
+			<input type="checkbox" bind:checked={pinned} />
+			Show source pages and links
+		</label>
+	</div>
+
+	<nav id="contents" aria-label="Contents" class={{ open: contentsOpen }}>
+		<p class="eyebrow">Contents</p>
+		<Contents manualId={id} units={data.units} current={data.unit} {section} />
+	</nav>
+
+	<article bind:this={article}>
+		<ReaderNodes manualId={id} unit={data.unit} nodes={data.nodes} {pinned} />
+
+		{#if data.nodes.length <= 1}
+			<p class="muted">Nothing else was read from this part of the manual.</p>
+		{/if}
+
+		<nav class="turn" aria-label="Next and previous">
+			{#if data.previous}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<a class="card" href={data.previous.href} rel="prev">
+					<span class="eyebrow">Previous</span>
+					{data.previous.label}
+				</a>
+			{:else}<span></span>{/if}
+			{#if data.next}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<a class="card next" href={data.next.href} rel="next">
+					<span class="eyebrow">Next</span>
+					{data.next.label}
+				</a>
+			{/if}
+		</nav>
+	</article>
+</div>
+
+<style>
+	/* The contents, then the text at a width that reads well, then a margin for its small actions. */
+	.reader {
+		display: grid;
+		grid-template-columns: 17rem minmax(0, 46rem);
+		grid-template-areas: 'contents bar' 'contents article';
+		gap: 0 3rem;
+		max-width: 76rem;
+		margin: 0 auto;
+	}
+
+	.bar {
+		grid-area: bar;
+		display: flex;
+		align-items: center;
+		justify-content: end;
+		gap: 1rem;
+		min-height: 2rem;
+		margin-bottom: 0.5rem;
+	}
+
+	.bar label {
+		display: none;
+		align-items: center;
+		gap: 0.375rem;
+		cursor: pointer;
+	}
+
+	.toggle {
+		display: none;
+	}
+
+	#contents {
+		grid-area: contents;
+		position: sticky;
+		top: 1rem;
+		align-self: start;
+		max-height: calc(100vh - 2rem);
+		overflow-y: auto;
+		padding-right: 0.5rem;
+		font-size: 0.875rem;
+		line-height: 1.35;
+	}
+
+	#contents .eyebrow {
+		padding-left: 0.5rem;
+	}
+
+	article {
+		grid-area: article;
+		min-width: 0;
+	}
+
+	.turn {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+		margin-top: 3rem;
+		font-size: 0.9375rem;
+	}
+
+	.turn .eyebrow {
+		display: block;
+	}
+
+	.next {
+		text-align: right;
+	}
+
+	@media (hover: none) {
+		.bar label {
+			display: flex;
+		}
+	}
+
+	@container main (max-width: 78rem) {
+		.bar label {
+			display: flex;
+		}
+	}
+
+	@container main (max-width: 60rem) {
+		.reader {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: 'bar' 'contents' 'article';
+			max-width: 46rem;
+		}
+
+		.bar {
+			justify-content: space-between;
+		}
+
+		.toggle {
+			display: block;
+		}
+
+		#contents {
+			display: none;
+			position: static;
+			max-height: 60vh;
+			margin-bottom: 1.5rem;
+			padding: 0.75rem;
+			border: 1px solid var(--line);
+			border-radius: var(--radius);
+			background: var(--surface);
+		}
+
+		#contents.open {
+			display: block;
+		}
+	}
+</style>

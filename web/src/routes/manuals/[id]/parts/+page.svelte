@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { blockHref } from '#lib/blocks.ts';
-	import { figureHref, manualName, pageHref } from '#lib/manual.ts';
+	import PartsTable from '#lib/components/PartsTable.svelte';
+	import { figureHref, manualName } from '#lib/manual.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -38,61 +38,43 @@
 
 <svelte:head><title>Parts · {manualName(data.manual)}</title></svelte:head>
 
-<div class="toolbar">
-	<h1>Parts</h1>
-	<label>
-		Filter
+<div class="page">
+	<div class="toolbar">
+		<div>
+			<h1>Parts</h1>
+			<span class="muted small" aria-live="polite">
+				{matching.length.toLocaleString('en')} of {data.parts.length.toLocaleString('en')} rows
+			</span>
+		</div>
 		<input
 			class="field"
 			type="search"
+			aria-label="Filter parts"
 			placeholder="Part number, stock number or name"
 			bind:value={filter}
 		/>
-		<span class="muted" aria-live="polite">
-			{matching.length.toLocaleString('en')} of {data.parts.length.toLocaleString('en')}
-		</span>
-	</label>
-</div>
+	</div>
 
-{#each groups as { figure, title, parts } (figure)}
-	<section>
-		<h2>
-			{#if figure}
-				<a href={figureHref(data.manual.id, figure)}>Figure {figure}{title ? `. ${title}` : ''}</a>
-			{:else}
-				Not in a figure
-			{/if}
-		</h2>
-		<div class="scroll-x">
-			<table class="grid">
-				<thead>
-					<tr>
-						<th class="item">Item</th>
-						<th class="number">Part number</th>
-						<th>Description</th>
-						<th class="number">Stock number</th>
-						<th class="item">Qty</th>
-						<th class="item">Page</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each parts as part (part.id)}
-						<tr>
-							<td>{part.item}</td>
-							<td class="mono"><a href={blockHref(part.id)}>{part.partNumber}</a></td>
-							<td style:padding-left="{0.5 + part.indent}rem">{part.description}</td>
-							<td class="mono">{part.nsns.join(', ')}</td>
-							<td>{part.quantity ?? ''}</td>
-							<td><a href={pageHref(data.manual.id, part.page, part.id)}>{part.page}</a></td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-	</section>
-{:else}
-	<p class="muted">No part matches that.</p>
-{/each}
+	{#each groups as { figure, title, parts } (figure)}
+		<section>
+			<h2>
+				{#if figure && figure !== 'BULK'}
+					<a href={figureHref(data.manual.id, figure)}>
+						Figure {figure}{title ? `. ${title}` : ''}
+					</a>
+				{:else if figure === 'BULK'}
+					Bulk items
+				{:else}
+					Not in a figure
+				{/if}
+				<span class="muted">{parts.length}</span>
+			</h2>
+			<PartsTable rows={parts} />
+		</section>
+	{:else}
+		<p class="planned">No part matches that.</p>
+	{/each}
+</div>
 
 <style>
 	h1 {
@@ -100,32 +82,17 @@
 	}
 
 	input {
-		width: 20rem;
+		width: 22rem;
 		max-width: 100%;
-	}
-
-	section {
-		max-width: 80rem;
 	}
 
 	h2 {
 		font-size: 1rem;
 	}
 
-	table {
-		min-width: 44rem;
-		table-layout: fixed;
-	}
-
-	.item {
-		width: 4rem;
-	}
-
-	.number {
-		width: 12rem;
-	}
-
-	td {
-		overflow-wrap: anywhere;
+	h2 .muted {
+		margin-left: 0.375rem;
+		font-weight: 400;
+		font-size: 0.875rem;
 	}
 </style>

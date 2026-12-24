@@ -1,5 +1,5 @@
 import { resolve } from '$app/paths';
-import type { Block, FigureData, FigureSummary, ManualSummary, Section } from './types';
+import type { Block, ManualSummary, Section } from './types';
 
 export function manualName(manual: ManualSummary): string {
 	return manual.document.short_title ?? manual.document.title;
@@ -14,7 +14,33 @@ export function count(manual: ManualSummary, type: string): number {
 	return manual.document.block_counts?.[type] ?? 0;
 }
 
-export type ManualTab = 'overview' | 'pages' | 'figures' | 'parts';
+export const plural = (n: number, word: string, many = `${word}s`) =>
+	`${n.toLocaleString('en')} ${n === 1 ? word : many}`;
+
+/** "military-parts-catalog" becomes "Parts catalog". */
+export function familyLabel(manual: ManualSummary): string {
+	if (count(manual, 'part_row') > 0) return 'Parts catalog';
+	const family = manual.document.family;
+	if (!family) return 'Manual';
+	if (family.includes('technical-manual')) return 'Technical manual';
+	const words = family.replaceAll('-', ' ');
+	return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** The tiers that a parse moves through as it is checked. */
+export const TRUST: Record<string, { label: string; meaning: string }> = {
+	ai_parsed: {
+		label: 'AI-parsed',
+		meaning: 'Read by the parser and checked by rules. No person has verified it yet.'
+	},
+	human_verified: { label: 'Human-verified', meaning: 'A person has checked it against the source.' },
+	manufacturer_published: {
+		label: 'Manufacturer-published',
+		meaning: 'Published here by the organisation that wrote it.'
+	}
+};
+
+export type ManualTab = 'cover' | 'read' | 'figures' | 'parts' | 'details';
 
 /** The views of a manual, in the order of its tabs. A manual only has the views it has data for. */
 export function manualTabs(
@@ -22,8 +48,8 @@ export function manualTabs(
 ): { tab: ManualTab; label: string; href: string }[] {
 	const id = manual.id;
 	const tabs: { tab: ManualTab; label: string; href: string }[] = [
-		{ tab: 'overview', label: 'Overview', href: resolve('/manuals/[id]', { id }) },
-		{ tab: 'pages', label: 'Pages', href: resolve('/manuals/[id]/pages', { id }) }
+		{ tab: 'cover', label: 'Cover', href: manualHref(id) },
+		{ tab: 'read', label: 'Read', href: resolve('/manuals/[id]/read', { id }) }
 	];
 	if (count(manual, 'figure') > 0) {
 		tabs.push({ tab: 'figures', label: 'Figures', href: resolve('/manuals/[id]/figures', { id }) });
@@ -31,49 +57,43 @@ export function manualTabs(
 	if (count(manual, 'part_row') > 0) {
 		tabs.push({ tab: 'parts', label: 'Parts', href: resolve('/manuals/[id]/parts', { id }) });
 	}
+	tabs.push({ tab: 'details', label: 'Details', href: resolve('/manuals/[id]/details', { id }) });
 	return tabs;
+}
+
+/** A heading as printed, without the row of underscores that some are printed with. */
+export function headingText(text: string | undefined): string {
+	return (text ?? '')
+		.replace(/\s+/g, ' ')
+		.trim()
+		.replace(/[\s_]+$/, '');
 }
 
 export function toSection({ annotation, content }: Block): Section {
 	const title = typeof annotation.data.title === 'string' ? annotation.data.title : '';
-	const printed = content?.text.replace(/\s+/g, ' ').trim();
 	return {
 		id: annotation.block_id,
+		key: annotation.key,
 		parent: annotation.parent_id,
 		level: typeof annotation.data.level === 'number' ? annotation.data.level : 1,
-		// Some headings are printed with a row of underscores after them.
-		label: (printed || title || annotation.key).replace(/[\s_.]+$/, ''),
+		label: (headingText(content?.text) || headingText(title) || annotation.key).replace(/\.$/, ''),
 		page: annotation.anchor.page
 	};
 }
 
-export function toFigure({ annotation }: Block<FigureData>): FigureSummary {
-	return {
-		id: annotation.block_id,
-		figure: annotation.data.figure,
-		title: annotation.data.title,
-		sheets: annotation.data.sheets,
-		page: annotation.anchor.page
-	};
+export function manualHref(manualId: string): string {
+	return resolve('/manuals/[id]', { id: manualId });
 }
 
-/**
- * The headings that a page falls under, outermost first. Sections are in reading order, so the
- * innermost one is the last that starts on or before the page.
- */
-export function sectionPath(sections: Section[], page: number): Section[] {
-	const last = sections.findLast((section) => section.page <= page);
-	const path: Section[] = [];
-	for (let section = last; section;) {
-		path.unshift(section);
-		const parent = section.parent;
-		section = parent ? sections.find((s) => s.id === parent) : undefined;
-	}
-	return path;
+/** The reader, open at a unit of the manual and, with `blockId`, at one block in it. */
+export function readHref(manualId: string, unit: string, blockId?: string): string {
+	const path = resolve('/manuals/[id]/read/[section]', { id: manualId, section: unit });
+	return blockId ? `${path}#${blockId}` : path;
 }
 
-export function pageHref(manualId: string, page: number, blockId?: string): string {
-	const path = resolve('/manuals/[id]/pages/[page]', { id: manualId, page: String(page) });
+/** The scanned page that something was read from, as a page of its own. */
+export function sourcePageHref(manualId: string, page: number, blockId?: string): string {
+	const path = resolve('/manuals/[id]/source/[page]', { id: manualId, page: String(page) });
 	return blockId ? `${path}?block=${blockId}` : path;
 }
 
@@ -83,6 +103,11 @@ export function figureHref(manualId: string, figure: string, sheet = 1): string 
 		figure,
 		sheet: String(sheet)
 	});
+}
+
+/** A part across the whole library, by its part number or stock number. */
+export function partHref(number: string): string {
+	return resolve('/parts/[number]', { number });
 }
 
 export function searchHref(q: string, manualId?: string): string {

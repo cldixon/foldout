@@ -1,20 +1,30 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { blockHref, fileHref, sourceHref } from '#lib/blocks.ts';
-	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
-	import { figureHref, manualName } from '#lib/manual.ts';
-	import type { Annotation, CalloutData } from '#lib/types.ts';
+	import { fileHref } from '#lib/blocks.ts';
+	import { drawingCrop } from '#lib/figures.ts';
+	import { figureHref, manualName, partHref, readHref } from '#lib/manual.ts';
+	import { visit } from '#lib/state/recents.svelte.ts';
+	import { showSource } from '#lib/state/ui.svelte.ts';
+	import type { Annotation, Bbox, CalloutData } from '#lib/types.ts';
 	import type { PageProps } from './$types';
 
 	let { data, params }: PageProps = $props();
 
 	const figure = $derived(data.figure.annotation.data);
 	const sheet = $derived(data.sheet.annotation.data);
-	const viewBox = $derived.by(() => {
-		const [left, top, right, bottom] = sheet.view_box;
-		return `${left} ${top} ${right - left} ${bottom - top}`;
-	});
+	/** What is in sight: the drawing and everything that points into it, without the page around it. */
+	const crop = $derived(
+		drawingCrop(sheet.image, sheet.view_box, data.sheet.annotation.anchor.bbox, [
+			...data.callouts.map((c) => c.annotation.anchor.bbox),
+			...data.callouts.flatMap((c) =>
+				c.annotation.data.targets.map(({ point: [x, y] }): Bbox => [x, y, x, y])
+			)
+		])
+	);
+	const width = $derived(crop[2] - crop[0]);
+	const height = $derived(crop[3] - crop[1]);
+	const ratio = $derived(width / height);
 
 	const position = $derived(data.figures.findIndex((f) => f.figure === figure.figure));
 	const previous = $derived(data.figures[position - 1]);
@@ -50,6 +60,19 @@
 	}
 
 	const middle = (a: number, b: number) => (a + b) / 2;
+
+	/** The unit of the reader that the figure is printed in. */
+	const inUnit = $derived(data.units.find((u) => u.key === data.figures[position]?.unit));
+
+	$effect(() => {
+		visit({
+			href: figureHref(params.id, figure.figure, sheet.sheet),
+			title: `Figure ${figure.figure}. ${figure.title}`,
+			detail: manualName(data.manual),
+			kind: 'figure',
+			manualId: params.id
+		});
+	});
 </script>
 
 <svelte:head>
@@ -58,52 +81,79 @@
 	>
 </svelte:head>
 
-<Breadcrumbs
-	items={[
-		{ label: 'Figures', href: resolve('/manuals/[id]/figures', { id: params.id }) },
-		{ label: `Figure ${figure.figure}` }
-	]}
-/>
-
-<div class="toolbar">
-	<h1>Figure {figure.figure}. {figure.title}</h1>
-	<nav aria-label="Figures">
-		{#if previous}
-			<a href={figureHref(params.id, previous.figure)} rel="prev">Previous figure</a>
-		{/if}
-		{#if next}<a href={figureHref(params.id, next.figure)} rel="next">Next figure</a>{/if}
-	</nav>
-</div>
-
-<div class="toolbar">
-	<nav class="sheets" aria-label="Sheets">
-		{#if sheet.sheets > 1}
-			Sheet
-			{#each { length: sheet.sheets }, i (i)}
-				<a
-					href={figureHref(params.id, params.figure, i + 1)}
-					aria-current={sheet.sheet === i + 1 ? 'page' : undefined}
-				>
-					{i + 1}
+<div class="page wide">
+	<div class="toolbar">
+		<div class="title">
+			<p class="eyebrow">
+				<a href={resolve('/manuals/[id]/figures', { id: params.id })}>Figures</a>
+				· Figure {figure.figure}{sheet.sheets > 1 ? ` · sheet ${sheet.sheet} of ${sheet.sheets}` : ''}
+			</p>
+			<h1>{figure.title}</h1>
+		</div>
+		<nav aria-label="Figures">
+			{#if previous}
+				<a class="field" href={figureHref(params.id, previous.figure)} rel="prev">
+					‹ Figure {previous.figure}
 				</a>
-			{/each}
-		{/if}
-	</nav>
-	<p>
-		<a href={sourceHref(data.sheet.annotation)}>
-			Printed on page {data.sheet.annotation.anchor.page}
-		</a>
-	</p>
-</div>
+			{/if}
+			{#if next}
+				<a class="field" href={figureHref(params.id, next.figure)} rel="next">
+					Figure {next.figure} ›
+				</a>
+			{/if}
+		</nav>
+	</div>
+
+	<div class="toolbar sub">
+		<nav class="sheets" aria-label="Sheets">
+			{#if sheet.sheets > 1}
+				<span class="muted small">Sheet</span>
+				{#each { length: sheet.sheets }, i (i)}
+					<a
+						href={figureHref(params.id, params.figure, i + 1)}
+						aria-current={sheet.sheet === i + 1 ? 'page' : undefined}
+					>
+						{i + 1}
+					</a>
+				{/each}
+			{/if}
+		</nav>
+		<p class="small">
+			{#if inUnit}
+				<a class="quiet" href={readHref(params.id, inUnit.key, data.figure.annotation.block_id)}>
+					In {[inUnit.eyebrow, inUnit.title].filter(Boolean).join(' ')}
+				</a>
+			{/if}
+			<button
+				class="quiet"
+				onclick={() =>
+					showSource({
+						manualId: params.id,
+						page: data.sheet.annotation.anchor.page,
+						regions: [data.sheet.annotation.anchor],
+						label: `Figure ${figure.figure}`
+					})}
+			>
+				View on source page {data.sheet.annotation.anchor.page}
+			</button>
+		</p>
+	</div>
 
 <div class={['layout', { alone: data.part_rows.length === 0 }]}>
-	<div class="drawing">
+	<div class="drawing" style:--ratio={ratio}>
 		{#if sheet.image}
-			<img src={fileHref(params.id, sheet.image)} alt={data.sheet.content?.text} />
+			<img
+				src={fileHref(params.id, sheet.image)}
+				alt={data.sheet.content?.text}
+				style:width="{((sheet.view_box[2] - sheet.view_box[0]) / width) * 100}%"
+				style:height="{((sheet.view_box[3] - sheet.view_box[1]) / height) * 100}%"
+				style:left="{((sheet.view_box[0] - crop[0]) / width) * 100}%"
+				style:top="{((sheet.view_box[1] - crop[1]) / height) * 100}%"
+			/>
 		{:else}
-			<p>This drawing is withheld.</p>
+			<p class="withheld muted">This drawing is withheld from the open library.</p>
 		{/if}
-		<svg {viewBox} role="group" aria-label="Callouts">
+		<svg viewBox="{crop[0]} {crop[1]} {width} {height}" role="group" aria-label="Callouts">
 			{#each data.callouts as { annotation, content } (annotation.block_id)}
 				{const [left, top, right, bottom] = $derived(annotation.anchor.bbox)}
 				{const targets = $derived(rowsOf(annotation))}
@@ -144,10 +194,16 @@
 
 	{#if data.part_rows.length > 0}
 		<div class="parts">
-			<label>
-				<input type="checkbox" bind:checked={showAll} />
-				Show parts from every sheet
-			</label>
+			<div class="over">
+				<strong>{rows.length} {rows.length === 1 ? 'part' : 'parts'}</strong>
+				<span class="muted small">Point at a callout or a row to see the other.</span>
+				{#if sheet.sheets > 1}
+					<label class="small">
+						<input type="checkbox" bind:checked={showAll} />
+						Every sheet
+					</label>
+				{/if}
+			</div>
 			<div class="scroll">
 				<table class="grid">
 					<thead>
@@ -168,7 +224,9 @@
 							>
 								<td>{annotation.data.item}</td>
 								<td class="mono">
-									<a href={blockHref(id)}>{annotation.data.part_number}</a>
+									<a href={partHref(annotation.data.part_number)} onclick={(e) => e.stopPropagation()}>
+										{annotation.data.part_number}
+									</a>
 								</td>
 								<td style:padding-left="{0.5 + annotation.data.indent}rem">
 									{content?.fields?.description ?? content?.text}
@@ -185,7 +243,7 @@
 				</table>
 			</div>
 			{#if unmatched.length > 0}
-				<p>
+				<p class="muted small">
 					Callouts with no matching part:
 					{unmatched.map((c) => c.content?.text).join(', ')}
 				</p>
@@ -193,10 +251,35 @@
 		</div>
 	{/if}
 </div>
+</div>
 
 <style>
 	h1 {
+		margin: 0;
 		font-size: 1.375rem;
+	}
+
+	.eyebrow a {
+		color: inherit;
+	}
+
+	.title {
+		display: block;
+	}
+
+	.sub {
+		margin-bottom: 0.75rem;
+	}
+
+	.over {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.75rem;
+	}
+
+	.over label {
+		margin-left: auto;
 	}
 
 	.sheets a {
@@ -223,15 +306,22 @@
 		grid-template-columns: minmax(0, 52rem);
 	}
 
+	/* The drawing stays in sight while its parts scroll, so it is never taller than the window. */
 	.drawing {
-		position: relative;
+		position: sticky;
+		top: 1rem;
+		width: min(100%, calc((100vh - 2rem) * var(--ratio)));
+		aspect-ratio: var(--ratio);
+		margin: 0 auto;
 		border: 1px solid var(--line);
+		border-radius: var(--radius);
 		background: #fff;
+		overflow: hidden;
 	}
 
 	.drawing img {
-		display: block;
-		width: 100%;
+		position: absolute;
+		max-width: none;
 	}
 
 	.drawing svg {
@@ -278,8 +368,10 @@
 	}
 
 	.scroll {
-		max-height: 75vh;
-		margin-top: 0.75rem;
+		max-height: calc(100vh - 5rem);
+		margin-top: 0.5rem;
+		border-radius: var(--radius);
+		background: var(--surface);
 		overflow: auto;
 		border: 1px solid var(--line);
 	}
@@ -295,6 +387,18 @@
 	@media (max-width: 50rem) {
 		.layout {
 			grid-template-columns: 1fr;
+		}
+
+		.drawing {
+			position: relative;
+		}
+
+		.drawing {
+			width: 100%;
+		}
+
+		.scroll {
+			max-height: none;
 		}
 	}
 </style>

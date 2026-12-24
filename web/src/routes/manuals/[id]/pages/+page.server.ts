@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { pageHref } from '#lib/manual.ts';
+import { resolve } from '$app/paths';
 import type { PageServerLoad } from './$types';
 
-/** The Pages tab opens the reader at the start. */
-export const load: PageServerLoad = ({ params }) => redirect(307, pageHref(params.id, 1));
+/** "Pages" was a tab once. Reading starts from the Read tab now. */
+export const load: PageServerLoad = ({ params }) =>
+	redirect(308, resolve('/manuals/[id]/read', { id: params.id }));
