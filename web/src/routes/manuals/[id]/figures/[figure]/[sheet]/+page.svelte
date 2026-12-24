@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { assemblyPlaces, awayFromAssembly } from '#lib/assembly.ts';
 	import { fileHref } from '#lib/blocks.ts';
+	import PartName from '#lib/components/PartName.svelte';
 	import { drawingCrop } from '#lib/figures.ts';
 	import { figureHref, manualName, partHref, readHref } from '#lib/manual.ts';
+	import { smrHint } from '#lib/smr.ts';
 	import { visit } from '#lib/state/recents.svelte.ts';
 	import { showSource } from '#lib/state/ui.svelte.ts';
 	import type { Annotation, Bbox, CalloutData } from '#lib/types.ts';
@@ -47,6 +50,14 @@
 		data.part_rows.filter(
 			(row) =>
 				showAll || onSheet.has(row.annotation.block_id) || row.annotation.block_id === requested
+		)
+	);
+
+	/** How the figure's parts go together, from every row, also those of other sheets. */
+	const assembled = $derived(assemblyPlaces(params.id, data.part_rows));
+	const away = $derived(
+		awayFromAssembly(
+			rows.map(({ annotation: { block_id: id } }) => ({ id, partOf: assembled.get(id)!.partOf }))
 		)
 	);
 
@@ -238,11 +249,15 @@
 											{annotation.data.part_number}
 										</a>
 									</td>
-									<td style:padding-left="{0.75 + annotation.data.indent}rem">
-										{content?.fields?.description ?? content?.text}
-										{#if annotation.data.usable_on}
-											<span class="muted">({annotation.data.usable_on.join(', ')})</span>
-										{/if}
+									<td>
+										<PartName
+											description={content?.fields?.description ?? content?.text ?? ''}
+											indent={annotation.data.indent}
+											usableOn={annotation.data.usable_on}
+											hint={smrHint(annotation.data.smr)}
+											{...assembled.get(id)}
+											away={away.has(id)}
+										/>
 									</td>
 									<td class="mono qty">{annotation.data.quantity ?? ''}</td>
 								</tr>
@@ -569,11 +584,6 @@
 	@container main (max-width: 30rem) {
 		.grid :is(th, td) {
 			padding-inline: var(--fo-space-1);
-		}
-
-		/* In line with the descriptions, which are indented by their level. */
-		.grid th:nth-child(3) {
-			padding-left: var(--fo-space-3);
 		}
 
 		.grid :is(th, td):first-child {

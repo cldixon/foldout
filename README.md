@@ -109,14 +109,19 @@ something was read from opens in a drawer beside it, with the place outlined.
 | `/agents` | The MCP server's address, how to connect, and the tools it lists |
 | `/manuals/{id}` | A manual's cover: what it covers, its contents and the ways into it |
 | `/manuals/{id}/read/{section}` | The reader, one chapter or parts group at a time. Any heading's key works as `{section}`, and `#{block id}` marks one block |
-| `/manuals/{id}/figures/{figure}/{sheet}` | A drawing with its callouts linked to the parts list |
+| `/manuals/{id}/figures/{figure}/{sheet}` | A drawing with its callouts linked to the parts list, which shows the parts of an assembly under it |
 | `/manuals/{id}/parts`, `/tables`, `/notices` | Every parts-list row, table and warning in the manual |
 | `/manuals/{id}/schedule` | Maintenance tasks by how often they are done, for manuals that have them. The filters are in the address: `every`, `equipment`, `part`, `q`. A filtered list is a checklist to tick off or print |
 | `/manuals/{id}/details` | Identity, parse and trust, revisions, access, activity and the source PDF |
 | `/manuals/{id}/source/{page}` | A page of the PDF, with what was read from it |
-| `/parts/{number}` | A part across the library, by part number or stock number |
+| `/parts/{number}` | A part across the library, by part number or stock number: how to get it, what it is part of, what it contains and what it is made from |
 | `/connections` | Parts that manuals share, the parts used most within a manual, and the publications that manuals cite. `?manual={id}` narrows it to one manual |
 | `/blocks/{id}` | The lasting address of a block. It leads to wherever the block is shown |
+
+How to get a part is read from its source, maintenance and recoverability (SMR) codes
+in `web/src/lib/smr.ts`, with the meanings that the parts catalog's introduction gives.
+A letter that the catalog does not explain is shown as printed. `bun run test` in `web`
+tests it.
 
 `/manuals/{id}/pages/{page}`, the reader's old address, leads to the source page.
 
