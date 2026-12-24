@@ -9,6 +9,8 @@ publish = false
 anyhow = "1"
 axum = "0.8"
 base64 = "0.23"
+futures = "0.3.34"
+object_store = { version = "0.14", default-features = false, features = ["aws", "fs"] }
 rmcp = { version = "3", default-features = false, features = ["macros", "server", "transport-streamable-http-server"] }
 rust-stemmers = "1.2"
 serde = { version = "1", features = ["derive"] }

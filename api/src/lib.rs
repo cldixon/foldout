@@ -1,5 +1,6 @@
 mod assets;
 mod error;
+mod files;
 mod identifiers;
 mod index;
 mod ingest;
@@ -13,7 +14,7 @@ use axum::{
     Json, Router,
     extract::{DefaultBodyLimit, State},
     http::{HeaderMap, header},
-    routing::{get, post},
+    routing::{get, post, put},
 };
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
@@ -24,6 +25,7 @@ use tower_http::{
 };
 
 pub use error::ApiError;
+pub use files::{Bucket, Files, move_assets};
 pub use index::update as update_index;
 
 /// The tenant that owns the content of every public manual.
@@ -35,15 +37,17 @@ const MAX_ASSET_BYTES: usize = 50 * 1024 * 1024;
 #[derive(Clone)]
 pub struct AppState {
     pub(crate) pool: PgPool,
+    pub(crate) files: Files,
     ingest_token_hash: Option<[u8; 32]>,
     /// Where the website is, for links to it.
     pub(crate) web_url: Option<String>,
 }
 
 impl AppState {
-    pub fn new(pool: PgPool, ingest_token: Option<String>) -> Self {
+    pub fn new(pool: PgPool, files: Files, ingest_token: Option<String>) -> Self {
         Self {
             pool,
+            files,
             ingest_token_hash: ingest_token.map(|t| Sha256::digest(t.as_bytes()).into()),
             web_url: None,
         }
@@ -83,6 +87,7 @@ pub fn router(state: AppState) -> Router {
 
     let ingest = Router::new()
         .route("/v1/ingest", post(ingest::ingest))
+        .route("/v1/manuals/{id}/source", put(assets::put_source))
         .layer(DefaultBodyLimit::max(MAX_INGEST_BYTES));
 
     let assets = Router::new()
