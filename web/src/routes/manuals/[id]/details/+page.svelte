@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import CopyLink from '#lib/components/CopyLink.svelte';
 	import Recents from '#lib/components/Recents.svelte';
+	import { connectionsHref } from '#lib/connections.ts';
 	import { manualHref, manualName, plural, sourcePageHref, TRUST } from '#lib/manual.ts';
 	import type { PageProps } from './$types';
 
@@ -71,6 +72,14 @@
 								{#if nsn}<span class="muted">NSN <span class="mono">{nsn}</span></span>{/if}
 							</div>
 						{/each}
+					</dd>
+				{/if}
+				{#if data.cited && data.cited.total > 0}
+					<dt>Cites</dt>
+					<dd>
+						<a href="{connectionsHref(id)}#publications">
+							{plural(data.cited.total, 'publication')}, {data.cited.missing} not in your library
+						</a>
 					</dd>
 				{/if}
 				{#if document.rights.distribution_statement}
