@@ -79,7 +79,7 @@ pub async fn search(
              WHERE ($4::text IS NULL OR b.manual_id = $4) AND b.type <> 'callout'
              ORDER BY place LIMIT $5
          )
-         SELECT m.title AS manual_title, top.annotation, top.content,
+         SELECT coalesce(m.document ->> 'short_title', m.title) AS manual_title, top.annotation, top.content,
                 ts_headline('english', top.search_text, websearch_to_tsquery('english', $1), $6) AS snippet,
                 (ARRAY['identifier', 'identifier', 'identifier_prefix', 'text'])[top.tier + 1] AS matched
          FROM top JOIN manuals m ON m.id = top.manual_id
@@ -138,7 +138,7 @@ pub async fn resolve_part(
     Path(number): Path<String>,
 ) -> Result<Json<Vec<PartMatch>>, ApiError> {
     let rows = sqlx::query_as(
-        "SELECT DISTINCT m.title AS manual_title, b.annotation, b.content, b.manual_id, b.seq
+        "SELECT DISTINCT coalesce(m.document ->> 'short_title', m.title) AS manual_title, b.annotation, b.content, b.manual_id, b.seq
          FROM identifiers i
          JOIN open_blocks b ON b.id = i.block_id AND b.type = 'part_row'
          JOIN manuals m ON m.id = b.manual_id

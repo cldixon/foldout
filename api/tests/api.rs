@@ -105,7 +105,7 @@ fn bundle(visibility: &str) -> Value {
         json!([{ "type": "made_from", "target": null, "ref": "item 9" }]);
     json!({
         "document": {
-            "document_id": "tm-1", "title": "Generator parts", "revision": "2000-08-15",
+            "document_id": "tm-1", "title": "Generator parts", "short_title": "Parts", "revision": "2000-08-15",
             "source": { "visibility": visibility, "page_count": 162 },
             "pages": [
                 { "page": 29, "image": "pages/29.png", "public": true },
@@ -187,6 +187,7 @@ async fn finds_part_numbers_with_or_without_dashes(pool: PgPool) {
     assert_eq!(get(&app, "/v1/parts/21210").await.1, json!([]));
     let (_, hits) = get(&app, "/v1/search?q=MS2503").await;
     assert_eq!(hits[0]["matched"], "identifier_prefix");
+    assert_eq!(hits[0]["manual_title"], "Parts");
     let (_, hits) = get(&app, "/v1/search?q=battery%20cable").await;
     assert_eq!(hits.as_array().unwrap().len(), 2);
     assert!(
