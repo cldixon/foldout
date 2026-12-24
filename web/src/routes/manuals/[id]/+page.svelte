@@ -109,7 +109,7 @@
 		</p>
 	</div>
 
-	<ul class="doors">
+	<ul class="cards doors">
 		{#each doors as door (door.label)}
 			<li>
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
@@ -169,21 +169,20 @@
 <style>
 	.front {
 		max-width: 52rem;
-		padding-top: 0.5rem;
+		padding-top: var(--fo-space-2);
 	}
 
 	h1 {
-		margin-bottom: 0.875rem;
-		font-size: 1.625rem;
+		margin-bottom: var(--fo-space-4);
 	}
 
 	.chip strong {
-		color: var(--ink);
-		font-weight: 600;
+		color: var(--fo-color-ink);
+		font-weight: var(--fo-font-weight-semibold);
 	}
 
 	.covers {
-		margin-top: 1.25rem;
+		margin-top: var(--fo-space-5);
 	}
 
 	.covers ul {
@@ -195,7 +194,7 @@
 	.covers li {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 0.75rem;
+		gap: 0 var(--fo-space-3);
 		align-items: baseline;
 		padding: 0.125rem 0;
 	}
@@ -204,44 +203,37 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 0.75rem;
-		margin: 1.5rem 0 0;
+		gap: var(--fo-space-2) var(--fo-space-3);
+		margin: var(--fo-space-6) 0 0;
 	}
 
 	.doors {
-		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
-		gap: 0.75rem;
-		margin: 2rem 0 0;
-		padding: 0;
-		list-style: none;
+		margin-top: var(--fo-space-8);
 	}
 
 	.doors .card {
 		display: grid;
-		height: 100%;
 		align-content: start;
 	}
 
 	.n {
-		font-size: 1.5rem;
-		font-weight: 700;
-		line-height: 1.2;
-		font-variant-numeric: tabular-nums;
+		font: var(--fo-font-size-xl) / var(--fo-line-height-tight) var(--fo-font-mono);
 	}
 
 	.body {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
-		gap: 0 3.5rem;
+		gap: 0 var(--fo-space-12);
 		align-items: start;
 	}
 
 	.contents {
 		columns: 20rem;
-		column-gap: 2rem;
-		font-size: 0.9375rem;
-		line-height: 1.35;
+		column-gap: var(--fo-space-8);
+		margin-left: calc(-1 * var(--fo-space-3));
+		font-size: var(--fo-font-size-md);
+		line-height: var(--fo-line-height-snug);
 	}
 
 	.contents :global(ol > li) {
@@ -254,11 +246,11 @@
 	}
 
 	.facts dd {
-		margin-bottom: 0.625rem;
+		margin-bottom: var(--fo-space-3);
 	}
 
 	aside p {
-		margin-top: 0.5rem;
+		margin-top: var(--fo-space-2);
 	}
 
 	@media (max-width: 56rem) {

@@ -74,104 +74,108 @@
 		<div class="body">
 			<section aria-labelledby="where">
 				<h2 id="where">Where it appears</h2>
-				<ul class="places">
+				<ul class="cards places">
 					{#each places as place (place.id)}
-						<li class="card">
-							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-							<a class="picture" href={place.href} aria-label="Open figure {place.figure}">
-								{#if place.picture}
-									{const view = $derived(crop(place.picture))}
-									<svg viewBox={view.viewBox} aria-hidden="true">
-										<image
-											href={fileHref(place.manualId, place.picture.image)}
-											x={view.left}
-											y={view.top}
-											width={view.w}
-											height={view.h}
-										/>
-										{#each place.picture.marks as { box: [left, top, right, bottom], points }, i (i)}
-											{#each points as [x, y], n (n)}
-												<line x1={(left + right) / 2} y1={(top + bottom) / 2} x2={x} y2={y} />
-												<circle cx={x} cy={y} r="4" />
-											{/each}
-											<rect
-												x={left - 3}
-												y={top - 3}
-												width={right - left + 6}
-												height={bottom - top + 6}
-												rx="3"
+						<li>
+							<div class="card">
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+								<a class="picture" href={place.href} aria-label="Open figure {place.figure}">
+									{#if place.picture}
+										{const view = $derived(crop(place.picture))}
+										<svg viewBox={view.viewBox} aria-hidden="true">
+											<image
+												href={fileHref(place.manualId, place.picture.image)}
+												x={view.left}
+												y={view.top}
+												width={view.w}
+												height={view.h}
 											/>
-										{/each}
-									</svg>
-								{:else}
-									<span class="muted small">
-										{place.figure ? 'No callout points at this row' : 'Not on a drawing'}
-									</span>
-								{/if}
-							</a>
-							<div class="facts-of">
-								<p class="eyebrow">{place.manual}</p>
-								<p class="place">
-									{#if place.figure}
-										<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-										<a href={place.href}>
-											Figure {place.figure}{place.picture && place.sheets > 0
-												? `, sheet ${place.picture.sheet}`
-												: ''}
-										</a>
-										<span class="muted">{place.figureTitle}</span>
+											<g class="on-paper">
+												<g class="lit">
+													{#each place.picture.marks as { box: [left, top, right, bottom], points }, i (i)}
+														{#each points as [x, y], n (n)}
+															<circle cx={x} cy={y} r="4" />
+														{/each}
+														<rect
+															x={left - 3}
+															y={top - 3}
+															width={right - left + 6}
+															height={bottom - top + 6}
+														/>
+													{/each}
+												</g>
+											</g>
+										</svg>
 									{:else}
-										<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-										<a href={place.href}>{place.group || 'Parts list'}</a>
+										<span class="muted small">
+											{place.figure ? 'No callout points at this row' : 'Not on a drawing'}
+										</span>
 									{/if}
-								</p>
-								<dl>
-									<div>
-										<dt>Item</dt>
-										<dd>{place.item}</dd>
-									</div>
-									<div>
-										<dt>Quantity</dt>
-										<dd>{place.quantity ?? 'Not given'}</dd>
-									</div>
-									{#if data.byStock || numbers.length > 1}
+								</a>
+								<div class="facts-of">
+									<p class="eyebrow">{place.manual}</p>
+									<p class="place">
+										{#if place.figure}
+											<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+											<a href={place.href}>
+												Figure {place.figure}{place.picture && place.sheets > 0
+													? `, sheet ${place.picture.sheet}`
+													: ''}
+											</a>
+											<span class="muted">{place.figureTitle}</span>
+										{:else}
+											<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+											<a href={place.href}>{place.group || 'Parts list'}</a>
+										{/if}
+									</p>
+									<dl>
 										<div>
-											<dt>Part number</dt>
-											<dd class="mono"><a href={partHref(place.partNumber)}>{place.partNumber}</a></dd>
+											<dt>Item</dt>
+											<dd class="mono">{place.item}</dd>
 										</div>
-									{/if}
-									{#if place.usableOn.length > 0}
 										<div>
-											<dt>Usable on</dt>
-											<dd>
-												{place.usableOn
-													.map(
-														(code) => models.find((m) => m.usable_on_code === code)?.model ?? code
-													)
-													.join(', ')}
-											</dd>
+											<dt>Quantity</dt>
+											<dd class="mono">{place.quantity ?? 'Not given'}</dd>
 										</div>
-									{/if}
-								</dl>
-								{#if names.length > 1}<p class="small">{place.description}</p>{/if}
-								{#each place.notes as note, i (i)}
-									<p class="muted small">{note}</p>
-								{/each}
-								<p class="tools">
-									<button
-										class="quiet"
-										onclick={() =>
-											showSource({
-												manualId: place.manualId,
-												page: place.source[0].page,
-												regions: place.source,
-												label: 'This parts-list row',
-												link: place.href ?? undefined
-											})}
-									>
-										View row on source page {place.source[0].page}
-									</button>
-								</p>
+										{#if data.byStock || numbers.length > 1}
+											<div>
+												<dt>Part number</dt>
+												<dd class="mono"><a href={partHref(place.partNumber)}>{place.partNumber}</a></dd>
+											</div>
+										{/if}
+										{#if place.usableOn.length > 0}
+											<div>
+												<dt>Usable on</dt>
+												<dd>
+													{place.usableOn
+														.map(
+															(code) => models.find((m) => m.usable_on_code === code)?.model ?? code
+														)
+														.join(', ')}
+												</dd>
+											</div>
+										{/if}
+									</dl>
+									{#if names.length > 1}<p class="small">{place.description}</p>{/if}
+									{#each place.notes as note, i (i)}
+										<p class="muted small">{note}</p>
+									{/each}
+									<p class="tools">
+										<button
+											class="quiet"
+											onclick={() =>
+												showSource({
+													manualId: place.manualId,
+													page: place.source[0].page,
+													regions: place.source,
+													label: 'This parts-list row',
+													link: place.href ?? undefined
+												})}
+										>
+											View row on source page {place.source[0].page}
+										</button>
+									</p>
+								</div>
 							</div>
 						</li>
 					{/each}
@@ -247,51 +251,46 @@
 
 <style>
 	header h1 {
-		margin-bottom: 0.25rem;
-		font-size: 2rem;
+		margin-bottom: var(--fo-space-1);
+		font-size: var(--fo-font-size-title);
 	}
 
 	.names {
-		margin-bottom: 0.25rem;
-		font-size: 1.125rem;
+		margin-bottom: var(--fo-space-1);
+		font-size: var(--fo-font-size-lg);
 	}
 
 	.body {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
-		gap: 0 3rem;
+		gap: 0 var(--fo-space-12);
 		align-items: start;
 	}
 
 	.places {
-		display: grid;
-		gap: 0.75rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.places .card {
 		display: grid;
 		grid-template-columns: 15rem minmax(0, 1fr);
-		gap: 1.25rem;
-		padding: 0.75rem;
+		gap: var(--fo-space-5);
+		padding: var(--fo-space-3);
 	}
 
 	.picture {
 		display: grid;
 		place-items: center;
 		aspect-ratio: 4 / 3;
-		border: 1px solid var(--line);
-		border-radius: 6px;
-		background: #fff;
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+		background: var(--fo-color-paper);
 		overflow: hidden;
 		text-align: center;
 		text-decoration: none;
 	}
 
 	.picture:has(span) {
-		background: var(--sunken);
+		background: var(--fo-color-sunken);
 	}
 
 	.picture svg {
@@ -299,43 +298,35 @@
 		height: 100%;
 	}
 
-	line,
-	circle {
-		stroke: #d9480f;
-		stroke-width: 1.5;
-		fill: none;
-	}
-
-	rect {
-		fill: rgb(217 72 15 / 0.2);
-		stroke: #d9480f;
+	.picture image {
+		mix-blend-mode: multiply;
 	}
 
 	.facts-of p {
-		margin: 0 0 0.25rem;
+		margin: 0 0 var(--fo-space-1);
 	}
 
 	.place {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 0.5rem;
-		font-weight: 600;
+		gap: 0 var(--fo-space-2);
+		font-weight: var(--fo-font-weight-semibold);
 	}
 
 	.place .muted {
-		font-weight: 400;
+		font-weight: var(--fo-font-weight-regular);
 	}
 
 	dl:not(.facts) {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 1.75rem;
-		margin: 0.5rem 0;
+		gap: var(--fo-space-1) var(--fo-space-7);
+		margin: var(--fo-space-2) 0;
 	}
 
 	dl:not(.facts) dt {
-		color: var(--muted);
-		font-size: 0.75rem;
+		color: var(--fo-color-muted);
+		font-size: var(--fo-font-size-xs);
 	}
 
 	dl:not(.facts) dd {
@@ -343,25 +334,25 @@
 	}
 
 	.tools {
-		margin: 0.5rem 0 0 -0.375rem;
+		margin: var(--fo-space-2) 0 0 -0.375rem;
 	}
 
 	aside h2:first-child {
-		margin-top: 2rem;
+		margin-top: var(--fo-space-8);
 	}
 
 	aside h2 {
-		font-size: 1rem;
+		font-size: var(--fo-font-size-body);
 	}
 
 	.plain {
-		margin: 0 0 0.75rem;
+		margin: 0 0 var(--fo-space-3);
 		padding: 0;
 		list-style: none;
 	}
 
 	aside .planned {
-		margin: 0.75rem 0;
+		margin: var(--fo-space-3) 0;
 	}
 
 	@media (max-width: 56rem) {

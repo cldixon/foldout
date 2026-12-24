@@ -1,5 +1,10 @@
 <script lang="ts">
 	import '@foldout/design-system/tokens.css';
+	import '@fontsource/inter/400.css';
+	import '@fontsource/inter/500.css';
+	import '@fontsource/inter/600.css';
+	import '@fontsource/ibm-plex-mono/400.css';
+	import '@fontsource/ibm-plex-mono/500.css';
 	import '../app.css';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -55,7 +60,7 @@
 		<span>Search <span class="long">manuals, parts, figures…</span></span>
 		<kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
 	</a>
-	<a class="add field" href={resolve('/library/add')}>Add a manual</a>
+	<a class="add" href={resolve('/library/add')}>Add a manual</a>
 </header>
 
 <main id="main" class={{ beside: ui.source !== null }}>
@@ -75,78 +80,90 @@
 		left: var(--gutter);
 		top: 0.5rem;
 		z-index: 30;
-		padding: 0.25rem 0.5rem;
-		background: var(--surface);
+		padding: var(--fo-space-1) var(--fo-space-2);
+		background: var(--fo-color-surface);
 	}
 
 	header {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem 1.25rem;
-		padding: 0.5rem var(--gutter);
-		background: var(--surface);
-		border-bottom: 1px solid var(--line);
+		gap: var(--fo-space-7);
+		height: var(--fo-size-bar);
+		padding: 0 var(--gutter);
+		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		font-size: var(--fo-font-size-md);
 	}
 
 	.brand {
-		font-weight: 700;
-		font-size: 1.0625rem;
-		color: var(--ink);
+		font-size: var(--fo-font-size-body);
+		font-weight: var(--fo-font-weight-semibold);
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
 		text-decoration: none;
 	}
 
 	nav {
 		display: flex;
-		gap: 0.25rem;
+		gap: var(--fo-space-6);
 	}
 
 	nav a {
-		padding: 0.25rem 0.5rem;
-		border-radius: 6px;
-		color: var(--muted);
+		padding: var(--fo-space-1) 0;
+		color: var(--fo-color-muted);
 		text-decoration: none;
 	}
 
 	nav a:hover {
-		color: var(--ink);
+		color: var(--fo-color-ink);
 	}
 
 	nav a[aria-current] {
-		background: var(--sunken);
-		color: var(--ink);
-		font-weight: 600;
+		color: var(--fo-color-ink);
+		font-weight: var(--fo-font-weight-semibold);
 	}
 
 	.search {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
-		flex: 0 1 26rem;
+		gap: var(--fo-space-3);
+		flex: 0 1 23.75rem;
 		min-width: 0;
+		height: var(--fo-size-control);
 		margin-left: auto;
-		padding: 0.3125rem 0.5rem 0.3125rem 0.75rem;
-		border: 1px solid var(--line);
-		border-radius: 6px;
-		background: var(--bg);
-		color: var(--muted);
+		padding: 0 var(--fo-space-3);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		background: var(--fo-color-surface);
+		color: var(--fo-color-muted);
 		text-decoration: none;
 		white-space: nowrap;
 		overflow: hidden;
 	}
 
+	.search kbd {
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+
 	.search:hover {
-		border-color: var(--accent);
+		border-color: var(--fo-color-frame);
+		color: var(--fo-color-ink);
 	}
 
 	.add {
+		font-weight: var(--fo-font-weight-semibold);
+		text-decoration: none;
 		white-space: nowrap;
-		font-size: 0.9375rem;
+	}
+
+	.add:hover {
+		text-decoration: underline;
 	}
 
 	/* Pages lay themselves out by the width of this, which is narrower while the source drawer is open. */
 	main {
-		padding: 1.5rem var(--gutter) 5rem;
+		padding: var(--fo-space-6) var(--gutter) var(--fo-space-16);
 		container: main / inline-size;
 	}
 
@@ -158,11 +175,11 @@
 
 	@media (max-width: 48rem) {
 		header {
-			gap: 0.5rem;
+			gap: var(--fo-space-4);
 		}
 
-		nav a {
-			padding: 0.25rem 0.375rem;
+		nav {
+			gap: var(--fo-space-4);
 		}
 
 		.long,

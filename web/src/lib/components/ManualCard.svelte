@@ -25,7 +25,7 @@
 	{#if document.short_title}<p class="muted small full">{document.title}</p>{/if}
 	<p class="ids">
 		{#each document.identifiers as { system, value } (system)}
-			<span><span class="muted">{system}</span> <span class="mono">{value}</span></span>
+			<span>{system} {value}</span>
 		{/each}
 	</p>
 	{#if document.equipment?.length}
@@ -43,24 +43,22 @@
 	.card {
 		display: flex;
 		flex-direction: column;
-		height: 100%;
 	}
 
 	h3 {
-		margin: 0 0 0.375rem;
-		font-size: 1.0625rem;
-		line-height: 1.3;
+		margin: 0 0 var(--fo-space-1);
 	}
 
 	p {
-		margin: 0 0 0.375rem;
+		margin: 0 0 var(--fo-space-2);
 	}
 
 	.ids {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 0.875rem;
-		font-size: 0.875rem;
+		gap: 0 var(--fo-space-4);
+		color: var(--fo-color-muted);
+		font: var(--fo-font-size-xs) / var(--fo-line-height-body) var(--fo-font-mono);
 	}
 
 	.full {
@@ -73,6 +71,6 @@
 
 	.foot {
 		margin: auto 0 0;
-		padding-top: 0.5rem;
+		padding-top: var(--fo-space-2);
 	}
 </style>

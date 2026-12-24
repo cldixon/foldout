@@ -87,12 +87,11 @@
 	}
 
 	h2 {
-		font-size: 1rem;
+		font-size: var(--fo-font-size-body);
 	}
 
 	h2 .muted {
-		margin-left: 0.375rem;
-		font-weight: 400;
-		font-size: 0.875rem;
+		margin-left: var(--fo-space-1);
+		font: var(--fo-font-size-sm) var(--fo-font-mono);
 	}
 </style>

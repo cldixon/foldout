@@ -48,12 +48,13 @@
 		width: 100%;
 		max-height: 100%;
 		overflow: hidden;
-		background: #fff;
 	}
 
+	/* Multiplied, so the white around the line work takes the color of the paper it lies on. */
 	img {
 		position: absolute;
 		max-width: none;
+		mix-blend-mode: multiply;
 	}
 
 	svg {

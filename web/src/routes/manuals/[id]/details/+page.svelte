@@ -205,7 +205,7 @@
 	.details {
 		display: grid;
 		grid-template-columns: 12rem minmax(0, 46rem);
-		gap: 3rem;
+		gap: var(--fo-space-12);
 		align-items: start;
 	}
 
@@ -217,21 +217,20 @@
 	}
 
 	.local a {
-		padding: 0.25rem 0.5rem;
-		border-radius: 4px;
-		color: var(--muted);
+		padding: var(--fo-space-1) 0;
+		color: var(--fo-color-muted);
 		text-decoration: none;
 	}
 
 	.local a:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
+		color: var(--fo-color-ink);
+		text-decoration: underline 1px;
 	}
 
 	section {
-		padding-bottom: 1.5rem;
-		margin-bottom: 1.5rem;
-		border-bottom: 1px solid var(--line);
+		padding-bottom: var(--fo-space-6);
+		margin-bottom: var(--fo-space-6);
+		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-rule);
 	}
 
 	section:last-child {
@@ -240,27 +239,27 @@
 
 	h2 {
 		margin-top: 0;
-		font-size: 1.25rem;
+		font-size: var(--fo-font-size-xl);
 	}
 
 	section :global(h2 + h2),
 	section :global(.cards) {
-		margin-bottom: 0.75rem;
+		margin-bottom: var(--fo-space-3);
 	}
 
 	section :global(h2:not([id])) {
-		font-size: 0.875rem;
-		color: var(--muted);
+		color: var(--fo-color-muted);
+		font-size: var(--fo-font-size-md);
 	}
 
 	.facts {
-		margin-bottom: 1rem;
+		margin-bottom: var(--fo-space-4);
 	}
 
 	.timeline {
-		margin: 0 0 1rem;
-		padding: 0 0 0 1rem;
-		border-left: 2px solid var(--accent);
+		margin: 0 0 var(--fo-space-4);
+		padding: 0 0 0 var(--fo-space-4);
+		border-left: var(--fo-border-width-strong) solid var(--fo-color-ink);
 		list-style: none;
 	}
 
@@ -268,19 +267,18 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 0.75rem;
+		gap: var(--fo-space-2) var(--fo-space-3);
 	}
 
 	.share code {
-		padding: 0.375rem 0.625rem;
-		border-radius: 6px;
-		background: var(--sunken);
+		padding: var(--fo-space-2) var(--fo-space-3);
+		background: var(--fo-color-sunken);
 	}
 
 	@media (max-width: 52rem) {
 		.details {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 1rem;
+			gap: var(--fo-space-4);
 		}
 
 		.local {

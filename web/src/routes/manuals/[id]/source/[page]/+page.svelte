@@ -85,7 +85,7 @@
 			{#if data.page.image}
 				<div class="sheet" style:aspect-ratio="{data.page.width} / {data.page.height}">
 					<img src={fileHref(id, data.page.image)} alt="Page {number} of the PDF" />
-					<svg viewBox="0 0 {data.page.width} {data.page.height}" aria-hidden="true">
+					<svg class="on-paper" viewBox="0 0 {data.page.width} {data.page.height}" aria-hidden="true">
 						{#each blocks as block (block.annotation.block_id)}
 							{#each boxes(block) as [left, top, right, bottom], i (i)}
 								<!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -94,7 +94,7 @@
 									y={top - 2}
 									width={right - left + 4}
 									height={bottom - top + 4}
-									class={{ active: active === block.annotation.block_id }}
+									class={{ lit: active === block.annotation.block_id }}
 									onpointerenter={() => (hovered = block.annotation.block_id)}
 									onpointerleave={() => (hovered = null)}
 								/>
@@ -140,13 +140,12 @@
 <style>
 	h1 {
 		margin: 0;
-		font-size: 1.375rem;
 	}
 
 	form {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--fo-space-2);
 	}
 
 	input {
@@ -156,7 +155,7 @@
 	.source {
 		display: grid;
 		grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr);
-		gap: 2rem;
+		gap: var(--fo-space-8);
 		align-items: start;
 	}
 
@@ -169,8 +168,8 @@
 		position: relative;
 		max-height: calc(100vh - 2rem);
 		margin: 0 auto;
-		border: 1px solid var(--line);
-		background: #fff;
+		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		background: var(--fo-color-paper);
 	}
 
 	.sheet img,
@@ -181,18 +180,17 @@
 		height: 100%;
 	}
 
-	rect {
-		fill: transparent;
+	.sheet img {
+		mix-blend-mode: multiply;
 	}
 
-	rect.active {
-		fill: rgb(255 196 0 / 0.25);
-		stroke: #b27b00;
+	rect {
+		pointer-events: all;
 	}
 
 	.blocks h2 {
 		margin: 0;
-		font-size: 1rem;
+		font-size: var(--fo-font-size-body);
 	}
 
 	ul {
@@ -202,25 +200,31 @@
 	}
 
 	li {
-		border-bottom: 1px solid var(--line);
+		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-rule);
 	}
 
 	li a {
 		display: block;
-		padding: 0.375rem 0.5rem;
-		color: inherit;
+		padding: var(--fo-space-2) var(--fo-space-3);
+		font-size: var(--fo-font-size-sm);
+		line-height: var(--fo-line-height-snug);
 		text-decoration: none;
-		font-size: 0.875rem;
 	}
 
 	li.active {
-		background: var(--mark);
+		background: var(--fo-color-highlight);
+		box-shadow: inset var(--fo-border-width-marker) 0 var(--fo-color-focus);
+		color: var(--fo-color-on-highlight);
+	}
+
+	li.active .eyebrow {
+		color: inherit;
 	}
 
 	.eyebrow {
 		display: block;
 		margin: 0;
-		font-size: 0.6875rem;
+		font-size: var(--fo-font-size-label);
 	}
 
 	.words {

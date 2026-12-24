@@ -97,46 +97,33 @@
 
 	form {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--fo-space-2);
 	}
 
 	input[type='search'] {
 		flex: 1;
-		padding: 0.625rem 0.875rem;
-		font-size: 1.0625rem;
+		padding: var(--fo-space-2) var(--fo-space-4);
+		font-size: var(--fo-font-size-body);
 	}
 
 	.scope {
-		margin: 0.5rem 0 1.25rem;
-	}
-
-	.chip {
-		font: inherit;
-		font-size: 0.8125rem;
-		cursor: pointer;
-	}
-
-	.chip[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
-		font-weight: 600;
+		margin: var(--fo-space-2) 0 var(--fo-space-5);
 	}
 
 	h2 {
-		margin: 1.75rem 0 0.25rem;
-		font-size: 0.875rem;
-		letter-spacing: 0.04em;
+		margin: var(--fo-space-7) 0 var(--fo-space-1);
+		font-size: var(--fo-font-size-md);
+		letter-spacing: var(--fo-letter-spacing-label);
 		text-transform: uppercase;
-		color: var(--muted);
+		color: var(--fo-color-muted);
 	}
 
 	h2 .muted {
-		font-weight: 400;
+		font-weight: var(--fo-font-weight-regular);
 	}
 
 	.rows > li {
-		padding: 0.625rem 0;
+		padding: var(--fo-space-3) 0;
 		overflow-wrap: anywhere;
 	}
 
@@ -149,14 +136,14 @@
 	}
 
 	.detail {
-		margin-left: 0.5rem;
-		color: var(--ink);
+		margin-left: var(--fo-space-2);
+		color: var(--fo-color-ink);
 	}
 
 	.snippet {
 		display: block;
 		margin-top: 0.125rem;
-		color: var(--ink);
+		color: var(--fo-color-ink);
 	}
 
 	.rows a:hover .lead {

@@ -1,23 +1,6 @@
 :root {
-	color-scheme: light dark;
-	--bg: light-dark(#f6f7f7, #14181a);
-	--surface: light-dark(#ffffff, #1c2225);
-	--sunken: light-dark(#eef1f1, #101314);
-	--ink: light-dark(#1b2326, #e6ebec);
-	--muted: light-dark(#56646a, #98a6ab);
-	--line: light-dark(#d9dfe1, #323b3f);
-	--accent: light-dark(#1f6277, #7cc3d8);
-	--accent-soft: light-dark(#e3eff3, #1d3138);
-	--mark: light-dark(#ffe9a8, #5c4a12);
-	--danger: light-dark(#b3261e, #f2857d);
-	--danger-soft: light-dark(#fbeceb, #3a1d1b);
-	--caution: light-dark(#8a5d00, #e5b84c);
-	--caution-soft: light-dark(#fbf3dc, #33290f);
-	--gutter: 1.5rem;
-	--radius: 8px;
-	/* The widest that a page of text gets. Views with two panes use the whole window. */
-	--measure: 68rem;
-	--mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	/* The side of the page, which gives way on a phone. */
+	--gutter: var(--fo-size-gutter);
 }
 
 * {
@@ -25,102 +8,126 @@
 }
 
 html {
-	scroll-padding-top: 4rem;
+	scroll-padding-top: var(--fo-space-16);
 }
 
 body {
 	margin: 0;
-	background: var(--bg);
-	color: var(--ink);
-	font: 16px/1.5 system-ui, sans-serif;
+	background: var(--fo-color-ground);
+	color: var(--fo-color-ink);
+	font: var(--fo-font-size-body) / var(--fo-line-height-body) var(--fo-font-sans);
 }
 
 a {
-	color: var(--accent);
+	color: inherit;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+a:hover {
+	text-decoration-thickness: 2px;
 }
 
 h1 {
-	margin: 0 0 0.5rem;
-	font-size: 1.75rem;
-	line-height: 1.2;
+	margin: 0 0 var(--fo-space-2);
+	font-size: var(--fo-font-size-title);
+	font-weight: var(--fo-font-weight-semibold);
+	line-height: var(--fo-line-height-tight);
+	letter-spacing: var(--fo-letter-spacing-title);
 	text-wrap: balance;
 }
 
 h2 {
-	margin: 2rem 0 0.75rem;
-	font-size: 1.125rem;
-	line-height: 1.3;
+	margin: var(--fo-space-8) 0 var(--fo-space-3);
+	font-size: var(--fo-font-size-lg);
+	font-weight: var(--fo-font-weight-semibold);
+	line-height: var(--fo-line-height-snug);
 }
 
 h3 {
-	margin: 1.25rem 0 0.5rem;
-	font-size: 1rem;
+	margin: var(--fo-space-5) 0 var(--fo-space-2);
+	font-size: var(--fo-font-size-body);
+	font-weight: var(--fo-font-weight-semibold);
+	line-height: var(--fo-line-height-snug);
+}
+
+strong {
+	font-weight: var(--fo-font-weight-semibold);
 }
 
 p {
-	margin: 0 0 0.75rem;
+	margin: 0 0 var(--fo-space-3);
 }
 
 mark {
-	background: var(--mark);
+	background: var(--fo-color-highlight-soft);
 	color: inherit;
-	border-radius: 2px;
 }
 
 kbd {
-	padding: 0.0625rem 0.375rem;
-	border: 1px solid var(--line);
-	border-radius: 4px;
-	background: var(--surface);
-	font: 0.75rem var(--mono);
-	color: var(--muted);
+	padding: 0 var(--fo-space-1);
+	border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+	border-radius: var(--fo-radius-sm);
+	background: var(--fo-color-surface);
+	color: var(--fo-color-muted);
+	font: var(--fo-font-size-xs) / 1.5 var(--fo-font-mono);
+}
+
+input[type='checkbox'] {
+	accent-color: var(--fo-color-focus);
+}
+
+::placeholder {
+	color: var(--fo-color-muted);
+	opacity: 1;
 }
 
 :focus-visible {
-	outline: 2px solid var(--accent);
+	outline: var(--fo-border-width-strong) solid var(--fo-color-focus);
 	outline-offset: 2px;
 }
 
 .muted {
-	color: var(--muted);
+	color: var(--fo-color-muted);
 }
 
 .small {
-	font-size: 0.875rem;
+	font-size: var(--fo-font-size-md);
 }
 
+/* Anything that is copied or compared exactly. Plex Mono is wide, so it is set a little smaller. */
 .mono {
-	font-family: var(--mono);
+	font-family: var(--fo-font-mono);
 	font-size: 0.9375em;
 }
 
 /* A small label over a heading or a group of things. */
 .eyebrow {
-	margin: 0 0 0.25rem;
-	color: var(--muted);
-	font-size: 0.75rem;
-	font-weight: 600;
-	letter-spacing: 0.06em;
+	margin: 0 0 var(--fo-space-1);
+	color: var(--fo-color-muted);
+	font-size: var(--fo-font-size-label);
+	font-weight: var(--fo-font-weight-medium);
+	line-height: var(--fo-line-height-body);
+	letter-spacing: var(--fo-letter-spacing-label);
 	text-transform: uppercase;
 }
 
 /* Layout pieces that more than one page uses. */
 
 .page {
-	max-width: var(--measure);
+	max-width: var(--fo-size-measure);
 	margin: 0 auto;
 }
 
 .page.wide {
-	max-width: 96rem;
+	max-width: var(--fo-size-wide);
 }
 
 .card {
 	display: block;
-	padding: 1rem 1.125rem;
-	border: 1px solid var(--line);
-	border-radius: var(--radius);
-	background: var(--surface);
+	padding: var(--fo-space-4);
+	border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+	background: var(--fo-color-surface);
 }
 
 a.card {
@@ -129,57 +136,67 @@ a.card {
 }
 
 a.card:hover {
-	border-color: var(--accent);
+	border-color: var(--fo-color-frame);
 }
 
+/* Cards side by side share their lines, like the cells of a title block. */
 .cards {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-	gap: 0.75rem;
 	margin: 0;
-	padding: 0;
+	padding: 0 1px 1px 0;
 	list-style: none;
 }
 
-/* A fact about something, as a small rounded label. */
+.cards > li {
+	margin: 0 -1px -1px 0;
+}
+
+.cards > li > .card {
+	position: relative;
+	height: 100%;
+}
+
+.cards > li > .card:is(:hover, :focus-visible) {
+	z-index: 1;
+}
+
+/* A fact about something, as a small label. As a button, it is a filter that can be on. */
 .chip {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.375rem;
-	padding: 0.0625rem 0.5rem;
-	border: 1px solid var(--line);
-	border-radius: 999px;
-	background: var(--surface);
-	color: var(--muted);
-	font-size: 0.8125rem;
+	gap: var(--fo-space-1);
+	padding: 0.125rem var(--fo-space-2);
+	border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+	background: var(--fo-color-surface);
+	color: var(--fo-color-muted);
+	font: var(--fo-font-size-sm) / var(--fo-line-height-body) var(--fo-font-sans);
 	white-space: nowrap;
+}
+
+button.chip {
+	color: var(--fo-color-ink);
+	cursor: pointer;
+}
+
+button.chip:hover {
+	border-color: var(--fo-color-frame);
+}
+
+button.chip[aria-pressed='true'] {
+	border-color: var(--fo-color-focus);
+	background: var(--fo-color-focus);
+	color: var(--fo-color-ground);
+	font-weight: var(--fo-font-weight-medium);
 }
 
 .chips {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.375rem;
+	gap: var(--fo-space-2);
 	margin: 0;
 	padding: 0;
 	list-style: none;
-}
-
-.tab {
-	padding: 0.5rem 0.75rem;
-	border-bottom: 2px solid transparent;
-	color: var(--muted);
-	text-decoration: none;
-	white-space: nowrap;
-}
-
-.tab:hover {
-	color: var(--ink);
-}
-
-.tab[aria-current] {
-	border-color: var(--accent);
-	color: var(--ink);
-	font-weight: 600;
 }
 
 /* A row of controls above a view: where you are on the left, ways to move on the right. */
@@ -188,74 +205,86 @@ a.card:hover {
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.5rem 1.5rem;
-	margin-bottom: 1rem;
+	gap: var(--fo-space-2) var(--fo-space-6);
+	margin-bottom: var(--fo-space-4);
 }
 
 .toolbar > * {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.5rem 0.75rem;
+	align-items: baseline;
+	gap: var(--fo-space-2) var(--fo-space-3);
 	margin: 0;
 }
 
 .field {
 	min-width: 0;
-	padding: 0.375rem 0.625rem;
-	border: 1px solid var(--line);
-	border-radius: 6px;
-	background: var(--surface);
+	min-height: var(--fo-size-control);
+	padding: var(--fo-space-1) var(--fo-space-3);
+	border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+	border-radius: 0;
+	background: var(--fo-color-surface);
 	color: inherit;
-	font: inherit;
+	font: var(--fo-font-size-md) / var(--fo-line-height-body) var(--fo-font-sans);
 }
 
 button.field,
 a.field {
-	cursor: pointer;
-	text-decoration: none;
-}
-
-button.field:hover,
-a.field:hover {
-	border-color: var(--accent);
-}
-
-.field.primary {
-	border-color: var(--accent);
-	background: var(--accent);
-	color: var(--surface);
-	font-weight: 600;
-}
-
-/* A button that reads as a link or an icon, for the small actions beside content. */
-.quiet {
-	padding: 0.125rem 0.375rem;
-	border: 0;
-	border-radius: 4px;
-	background: none;
-	color: var(--muted);
-	font: inherit;
-	font-size: 0.8125rem;
+	font-weight: var(--fo-font-weight-medium);
 	cursor: pointer;
 	text-decoration: none;
 	white-space: nowrap;
 }
 
+button.field:hover,
+a.field:hover {
+	border-color: var(--fo-color-frame);
+	background: var(--fo-color-sunken);
+}
+
+button.field:disabled {
+	opacity: var(--fo-opacity-disabled);
+	cursor: default;
+}
+
+.field.primary,
+.field.primary:hover {
+	border-color: var(--fo-color-ink);
+	background: var(--fo-color-ink);
+	color: var(--fo-color-ground);
+}
+
+.field.primary:hover {
+	text-decoration: underline;
+}
+
+/* A button that reads as a link, for the small actions beside content. */
+.quiet {
+	padding: 0.125rem var(--fo-space-1);
+	border: 0;
+	background: none;
+	color: var(--fo-color-muted);
+	font: var(--fo-font-size-sm) / var(--fo-line-height-body) var(--fo-font-sans);
+	cursor: pointer;
+	text-decoration: none;
+	text-underline-offset: 0.2em;
+	white-space: nowrap;
+}
+
 .quiet:hover {
-	background: var(--accent-soft);
-	color: var(--accent);
+	color: var(--fo-color-ink);
+	text-decoration: underline 1px;
 }
 
 .facts {
 	display: grid;
 	grid-template-columns: max-content minmax(0, 1fr);
-	gap: 0.375rem 1.5rem;
+	gap: var(--fo-space-2) var(--fo-space-6);
 	margin: 0;
 }
 
 .facts dt {
-	color: var(--muted);
+	color: var(--fo-color-muted);
 }
 
 .facts dd {
@@ -270,21 +299,22 @@ a.field:hover {
 }
 
 .rows > li {
-	padding: 0.875rem 0;
-	border-top: 1px solid var(--line);
+	padding: var(--fo-space-3) 0;
+	border-top: var(--fo-border-width-hairline) solid var(--fo-color-rule);
 }
 
+/* A table of the manual or of the site, as ruled rows. */
 .grid {
 	width: 100%;
-	border-collapse: collapse;
-	font-size: 0.875rem;
+	border-collapse: separate;
+	border-spacing: 0;
+	background: var(--fo-color-surface);
+	font-size: var(--fo-font-size-sm);
+	line-height: var(--fo-line-height-snug);
 }
 
 .grid th {
-	background: var(--surface);
-	color: var(--muted);
-	font-size: 0.8125rem;
-	font-weight: 600;
+	background: var(--fo-color-sunken);
 	text-align: left;
 }
 
@@ -292,13 +322,49 @@ a.field:hover {
 	position: sticky;
 	top: 0;
 	z-index: 1;
+	border-color: var(--fo-color-rule);
+	color: var(--fo-color-muted);
+	font-size: var(--fo-font-size-label);
+	font-weight: var(--fo-font-weight-medium);
+	letter-spacing: var(--fo-letter-spacing-label);
+	text-transform: uppercase;
+	white-space: nowrap;
 }
 
 .grid th,
 .grid td {
-	padding: 0.4375rem 0.625rem;
-	border-bottom: 1px solid var(--line);
+	padding: var(--fo-space-2) var(--fo-space-3);
+	border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 	vertical-align: top;
+}
+
+.grid thead th {
+	border-bottom-color: var(--fo-color-rule);
+}
+
+/* The one row that was chosen, with a bar at its left in the light theme. */
+.grid tr:is(.active, :target) > td {
+	background: var(--fo-color-highlight);
+	color: var(--fo-color-on-highlight);
+	font-weight: var(--fo-font-weight-medium);
+}
+
+.grid tr:is(.active, :target) > td .muted {
+	color: inherit;
+}
+
+.grid tr:is(.active, :target) > td:first-child {
+	box-shadow: inset var(--fo-border-width-marker) 0 var(--fo-color-focus);
+}
+
+/* A panel around a table that may be wider than the screen. */
+.sheet-table {
+	border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+	background: var(--fo-color-surface);
+}
+
+.sheet-table tbody tr:last-child > td {
+	border-bottom: 0;
 }
 
 .scroll-x {
@@ -307,22 +373,45 @@ a.field:hover {
 
 /* Says plainly that something has a place here and is not built yet. */
 .planned {
-	padding: 1rem 1.125rem;
-	border: 1px dashed var(--line);
-	border-radius: var(--radius);
-	color: var(--muted);
+	padding: var(--fo-space-4);
+	border: var(--fo-border-width-hairline) dashed var(--fo-color-rule);
+	color: var(--fo-color-muted);
 }
 
 .planned strong {
-	color: var(--ink);
-}
-
-.planned .chip {
-	border-style: dashed;
+	color: var(--fo-color-ink);
 }
 
 .planned p:last-child {
 	margin-bottom: 0;
+}
+
+/* What is chosen on a drawing or a scanned page. It is multiplied in, so black lines stay black. */
+.on-paper {
+	mix-blend-mode: multiply;
+}
+
+.on-paper :is(rect, circle, line) {
+	fill: none;
+	stroke: none;
+}
+
+.on-paper .lit rect,
+.on-paper rect.lit {
+	fill: var(--fo-color-highlight);
+	fill-opacity: var(--fo-opacity-callout);
+	stroke: var(--fo-color-on-paper);
+	stroke-width: 1.5;
+}
+
+/* An outlined piece of a page can be most of the page, so its fill is lighter than a callout's. */
+.on-paper rect.lit {
+	fill-opacity: calc(var(--fo-opacity-callout) / 2);
+}
+
+.on-paper .lit circle {
+	stroke: var(--fo-color-on-paper);
+	stroke-width: 1.5;
 }
 
 .sr-only {
@@ -336,10 +425,10 @@ a.field:hover {
 
 @media (max-width: 40rem) {
 	:root {
-		--gutter: 1rem;
+		--gutter: var(--fo-space-4);
 	}
 
 	h1 {
-		font-size: 1.5rem;
+		font-size: var(--fo-font-size-xl);
 	}
 }

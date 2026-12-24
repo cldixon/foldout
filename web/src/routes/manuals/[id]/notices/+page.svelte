@@ -70,7 +70,7 @@
 	}
 
 	h2 {
-		font-size: 1rem;
+		font-size: var(--fo-font-size-body);
 	}
 
 	ul {
@@ -80,23 +80,10 @@
 	}
 
 	li {
-		margin-bottom: 1rem;
+		margin-bottom: var(--fo-space-4);
 	}
 
 	.where {
-		margin: 0.25rem 0 0;
-	}
-
-	.chip {
-		font: inherit;
-		font-size: 0.8125rem;
-		cursor: pointer;
-	}
-
-	.chip[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
-		font-weight: 600;
+		margin: var(--fo-space-1) 0 0;
 	}
 </style>

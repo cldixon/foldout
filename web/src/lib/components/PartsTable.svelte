@@ -8,7 +8,7 @@
 	let { rows }: { rows: PartLine[] } = $props();
 </script>
 
-<div class="scroll-x">
+<div class="scroll-x sheet-table">
 	<table class="grid">
 		<thead>
 			<tr>
@@ -16,13 +16,13 @@
 				<th class="number">Part number</th>
 				<th>Description</th>
 				<th class="number">Stock number</th>
-				<th class="item">Qty</th>
+				<th class="qty">Qty</th>
 			</tr>
 		</thead>
 		<tbody>
 			{#each rows as part (part.id)}
 				<tr id={part.id}>
-					<td>
+					<td class="mono">
 						{#if part.inFigure}
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 							<a href={part.inFigure} title="Show on the drawing">{part.item}</a>
@@ -34,7 +34,7 @@
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 						<a href={part.href}>{part.partNumber}</a>
 					</td>
-					<td style:padding-left="{0.625 + part.indent * 0.875}rem">
+					<td style:padding-left="{0.75 + part.indent * 0.875}rem">
 						{part.description}
 						{#if part.usableOn.length > 0}
 							<span class="muted">({part.usableOn.join(', ')})</span>
@@ -44,7 +44,7 @@
 						{/each}
 					</td>
 					<td class="mono">{part.nsns.join(', ')}</td>
-					<td>{part.quantity ?? ''}</td>
+					<td class="mono qty">{part.quantity ?? ''}</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -58,7 +58,12 @@
 	}
 
 	.item {
-		width: 3.5rem;
+		width: 4rem;
+	}
+
+	.qty {
+		width: 4rem;
+		text-align: right;
 	}
 
 	.number {
@@ -70,10 +75,6 @@
 	}
 
 	.note {
-		font-size: 0.8125rem;
-	}
-
-	tr:target {
-		background: var(--mark);
+		font-size: var(--fo-font-size-xs);
 	}
 </style>
