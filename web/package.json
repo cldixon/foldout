@@ -15,6 +15,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
+		"build:views": "bun scripts/build-views.ts",
 		"start": "bun build/index.js",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -23,6 +24,7 @@
 	"devDependencies": {
 		"@fontsource/ibm-plex-mono": "^5.3.2",
 		"@fontsource/inter": "^5.3.2",
+		"@modelcontextprotocol/ext-apps": "^2.2.0",
 		"@sveltejs/adapter-node": "^6.0.8",
 		"@sveltejs/kit": "^3.2.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
