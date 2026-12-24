@@ -78,6 +78,35 @@ cargo test --test search_quality -- --nocapture
 After changing the terms or weights in the index, raise `VERSION` in `index.rs`.
 The API then rebuilds the index when it starts.
 
+## Website
+
+The site shows a manual as its own content, not as pages of a PDF. The page that
+something was read from opens in a drawer beside it, with the place outlined.
+
+| Address | Shows |
+| --- | --- |
+| `/` | Search, what was opened lately, the library, and how agents connect |
+| `/library` | Every manual, with filters. `/library/add` says what upload will do; it is not built |
+| `/search?q=` | Results sorted into manuals, parts, figures, sections and text. Ctrl+K, ⌘K or `/` opens the same search on any page |
+| `/agents` | The MCP server's address, how to connect, and the tools it lists |
+| `/manuals/{id}` | A manual's cover: what it covers, its contents and the ways into it |
+| `/manuals/{id}/read/{section}` | The reader, one chapter or parts group at a time. Any heading's key works as `{section}`, and `#{block id}` marks one block |
+| `/manuals/{id}/figures/{figure}/{sheet}` | A drawing with its callouts linked to the parts list |
+| `/manuals/{id}/parts`, `/tables`, `/notices` | Every parts-list row, table and warning in the manual |
+| `/manuals/{id}/details` | Identity, parse and trust, revisions, access, activity and the source PDF |
+| `/manuals/{id}/source/{page}` | A page of the PDF, with what was read from it |
+| `/parts/{number}` | A part across the library, by part number or stock number |
+| `/blocks/{id}` | The lasting address of a block. It leads to wherever the block is shown |
+
+`/manuals/{id}/pages/{page}`, the reader's old address, leads to the source page.
+
+The reader needs all of a chapter's blocks, and the API can only list blocks by
+page or type. So the site reads a manual's blocks once and keeps them in memory
+(`web/src/lib/server/library.ts`), up to 12 manuals, until the manual is loaded
+again. What was opened lately is kept in the browser, because there are no
+accounts. Places for upload, revisions, teams and usage say that they are not
+built.
+
 ## MCP server
 
 The API is also an MCP server, at `/mcp` over Streamable HTTP. It is read-only,
@@ -108,6 +137,7 @@ reaches both.
 | api, loader | `INGEST_TOKEN` | Secret for loading manuals. Ingest is off without it |
 | api | `WEB_URL` | Base URL of the website, for the source links in MCP results. Left out without it |
 | web, loader | `API_URL` | Base URL of the API |
+| web | `API_PUBLIC_URL` | Base URL of the API from outside, for the MCP address that the site shows. Needed only when `API_URL` is a private address |
 | api, web | `PORT` | Port to listen on |
 
 ## Deployment

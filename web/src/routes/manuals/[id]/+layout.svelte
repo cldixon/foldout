@@ -7,7 +7,17 @@
 	let { data, children }: LayoutProps = $props();
 
 	/** The tab is the folder after the manual's own: /manuals/[id]/figures/... is "figures". */
-	const active = $derived((page.route.id?.split('/')[3] ?? 'overview') as ManualTab);
+	const TABS: Record<string, ManualTab> = {
+		read: 'read',
+		notices: 'read',
+		tables: 'read',
+		figures: 'figures',
+		parts: 'parts',
+		details: 'details',
+		source: 'details'
+	};
+	const folder = $derived(page.route.id?.split('/')[3]);
+	const active = $derived(folder ? TABS[folder] : 'cover');
 </script>
 
 <ManualHeader manual={data.manual} {active} />

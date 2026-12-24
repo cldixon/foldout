@@ -1,0 +1,79 @@
+<script lang="ts">
+	import type { PartLine } from '#lib/types.ts';
+
+	/**
+	 * Rows of a parts list. A part number leads to the part's own page, and an item number to the
+	 * drawing with that part lit.
+	 */
+	let { rows }: { rows: PartLine[] } = $props();
+</script>
+
+<div class="scroll-x">
+	<table class="grid">
+		<thead>
+			<tr>
+				<th class="item">Item</th>
+				<th class="number">Part number</th>
+				<th>Description</th>
+				<th class="number">Stock number</th>
+				<th class="item">Qty</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each rows as part (part.id)}
+				<tr id={part.id}>
+					<td>
+						{#if part.inFigure}
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+							<a href={part.inFigure} title="Show on the drawing">{part.item}</a>
+						{:else}
+							{part.item}
+						{/if}
+					</td>
+					<td class="mono">
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+						<a href={part.href}>{part.partNumber}</a>
+					</td>
+					<td style:padding-left="{0.625 + part.indent * 0.875}rem">
+						{part.description}
+						{#if part.usableOn.length > 0}
+							<span class="muted">({part.usableOn.join(', ')})</span>
+						{/if}
+						{#each part.notes.filter((note) => !note.startsWith('UOC:')) as note, i (i)}
+							<div class="muted note">{note}</div>
+						{/each}
+					</td>
+					<td class="mono">{part.nsns.join(', ')}</td>
+					<td>{part.quantity ?? ''}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+</div>
+
+<style>
+	table {
+		min-width: 38rem;
+		table-layout: fixed;
+	}
+
+	.item {
+		width: 3.5rem;
+	}
+
+	.number {
+		width: 11rem;
+	}
+
+	td {
+		overflow-wrap: anywhere;
+	}
+
+	.note {
+		font-size: 0.8125rem;
+	}
+
+	tr:target {
+		background: var(--mark);
+	}
+</style>

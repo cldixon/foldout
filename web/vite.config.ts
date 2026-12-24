@@ -11,7 +11,11 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 
-			adapter: adapter()
+			adapter: adapter(),
+
+			// Addresses are built on the server and kept, in search results and in what was opened
+			// lately, so they must mean the same from any page.
+			paths: { relative: false }
 		})
 	]
 });

@@ -26,6 +26,9 @@ export interface Annotation<Data = Record<string, unknown>> {
 	continued?: Anchor[];
 	links: Link[];
 	data: Data;
+	/** How far the parse has been checked: "ai_parsed" until a person verifies it. */
+	trust?: string;
+	revision?: string;
 }
 
 /** The manual's own words. */
@@ -105,16 +108,22 @@ export interface PageInfo {
 
 export interface ManualSummary {
 	id: string;
+	/** When this revision was loaded into the library. */
+	ingested_at?: string;
 	document: {
 		title: string;
 		short_title?: string;
 		revision: string;
 		revision_label?: string;
+		published?: string;
 		publisher?: string;
+		/** The kind of manual, such as "military-parts-catalog". */
+		family?: string;
+		schema_version?: string;
 		identifiers: { system: string; value: string }[];
-		source: { page_count: number };
+		source: { page_count: number; sha256?: string; visibility?: string };
 		rights: { status: string; basis?: string; distribution_statement?: string };
-		equipment?: { model: string; description: string; nsn?: string }[];
+		equipment?: { model: string; description: string; nsn?: string; usable_on_code?: string }[];
 		/** How many blocks of each type the manual has. */
 		block_counts?: Record<string, number>;
 	};
@@ -123,6 +132,7 @@ export interface ManualSummary {
 /** A heading of the manual, as the contents list shows it. */
 export interface Section {
 	id: string;
+	key: string;
 	parent: string | null;
 	/** 0 for a part of the manual that the parser named, then 1 for chapters, and so on. */
 	level: number;
@@ -136,6 +146,13 @@ export interface FigureSummary {
 	title: string;
 	sheets: number;
 	page: number;
+	/** The first sheet's picture, null when it is withheld. */
+	image: string | null;
+	viewBox: Bbox | null;
+	/** The part of the picture that the drawing is in. */
+	crop: Bbox | null;
+	/** The unit of the reader that the figure is printed in. */
+	unit: string;
 }
 
 export interface Manual extends ManualSummary {
@@ -147,3 +164,100 @@ export interface SearchHit extends Block {
 	snippet: { text: string; hit: boolean }[];
 	matched: 'identifier' | 'identifier_prefix' | 'text';
 }
+
+/** A row that `GET /v1/parts/{number}` returns. */
+export interface PartMatch extends Block<PartRowData> {
+	manual_title: string;
+}
+
+/** Where a block is printed: one region for each page it runs over. */
+export interface SourceRegion {
+	page: number;
+	bbox: Bbox;
+}
+
+/** A part of a manual that the reader shows as one page: a chapter, a parts group, an index. */
+export interface UnitSummary {
+	key: string;
+	id: string;
+	/** What is printed before the title, such as "CHAPTER 3". */
+	eyebrow: string;
+	title: string;
+	page: number;
+	/** True for parts that the parser named, such as the front matter. */
+	implied: boolean;
+	/** The headings one level down. */
+	sections: { id: string; label: string; page: number }[];
+}
+
+export interface Reference {
+	/** The words in the text that refer to something, such as "figure 2-1". */
+	ref: string;
+	/** Null when the manual refers to something that was not found. */
+	href: string | null;
+}
+
+interface NodeBase {
+	id: string;
+	source: SourceRegion[];
+}
+
+export interface PartLine {
+	id: string;
+	item: string;
+	indent: number;
+	partNumber: string;
+	cagec: string;
+	nsns: string[];
+	quantity: string | null;
+	description: string;
+	notes: string[];
+	usableOn: string[];
+	href: string;
+	/** The figure view with this part lit, when a figure shows it. */
+	inFigure: string | null;
+	source: SourceRegion[];
+}
+
+/** What the reader draws. The server builds these from a unit's blocks. */
+export type ReaderNode =
+	| (NodeBase & { kind: 'heading'; level: number; eyebrow: string; text: string })
+	| (NodeBase & {
+			kind: 'para';
+			depth: number;
+			marker: string;
+			text: string;
+			emphasis: boolean;
+			term: string;
+			grid: string[][] | null;
+			refs: Reference[];
+	  })
+	| (NodeBase & { kind: 'notice'; severity: string; text: string })
+	| (NodeBase & {
+			kind: 'table';
+			number: string;
+			title: string;
+			rows: {
+				id: string;
+				kind: string;
+				depth: number;
+				cells: string[];
+				severity?: string;
+				source: SourceRegion[];
+			}[];
+	  })
+	| (NodeBase & {
+			kind: 'figure';
+			figure: string;
+			title: string;
+			href: string;
+			callouts: number;
+			sheets: { sheet: number; image: string | null; viewBox: Bbox; crop: Bbox; href: string }[];
+	  })
+	| (NodeBase & { kind: 'parts'; figure: string; title: string; href: string; rows: PartLine[] })
+	| (NodeBase & {
+			kind: 'index';
+			by: string;
+			entries: { id: string; number: string; refs: { label: string; href: string | null }[] }[];
+	  })
+	| (NodeBase & { kind: 'form'; text: string });

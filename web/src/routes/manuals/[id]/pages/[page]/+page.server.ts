@@ -1,15 +1,7 @@
-import { error } from '@sveltejs/kit';
-import { api } from '#lib/server/api.ts';
-import type { Block } from '#lib/types.ts';
+import { redirect } from '@sveltejs/kit';
+import { sourcePageHref } from '#lib/manual.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ fetch, params, parent }) => {
-	if (!/^[1-9]\d{0,5}$/.test(params.page)) error(404, 'Not found');
-	const [{ manual }, blocks] = await Promise.all([
-		parent(),
-		api<Block[]>(fetch, ['manuals', params.id, 'blocks'], { page: params.page, limit: 2000 })
-	]);
-	const page = manual.document.pages.find((p) => p.page === Number(params.page));
-	if (!page) error(404, 'Not found');
-	return { page, blocks };
-};
+/** The address that scanned pages had before the reader was built around the manual's own headings. */
+export const load: PageServerLoad = ({ params, url }) =>
+	redirect(308, sourcePageHref(params.id, Number(params.page) || 1, url.searchParams.get('block') ?? undefined));

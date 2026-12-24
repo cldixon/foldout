@@ -1,6 +1,5 @@
 import { resolve } from '$app/paths';
-import { figureHref, pageHref } from './manual';
-import type { Annotation, BlockDetail, Content } from './types';
+import type { Annotation, Content } from './types';
 
 /** "part_row" becomes "Part row". */
 export function typeLabel(type: string): string {
@@ -25,9 +24,15 @@ export function blockName({ type, data }: Annotation, content: Content | null): 
 		case 'parts_list':
 			name = `Parts list for figure ${field('figure')}`;
 			break;
+		case 'table':
+			name = `Table ${field('table')}. ${field('title')}`;
+			break;
 		case 'section':
 		case 'index':
-			name = field('title');
+			name = content?.text.replace(/\s+/g, ' ').replace(/[\s_]+$/, '') || field('title');
+			break;
+		case 'toc_entry':
+			name = [field('number'), field('title')].filter(Boolean).join(' ');
 			break;
 		case 'notice':
 			name = typeLabel(field('severity') ?? type);
@@ -40,37 +45,14 @@ export function blockName({ type, data }: Annotation, content: Content | null): 
 	return name.length > 90 ? `${name.slice(0, 89)}…` : name;
 }
 
-/** The page for one block. Links from outside the site use this address, so it has to keep working. */
+/**
+ * The lasting address of one block. It leads to wherever the app shows the block. Links from
+ * outside the site use this address, so it has to keep working.
+ */
 export function blockHref(blockId: string): string {
 	return resolve('/blocks/[id]', { id: blockId });
 }
 
-/** The reader, open where the block is and with it highlighted. */
-export function sourceHref({ document_id, anchor, block_id }: Annotation<unknown>): string {
-	return pageHref(document_id, anchor.page, block_id);
-}
-
 export function fileHref(manualId: string, path: string): string {
 	return resolve('/manuals/[id]/files/[...path]', { id: manualId, path });
-}
-
-/**
- * The figure view for a block that is a drawing, is on one, or is a part shown on one. A sheet's
- * key is "fig-2/sheet-1", and the keys of its callouts start with that.
- */
-export function drawingHref(block: BlockDetail): string | undefined {
-	const { type, data, document_id, block_id } = block.annotation;
-	const onSheet = (key: string | undefined) => key?.match(/^fig-(.+)\/sheet-(\d+)(\/|$)/);
-	if (type === 'figure' && typeof data.figure === 'string') {
-		return figureHref(document_id, data.figure);
-	}
-	if (type === 'figure_sheet' || type === 'callout') {
-		const sheet = onSheet(block.annotation.key);
-		return sheet ? figureHref(document_id, sheet[1], Number(sheet[2])) : undefined;
-	}
-	if (type === 'part_row' && typeof data.figure === 'string') {
-		const callout = block.links.find((link) => link.type === 'callout' && link.annotation);
-		const sheet = onSheet(callout?.annotation?.key);
-		return `${figureHref(document_id, data.figure, sheet ? Number(sheet[2]) : 1)}?part=${block_id}`;
-	}
 }
