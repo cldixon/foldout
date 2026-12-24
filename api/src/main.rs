@@ -10,7 +10,7 @@ async fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "info,tower_http=info".into()),
+                .unwrap_or_else(|_| "info,rmcp=warn".into()),
         )
         .init();
 
@@ -23,6 +23,8 @@ async fn main() -> anyhow::Result<()> {
     if ingest_token.is_none() {
         tracing::warn!("INGEST_TOKEN is not set, so ingest is turned off");
     }
+
+    let web_url = std::env::var("WEB_URL").ok().filter(|u| !u.is_empty());
 
     let pool = PgPoolOptions::new()
         .max_connections(10)
@@ -41,7 +43,8 @@ async fn main() -> anyhow::Result<()> {
         Err(_) => TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).await?,
     };
     tracing::info!(port, "listening");
-    axum::serve(listener, router(AppState::new(pool, ingest_token)))
+    let state = AppState::new(pool, ingest_token).with_web_url(web_url);
+    axum::serve(listener, router(state))
         .with_graceful_shutdown(shutdown())
         .await?;
     Ok(())
