@@ -4,7 +4,10 @@ declare global {
 	namespace App {
 		// interface Error {}
 		// interface Locals {}
-		// interface PageData {}
+		interface PageData {
+			/** The manual that the page belongs to, when it belongs to one. */
+			manual?: import('#lib/types.ts').ManualSummary;
+		}
 		// interface PageState {}
 		// interface Platform {}
 	}
