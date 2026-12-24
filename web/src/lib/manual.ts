@@ -14,8 +14,7 @@ export function count(manual: ManualSummary, type: string): number {
 	return manual.document.block_counts?.[type] ?? 0;
 }
 
-export const plural = (n: number, word: string, many = `${word}s`) =>
-	`${n.toLocaleString('en')} ${n === 1 ? word : many}`;
+export { plural } from './text';
 
 /** "military-parts-catalog" becomes "Parts catalog". */
 export function familyLabel(manual: ManualSummary): string {
