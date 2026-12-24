@@ -2,14 +2,34 @@
 	import '../app.css';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { manualName } from '#lib/manual.ts';
+	import CommandPalette from '#lib/components/CommandPalette.svelte';
+	import SourceDrawer from '#lib/components/SourceDrawer.svelte';
+	import { openPalette, ui } from '#lib/state/ui.svelte.ts';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { data, children }: LayoutProps = $props();
 
-	/** The manual that the open page belongs to. Search can be kept to it. */
-	const manual = $derived(page.data.manual);
-	const onSearch = $derived(page.route.id === '/search');
+	const at = $derived(page.route.id ?? '');
+	const places = $derived([
+		{ label: 'Home', href: resolve('/'), here: at === '/' },
+		{
+			label: 'Library',
+			href: resolve('/library'),
+			here: at.startsWith('/library') || at.startsWith('/manuals') || at.startsWith('/blocks')
+		},
+		{ label: 'Agents', href: resolve('/agents'), here: at.startsWith('/agents') }
+	]);
+
+	let mac = $state(false);
+	$effect(() => {
+		mac = /Mac|iPhone|iPad/.test(navigator.platform);
+	});
+
+	// A panel that is open belongs to the page it was opened on.
+	$effect(() => {
+		void page.url.pathname;
+		ui.source = null;
+	});
 </script>
 
 <a class="skip" href="#main">Skip to the page</a>
@@ -17,30 +37,32 @@
 <header>
 	<a class="brand" href={resolve('/')}>Foldout</a>
 	<nav aria-label="Site">
-		<a href={resolve('/')} aria-current={page.route.id === '/' ? 'page' : undefined}>Library</a>
+		{#each places as { label, href, here } (label)}
+			<a {href} aria-current={here ? 'page' : undefined}>{label}</a>
+		{/each}
 	</nav>
-	<form action={resolve('/search')} role="search">
-		<input
-			class="field"
-			type="search"
-			name="q"
-			aria-label="Search"
-			placeholder="Part number, section or words"
-			value={onSearch ? page.url.searchParams.get('q') : ''}
-		/>
-		{#if manual}
-			<select class="field" name="manual" aria-label="Where to search">
-				<option value={manual.id}>In {manualName(manual)}</option>
-				<option value="">In all manuals</option>
-			</select>
-		{/if}
-		<button class="field">Search</button>
-	</form>
+	<a
+		class="search"
+		href={resolve('/search')}
+		role="button"
+		aria-keyshortcuts="Control+K Meta+K"
+		onclick={(event) => {
+			event.preventDefault();
+			openPalette();
+		}}
+	>
+		<span>Search <span class="long">manuals, parts, figures…</span></span>
+		<kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
+	</a>
+	<a class="add field" href={resolve('/library/add')}>Add a manual</a>
 </header>
 
-<main id="main">
+<main id="main" class={{ beside: ui.source !== null }}>
 	{@render children()}
 </main>
+
+<CommandPalette manuals={data.manuals} />
+<SourceDrawer />
 
 <style>
 	.skip {
@@ -51,72 +73,105 @@
 	.skip:focus {
 		left: var(--gutter);
 		top: 0.5rem;
-		z-index: 1;
+		z-index: 30;
 		padding: 0.25rem 0.5rem;
 		background: var(--surface);
 	}
 
 	header {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 1.5rem;
-		padding: 0.625rem var(--gutter);
+		gap: 0.5rem 1.25rem;
+		padding: 0.5rem var(--gutter);
 		background: var(--surface);
 		border-bottom: 1px solid var(--line);
 	}
 
 	.brand {
 		font-weight: 700;
+		font-size: 1.0625rem;
 		color: var(--ink);
 		text-decoration: none;
 	}
 
+	nav {
+		display: flex;
+		gap: 0.25rem;
+	}
+
 	nav a {
+		padding: 0.25rem 0.5rem;
+		border-radius: 6px;
 		color: var(--muted);
 		text-decoration: none;
 	}
 
-	nav a:hover,
-	nav a[aria-current] {
+	nav a:hover {
 		color: var(--ink);
 	}
 
-	form {
+	nav a[aria-current] {
+		background: var(--sunken);
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.search {
 		display: flex;
-		flex: 1 1 20rem;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		flex: 0 1 26rem;
 		min-width: 0;
-		gap: 0.5rem;
-		max-width: 44rem;
 		margin-left: auto;
+		padding: 0.3125rem 0.5rem 0.3125rem 0.75rem;
+		border: 1px solid var(--line);
+		border-radius: 6px;
+		background: var(--bg);
+		color: var(--muted);
+		text-decoration: none;
+		white-space: nowrap;
+		overflow: hidden;
 	}
 
-	input {
-		flex: 1 1 10rem;
+	.search:hover {
+		border-color: var(--accent);
 	}
 
-	select {
-		flex: 0 1 auto;
-		max-width: 16rem;
-		text-overflow: ellipsis;
+	.add {
+		white-space: nowrap;
+		font-size: 0.9375rem;
 	}
 
+	/* Pages lay themselves out by the width of this, which is narrower while the source drawer is open. */
 	main {
-		padding: 1.5rem var(--gutter) 4rem;
+		padding: 1.5rem var(--gutter) 5rem;
+		container: main / inline-size;
 	}
 
-	@media (max-width: 40rem) {
-		form {
-			flex-wrap: wrap;
+	@media (min-width: 72rem) {
+		main.beside {
+			margin-right: min(42rem, 50vw);
+		}
+	}
+
+	@media (max-width: 48rem) {
+		header {
+			gap: 0.5rem;
 		}
 
-		input {
-			flex-basis: 100%;
+		nav a {
+			padding: 0.25rem 0.375rem;
 		}
 
-		select {
-			flex: 1 1 8rem;
-			max-width: none;
+		.long,
+		.search kbd,
+		.add {
+			display: none;
+		}
+
+		.search {
+			flex: 0 0 auto;
 		}
 	}
 </style>
