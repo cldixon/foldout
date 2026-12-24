@@ -6,7 +6,7 @@ use axum::{
     body::Body,
     http::{Request, StatusCode, header},
 };
-use foldout_api::{AppState, router};
+use foldout_api::{AppState, router, update_index};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -197,6 +197,48 @@ async fn finds_part_numbers_with_or_without_dashes(pool: PgPool) {
             .iter()
             .any(|s| s["hit"] == true)
     );
+}
+
+#[sqlx::test]
+async fn ranks_questions(pool: PgPool) {
+    let app = app(pool.clone());
+    let mut manual = bundle("public");
+    manual["blocks"].as_array_mut().unwrap().push(block(
+        "oil",
+        "3-1",
+        "paragraph",
+        None,
+        3,
+        "Check the oil level every day.",
+    ));
+    ingest(&app, &manual).await;
+    let found = async |q: &str| -> Vec<String> {
+        let (_, hits) = get(&app, &format!("/v1/search?q={q}")).await;
+        let hits = hits.as_array().unwrap().iter();
+        hits.map(|h| h["annotation"]["block_id"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    // Not every word has to match, and a part number can be inside a question.
+    assert_eq!(found("how%20do%20I%20check%20engine%20oil").await, ["oil"]);
+    assert_eq!(found("where%20is%20part%208821210%20used").await[0], "row1");
+    // Another part with the same first digits is not an answer.
+    assert!(found("88-99999").await.is_empty());
+    // Phrases must be there, and words after a minus must not.
+    assert!(found("%22level%20oil%22").await.is_empty());
+    assert_eq!(found("%22oil%20level%22%20battery").await, ["oil"]);
+    assert_eq!(found("battery%20-cable").await, [""; 0]);
+    assert_eq!(found("%22the%22%20oil").await, ["oil"]);
+
+    // An index that an older version built is replaced as the API starts.
+    for change in [
+        "DELETE FROM search_terms",
+        "UPDATE manuals SET index_version = 0",
+    ] {
+        sqlx::query(change).execute(&pool).await.unwrap();
+    }
+    assert!(found("oil").await.is_empty());
+    update_index(&pool).await.unwrap();
+    assert_eq!(found("oil").await, ["oil"]);
 }
 
 #[sqlx::test]
