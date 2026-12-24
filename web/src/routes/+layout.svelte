@@ -52,7 +52,7 @@
 
 <a class="skip" href="#main">Skip to the page</a>
 
-<header>
+<header class="on-chrome">
 	<a class="brand" href={resolve('/')}>Foldout</a>
 	<nav aria-label="Site">
 		{#each places as { label, href, here, count } (label)}
@@ -126,11 +126,16 @@
 
 	nav {
 		display: flex;
+		align-self: stretch;
 		gap: var(--fo-space-6);
 	}
 
 	nav a {
-		padding: var(--fo-space-1) 0;
+		display: grid;
+		grid-auto-flow: column;
+		align-items: center;
+		height: 100%;
+		border-block: var(--fo-border-width-marker) solid transparent;
 		white-space: nowrap;
 		color: var(--fo-color-muted);
 		text-decoration: none;
@@ -140,7 +145,9 @@
 		color: var(--fo-color-ink);
 	}
 
+	/* The place that is open is marked at the foot of the bar. */
 	nav a[aria-current] {
+		border-bottom-color: var(--fo-color-highlight);
 		color: var(--fo-color-ink);
 		font-weight: var(--fo-font-weight-semibold);
 	}

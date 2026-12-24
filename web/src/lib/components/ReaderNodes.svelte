@@ -306,7 +306,7 @@
 	.tools {
 		position: absolute;
 		top: 0.125rem;
-		left: calc(100% + 0.75rem);
+		left: calc(100% + 3.25rem);
 		display: flex;
 		flex-wrap: wrap;
 		width: var(--tools);

@@ -112,6 +112,28 @@ input[type='checkbox'] {
 	text-transform: uppercase;
 }
 
+/* The housing around the content. What is inside keeps its styles, in colors that suit it. */
+.on-chrome {
+	background: var(--fo-color-chrome);
+	color: var(--fo-color-on-chrome);
+	--fo-color-ground: var(--fo-color-chrome);
+	--fo-color-surface: var(--fo-color-chrome-field);
+	--fo-color-sunken: var(--fo-color-chrome);
+	--fo-color-ink: var(--fo-color-on-chrome);
+	--fo-color-muted: var(--fo-color-chrome-muted);
+	--fo-color-rule: var(--fo-color-chrome-rule);
+	--fo-color-edge: var(--fo-color-chrome-rule);
+	--fo-color-frame: var(--fo-color-chrome-muted);
+	--fo-color-focus: var(--fo-color-highlight);
+}
+
+/* The top of a page that belongs to the housing, from one side of the window to the other. */
+.masthead {
+	box-shadow: 0 0 0 100vmax var(--fo-color-chrome);
+	/* A pixel short, so a part of a pixel at the foot does not show as a line. */
+	clip-path: inset(0 -100vmax 1px);
+}
+
 /* Layout pieces that more than one page uses. */
 
 .page {
@@ -249,9 +271,10 @@ button.field:disabled {
 
 .field.primary,
 .field.primary:hover {
-	border-color: var(--fo-color-ink);
-	background: var(--fo-color-ink);
-	color: var(--fo-color-ground);
+	border-color: var(--fo-color-action);
+	background: var(--fo-color-action);
+	color: var(--fo-color-on-action);
+	font-weight: var(--fo-font-weight-semibold);
 }
 
 .field.primary:hover {
@@ -322,8 +345,8 @@ button.field:disabled {
 	position: sticky;
 	top: 0;
 	z-index: 1;
-	border-color: var(--fo-color-rule);
-	color: var(--fo-color-muted);
+	background: var(--fo-color-band);
+	color: var(--fo-color-on-band);
 	font-size: var(--fo-font-size-label);
 	font-weight: var(--fo-font-weight-medium);
 	letter-spacing: var(--fo-letter-spacing-label);
@@ -459,6 +482,17 @@ button.field:disabled {
 
 	.print-only {
 		display: revert;
+	}
+
+	.on-chrome {
+		--fo-color-chrome: transparent;
+		--fo-color-on-chrome: #000;
+		--fo-color-chrome-muted: #444;
+	}
+
+	.grid thead th {
+		background: none;
+		color: inherit;
 	}
 
 	.no-print,

@@ -13,13 +13,17 @@ be published, when something else needs it.
 A technical manual, on screen. The light theme is a drafting sheet and the dark
 theme is an instrument panel. They are the same layout with different colors.
 
-- **Ground, then surface.** The page is off-white (charcoal in the dark theme), and
+- **A housing around the content.** The site bar, a manual's plate, and the top of the
+  home and cover pages are graphite in both themes, so the light theme is a white sheet
+  in a dark frame. Table heads are a lighter graphite.
+- **Ground, then surface.** The page is steel grey (charcoal in the dark theme), and
   content sits on it in white (a lighter charcoal). Nothing floats, so there are no shadows.
 - **Square corners and thin lines.** Panels, fields, buttons and tabs have no radius.
   Structure comes from 1px rules, not from fills.
 - **One highlight color.** Yellow in the light theme, amber in the dark one. It marks
   the item the reader chose: the selected row and that part's callouts on the drawing.
-  It is not decoration, and it is not for links or buttons.
+  It also marks the open place in the housing and, in the light theme, the one main
+  button of a page. It is not decoration, and it is not for links or other buttons.
 - **What is switched on is filled.** The open sheet or a pressed filter is filled with
   the focus color, which is ink in the light theme and amber in the dark one.
 - **Drawings lie on paper.** A figure or a source page is black line work, so its

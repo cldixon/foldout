@@ -2,15 +2,15 @@
 
 :root {
 	color-scheme: light dark;
-	--fo-color-ground: light-dark(#eeede8, #15171a);
+	--fo-color-ground: light-dark(#dfe2e2, #15171a);
 	--fo-color-surface: light-dark(#ffffff, #1e2125);
-	--fo-color-sunken: light-dark(#f6f5f1, #191b1f);
+	--fo-color-sunken: light-dark(#eff1f1, #191b1f);
 	--fo-color-paper: light-dark(#ffffff, #f3f1ea);
 	--fo-color-on-paper: light-dark(#1a1c1e, #1a1c1e);
 	--fo-color-ink: light-dark(#1a1c1e, #e8e6e0);
-	--fo-color-muted: light-dark(#5a5e62, #9aa0a6);
-	--fo-color-rule: light-dark(#c9c7bf, #34383d);
-	--fo-color-rule-soft: light-dark(#e3e1da, #2a2e33);
+	--fo-color-muted: light-dark(#50565b, #9aa0a6);
+	--fo-color-rule: light-dark(#a9afb1, #34383d);
+	--fo-color-rule-soft: light-dark(#d5d9d9, #2a2e33);
 	--fo-color-edge: light-dark(#1a1c1e, #34383d);
 	--fo-color-frame: light-dark(#1a1c1e, #5c626a);
 	--fo-color-highlight: light-dark(#f5c400, #f2a900);
@@ -21,6 +21,15 @@
 	--fo-color-danger-soft: light-dark(#fbecea, #3a1e1c);
 	--fo-color-caution: light-dark(#7a5200, #e6b84d);
 	--fo-color-caution-soft: light-dark(#fbf1d6, #33290f);
+	--fo-color-chrome: light-dark(#22262a, #15171a);
+	--fo-color-on-chrome: light-dark(#f1f2f1, #e8e6e0);
+	--fo-color-chrome-muted: light-dark(#a8afb5, #9aa0a6);
+	--fo-color-chrome-rule: light-dark(#4a5157, #34383d);
+	--fo-color-chrome-field: light-dark(#30353a, #1e2125);
+	--fo-color-band: light-dark(#3c434a, #191b1f);
+	--fo-color-on-band: light-dark(#eceeee, #9aa0a6);
+	--fo-color-action: light-dark(#f5c400, #e8e6e0);
+	--fo-color-on-action: light-dark(#1a1c1e, #15171a);
 
 	--fo-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--fo-font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -73,15 +82,15 @@
 /* For a browser without light-dark(): the light theme, then the dark one if the system asks. */
 @supports not (color: light-dark(#000, #fff)) {
 	:root {
-		--fo-color-ground: #eeede8;
+		--fo-color-ground: #dfe2e2;
 		--fo-color-surface: #ffffff;
-		--fo-color-sunken: #f6f5f1;
+		--fo-color-sunken: #eff1f1;
 		--fo-color-paper: #ffffff;
 		--fo-color-on-paper: #1a1c1e;
 		--fo-color-ink: #1a1c1e;
-		--fo-color-muted: #5a5e62;
-		--fo-color-rule: #c9c7bf;
-		--fo-color-rule-soft: #e3e1da;
+		--fo-color-muted: #50565b;
+		--fo-color-rule: #a9afb1;
+		--fo-color-rule-soft: #d5d9d9;
 		--fo-color-edge: #1a1c1e;
 		--fo-color-frame: #1a1c1e;
 		--fo-color-highlight: #f5c400;
@@ -92,6 +101,15 @@
 		--fo-color-danger-soft: #fbecea;
 		--fo-color-caution: #7a5200;
 		--fo-color-caution-soft: #fbf1d6;
+		--fo-color-chrome: #22262a;
+		--fo-color-on-chrome: #f1f2f1;
+		--fo-color-chrome-muted: #a8afb5;
+		--fo-color-chrome-rule: #4a5157;
+		--fo-color-chrome-field: #30353a;
+		--fo-color-band: #3c434a;
+		--fo-color-on-band: #eceeee;
+		--fo-color-action: #f5c400;
+		--fo-color-on-action: #1a1c1e;
 	}
 
 	@media (prefers-color-scheme: dark) {
@@ -115,21 +133,30 @@
 			--fo-color-danger-soft: #3a1e1c;
 			--fo-color-caution: #e6b84d;
 			--fo-color-caution-soft: #33290f;
+			--fo-color-chrome: #15171a;
+			--fo-color-on-chrome: #e8e6e0;
+			--fo-color-chrome-muted: #9aa0a6;
+			--fo-color-chrome-rule: #34383d;
+			--fo-color-chrome-field: #1e2125;
+			--fo-color-band: #191b1f;
+			--fo-color-on-band: #9aa0a6;
+			--fo-color-action: #e8e6e0;
+			--fo-color-on-action: #15171a;
 		}
 	}
 }
 
 [data-theme='light'] {
 	color-scheme: light;
-	--fo-color-ground: #eeede8;
+	--fo-color-ground: #dfe2e2;
 	--fo-color-surface: #ffffff;
-	--fo-color-sunken: #f6f5f1;
+	--fo-color-sunken: #eff1f1;
 	--fo-color-paper: #ffffff;
 	--fo-color-on-paper: #1a1c1e;
 	--fo-color-ink: #1a1c1e;
-	--fo-color-muted: #5a5e62;
-	--fo-color-rule: #c9c7bf;
-	--fo-color-rule-soft: #e3e1da;
+	--fo-color-muted: #50565b;
+	--fo-color-rule: #a9afb1;
+	--fo-color-rule-soft: #d5d9d9;
 	--fo-color-edge: #1a1c1e;
 	--fo-color-frame: #1a1c1e;
 	--fo-color-highlight: #f5c400;
@@ -140,6 +167,15 @@
 	--fo-color-danger-soft: #fbecea;
 	--fo-color-caution: #7a5200;
 	--fo-color-caution-soft: #fbf1d6;
+	--fo-color-chrome: #22262a;
+	--fo-color-on-chrome: #f1f2f1;
+	--fo-color-chrome-muted: #a8afb5;
+	--fo-color-chrome-rule: #4a5157;
+	--fo-color-chrome-field: #30353a;
+	--fo-color-band: #3c434a;
+	--fo-color-on-band: #eceeee;
+	--fo-color-action: #f5c400;
+	--fo-color-on-action: #1a1c1e;
 }
 
 [data-theme='dark'] {
@@ -163,4 +199,13 @@
 	--fo-color-danger-soft: #3a1e1c;
 	--fo-color-caution: #e6b84d;
 	--fo-color-caution-soft: #33290f;
+	--fo-color-chrome: #15171a;
+	--fo-color-on-chrome: #e8e6e0;
+	--fo-color-chrome-muted: #9aa0a6;
+	--fo-color-chrome-rule: #34383d;
+	--fo-color-chrome-field: #1e2125;
+	--fo-color-band: #191b1f;
+	--fo-color-on-band: #9aa0a6;
+	--fo-color-action: #e8e6e0;
+	--fo-color-on-action: #15171a;
 }
