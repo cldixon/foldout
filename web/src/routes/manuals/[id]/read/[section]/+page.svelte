@@ -111,7 +111,7 @@
 		display: grid;
 		grid-template-columns: 17rem minmax(0, 46rem);
 		grid-template-areas: 'contents bar' 'contents article';
-		gap: 0 3rem;
+		gap: 0 var(--fo-space-12);
 		max-width: 76rem;
 		margin: 0 auto;
 	}
@@ -121,15 +121,15 @@
 		display: flex;
 		align-items: center;
 		justify-content: end;
-		gap: 1rem;
+		gap: var(--fo-space-4);
 		min-height: 2rem;
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--fo-space-2);
 	}
 
 	.bar label {
 		display: none;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--fo-space-2);
 		cursor: pointer;
 	}
 
@@ -144,13 +144,13 @@
 		align-self: start;
 		max-height: calc(100vh - 2rem);
 		overflow-y: auto;
-		padding-right: 0.5rem;
-		font-size: 0.875rem;
+		padding-right: var(--fo-space-2);
+		font-size: var(--fo-font-size-md);
 		line-height: 1.35;
 	}
 
 	#contents .eyebrow {
-		padding-left: 0.5rem;
+		padding-left: var(--fo-space-3);
 	}
 
 	article {
@@ -161,9 +161,9 @@
 	.turn {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 0.75rem;
-		margin-top: 3rem;
-		font-size: 0.9375rem;
+		gap: var(--fo-space-3);
+		margin-top: var(--fo-space-12);
+		font-size: var(--fo-font-size-md);
 	}
 
 	.turn .eyebrow {
@@ -205,11 +205,10 @@
 			display: none;
 			position: static;
 			max-height: 60vh;
-			margin-bottom: 1.5rem;
-			padding: 0.75rem;
-			border: 1px solid var(--line);
-			border-radius: var(--radius);
-			background: var(--surface);
+			margin-bottom: var(--fo-space-6);
+			padding: var(--fo-space-3);
+			border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+			background: var(--fo-color-surface);
 		}
 
 		#contents.open {

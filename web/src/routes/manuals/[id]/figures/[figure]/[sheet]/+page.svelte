@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { fileHref } from '#lib/blocks.ts';
 	import { drawingCrop } from '#lib/figures.ts';
@@ -59,10 +58,17 @@
 		}
 	}
 
-	const middle = (a: number, b: number) => (a + b) / 2;
-
 	/** The unit of the reader that the figure is printed in. */
 	const inUnit = $derived(data.units.find((u) => u.key === data.figures[position]?.unit));
+
+	function openSource() {
+		showSource({
+			manualId: params.id,
+			page: data.sheet.annotation.anchor.page,
+			regions: [data.sheet.annotation.anchor],
+			label: `Figure ${figure.figure}`
+		});
+	}
 
 	$effect(() => {
 		visit({
@@ -82,253 +88,344 @@
 </svelte:head>
 
 <div class="page wide">
-	<div class="toolbar">
-		<div class="title">
-			<p class="eyebrow">
-				<a href={resolve('/manuals/[id]/figures', { id: params.id })}>Figures</a>
-				· Figure {figure.figure}{sheet.sheets > 1 ? ` · sheet ${sheet.sheet} of ${sheet.sheets}` : ''}
+	<div class="head">
+		<div>
+			<p class="eyebrow mono">
+				Figure {figure.figure}
+				{#if inUnit}
+					· <a href={readHref(params.id, inUnit.key, data.figure.annotation.block_id)}
+						>{inUnit.eyebrow || inUnit.title}</a
+					>
+				{/if}
+				· <button onclick={openSource}>Source page {data.sheet.annotation.anchor.page}</button>
 			</p>
 			<h1>{figure.title}</h1>
 		</div>
-		<nav aria-label="Figures">
-			{#if previous}
-				<a class="field" href={figureHref(params.id, previous.figure)} rel="prev">
-					‹ Figure {previous.figure}
-				</a>
-			{/if}
-			{#if next}
-				<a class="field" href={figureHref(params.id, next.figure)} rel="next">
-					Figure {next.figure} ›
-				</a>
-			{/if}
-		</nav>
-	</div>
-
-	<div class="toolbar sub">
-		<nav class="sheets" aria-label="Sheets">
+		<div class="ways">
 			{#if sheet.sheets > 1}
-				<span class="muted small">Sheet</span>
-				{#each { length: sheet.sheets }, i (i)}
-					<a
-						href={figureHref(params.id, params.figure, i + 1)}
-						aria-current={sheet.sheet === i + 1 ? 'page' : undefined}
-					>
-						{i + 1}
-					</a>
-				{/each}
-			{/if}
-		</nav>
-		<p class="small">
-			{#if inUnit}
-				<a class="quiet" href={readHref(params.id, inUnit.key, data.figure.annotation.block_id)}>
-					In {[inUnit.eyebrow, inUnit.title].filter(Boolean).join(' ')}
-				</a>
-			{/if}
-			<button
-				class="quiet"
-				onclick={() =>
-					showSource({
-						manualId: params.id,
-						page: data.sheet.annotation.anchor.page,
-						regions: [data.sheet.annotation.anchor],
-						label: `Figure ${figure.figure}`
-					})}
-			>
-				View on source page {data.sheet.annotation.anchor.page}
-			</button>
-		</p>
-	</div>
-
-<div class={['layout', { alone: data.part_rows.length === 0 }]}>
-	<div class="drawing" style:--ratio={ratio}>
-		{#if sheet.image}
-			<img
-				src={fileHref(params.id, sheet.image)}
-				alt={data.sheet.content?.text}
-				style:width="{((sheet.view_box[2] - sheet.view_box[0]) / width) * 100}%"
-				style:height="{((sheet.view_box[3] - sheet.view_box[1]) / height) * 100}%"
-				style:left="{((sheet.view_box[0] - crop[0]) / width) * 100}%"
-				style:top="{((sheet.view_box[1] - crop[1]) / height) * 100}%"
-			/>
-		{:else}
-			<p class="withheld muted">This drawing is withheld from the open library.</p>
-		{/if}
-		<svg viewBox="{crop[0]} {crop[1]} {width} {height}" role="group" aria-label="Callouts">
-			{#each data.callouts as { annotation, content } (annotation.block_id)}
-				{const [left, top, right, bottom] = $derived(annotation.anchor.bbox)}
-				{const targets = $derived(rowsOf(annotation))}
-				<g
-					role="button"
-					tabindex="0"
-					aria-label="Callout {content?.text}"
-					class={{
-						active: targets.some((id) => active.has(id)),
-						unmatched: targets.length === 0
-					}}
-					onpointerenter={() => (hovered = targets)}
-					onpointerleave={() => (hovered = [])}
-					onfocus={() => (hovered = targets)}
-					onblur={() => (hovered = [])}
-					onclick={() => pick(targets, true)}
-					onkeydown={(event) => {
-						if (event.key !== 'Enter' && event.key !== ' ') return;
-						event.preventDefault();
-						pick(targets, true);
-					}}
-				>
-					{#each annotation.data.targets as { point: [x, y] }, i (i)}
-						<line x1={middle(left, right)} y1={middle(top, bottom)} x2={x} y2={y} />
-						<circle cx={x} cy={y} r="4" />
-					{/each}
-					<rect
-						x={left - 3}
-						y={top - 3}
-						width={right - left + 6}
-						height={bottom - top + 6}
-						rx="3"
-					/>
-				</g>
-			{/each}
-		</svg>
-	</div>
-
-	{#if data.part_rows.length > 0}
-		<div class="parts">
-			<div class="over">
-				<strong>{rows.length} {rows.length === 1 ? 'part' : 'parts'}</strong>
-				<span class="muted small">Point at a callout or a row to see the other.</span>
-				{#if sheet.sheets > 1}
-					<label class="small">
-						<input type="checkbox" bind:checked={showAll} />
-						Every sheet
-					</label>
-				{/if}
-			</div>
-			<div class="scroll">
-				<table class="grid">
-					<thead>
-						<tr><th>Item</th><th>Part number</th><th>Description</th><th>Qty</th></tr>
-					</thead>
-					<tbody>
-						{#each rows as { annotation, content } (annotation.block_id)}
-							{const id = $derived(annotation.block_id)}
-							<tr
-								{id}
-								{@attach (row) => {
-									if (id === requested) row.scrollIntoView({ block: 'nearest' });
-								}}
-								class={{ active: active.has(id) }}
-								onpointerenter={() => (hovered = [id])}
-								onpointerleave={() => (hovered = [])}
-								onclick={() => pick([id])}
-							>
-								<td>{annotation.data.item}</td>
-								<td class="mono">
-									<a href={partHref(annotation.data.part_number)} onclick={(e) => e.stopPropagation()}>
-										{annotation.data.part_number}
-									</a>
-								</td>
-								<td style:padding-left="{0.5 + annotation.data.indent}rem">
-									{content?.fields?.description ?? content?.text}
-									{#if annotation.data.usable_on}
-										<span class="muted">({annotation.data.usable_on.join(', ')})</span>
-									{/if}
-								</td>
-								<td>{annotation.data.quantity ?? ''}</td>
-							</tr>
-						{:else}
-							<tr><td colspan="4">No parts are linked to this sheet.</td></tr>
+				<nav class="sheets" aria-label="Sheets">
+					<span class="eyebrow">Sheet</span>
+					<ol>
+						{#each { length: sheet.sheets }, i (i)}
+							<li>
+								<a
+									href={figureHref(params.id, params.figure, i + 1)}
+									aria-label="Sheet {i + 1}"
+									aria-current={sheet.sheet === i + 1 ? 'page' : undefined}
+								>
+									{i + 1}
+								</a>
+							</li>
 						{/each}
-					</tbody>
-				</table>
-			</div>
-			{#if unmatched.length > 0}
-				<p class="muted small">
-					Callouts with no matching part:
-					{unmatched.map((c) => c.content?.text).join(', ')}
-				</p>
+					</ol>
+				</nav>
+			{/if}
+			{#if previous || next}
+				<nav class="turn" aria-label="Figures">
+					{#if previous}
+						<a href={figureHref(params.id, previous.figure)} rel="prev">‹ Figure {previous.figure}</a>
+					{/if}
+					{#if next}
+						<a href={figureHref(params.id, next.figure)} rel="next">Figure {next.figure} ›</a>
+					{/if}
+				</nav>
 			{/if}
 		</div>
-	{/if}
-</div>
+	</div>
+
+	<div class={['panes', { alone: data.part_rows.length === 0 }]}>
+		<div class="drawing" style:--ratio={ratio}>
+			<div class="fit">
+				{#if sheet.image}
+					<img
+						src={fileHref(params.id, sheet.image)}
+						alt={data.sheet.content?.text}
+						style:width="{((sheet.view_box[2] - sheet.view_box[0]) / width) * 100}%"
+						style:height="{((sheet.view_box[3] - sheet.view_box[1]) / height) * 100}%"
+						style:left="{((sheet.view_box[0] - crop[0]) / width) * 100}%"
+						style:top="{((sheet.view_box[1] - crop[1]) / height) * 100}%"
+					/>
+				{:else}
+					<p class="withheld">This drawing is withheld from the open library.</p>
+				{/if}
+				<svg
+					class="on-paper"
+					viewBox="{crop[0]} {crop[1]} {width} {height}"
+					role="group"
+					aria-label="Callouts"
+				>
+					{#each data.callouts as { annotation, content } (annotation.block_id)}
+						{const [left, top, right, bottom] = $derived(annotation.anchor.bbox)}
+						{const targets = $derived(rowsOf(annotation))}
+						<g
+							role="button"
+							tabindex="0"
+							aria-label="Callout {content?.text}"
+							class={{
+								lit: targets.some((id) => active.has(id)),
+								unmatched: targets.length === 0
+							}}
+							onpointerenter={() => (hovered = targets)}
+							onpointerleave={() => (hovered = [])}
+							onfocus={() => (hovered = targets)}
+							onblur={() => (hovered = [])}
+							onclick={() => pick(targets, true)}
+							onkeydown={(event) => {
+								if (event.key !== 'Enter' && event.key !== ' ') return;
+								event.preventDefault();
+								pick(targets, true);
+							}}
+						>
+							{#each annotation.data.targets as { point: [x, y] }, i (i)}
+								<circle cx={x} cy={y} r="4" />
+							{/each}
+							<rect
+								x={left - 3}
+								y={top - 3}
+								width={right - left + 6}
+								height={bottom - top + 6}
+							/>
+						</g>
+					{/each}
+				</svg>
+			</div>
+		</div>
+
+		{#if data.part_rows.length > 0}
+			<section class="parts" aria-labelledby="parts">
+				<header>
+					<h2 id="parts">
+						{rows.length}
+						{rows.length === 1 ? 'part' : 'parts'}
+						{sheet.sheets > 1 ? (showAll ? 'on every sheet' : 'on this sheet') : 'on this figure'}
+					</h2>
+					{#if sheet.sheets > 1}
+						<label>
+							<input type="checkbox" bind:checked={showAll} />
+							Every sheet
+						</label>
+					{/if}
+				</header>
+				<div class="scroll">
+					<table class="grid">
+						<thead>
+							<tr>
+								<th class="item">Item</th>
+								<th>Part number</th>
+								<th>Description</th>
+								<th class="qty">Qty</th>
+							</tr>
+						</thead>
+						<tbody>
+							{#each rows as { annotation, content } (annotation.block_id)}
+								{const id = $derived(annotation.block_id)}
+								<tr
+									{id}
+									{@attach (row) => {
+										if (id === requested) row.scrollIntoView({ block: 'nearest' });
+									}}
+									class={{ active: active.has(id) }}
+									onpointerenter={() => (hovered = [id])}
+									onpointerleave={() => (hovered = [])}
+									onclick={() => pick([id])}
+								>
+									<td class="mono">{annotation.data.item}</td>
+									<td class="mono">
+										<a
+											href={partHref(annotation.data.part_number)}
+											onclick={(e) => e.stopPropagation()}
+										>
+											{annotation.data.part_number}
+										</a>
+									</td>
+									<td style:padding-left="{0.75 + annotation.data.indent}rem">
+										{content?.fields?.description ?? content?.text}
+										{#if annotation.data.usable_on}
+											<span class="muted">({annotation.data.usable_on.join(', ')})</span>
+										{/if}
+									</td>
+									<td class="mono qty">{annotation.data.quantity ?? ''}</td>
+								</tr>
+							{:else}
+								<tr><td colspan="4">No parts are linked to this sheet.</td></tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+				<footer>
+					<p>
+						{#if unmatched.length > 0}
+							Callouts with no matching part:
+							{unmatched.map((c) => c.content?.text).join(', ')}.
+						{:else}
+							Point at a callout or a row to see the other.
+						{/if}
+					</p>
+					<button onclick={openSource}>
+						View on source page {data.sheet.annotation.anchor.page}
+					</button>
+				</footer>
+			</section>
+		{/if}
+	</div>
 </div>
 
 <style>
+	.head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: var(--fo-space-3) var(--fo-space-8);
+		margin-bottom: var(--fo-space-4);
+	}
+
 	h1 {
 		margin: 0;
-		font-size: 1.375rem;
+	}
+
+	.eyebrow.mono {
+		font-weight: var(--fo-font-weight-regular);
+		font-size: var(--fo-font-size-label);
+	}
+
+	.eyebrow button {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		letter-spacing: inherit;
+		text-transform: inherit;
+		cursor: pointer;
 	}
 
 	.eyebrow a {
-		color: inherit;
-	}
-
-	.title {
-		display: block;
-	}
-
-	.sub {
-		margin-bottom: 0.75rem;
-	}
-
-	.over {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.25rem 0.75rem;
-	}
-
-	.over label {
-		margin-left: auto;
-	}
-
-	.sheets a {
-		min-width: 2rem;
-		padding: 0.25rem;
-		text-align: center;
-		border-radius: 4px;
-	}
-
-	.sheets a[aria-current] {
-		background: var(--accent);
-		color: var(--bg);
 		text-decoration: none;
 	}
 
-	.layout {
+	.eyebrow :is(a, button):hover {
+		color: var(--fo-color-ink);
+		text-decoration: underline;
+	}
+
+	.ways,
+	.turn,
+	.sheets {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--fo-space-2) var(--fo-space-7);
+		font-size: var(--fo-font-size-md);
+	}
+
+	.turn {
+		gap: var(--fo-space-4);
+	}
+
+	.turn a {
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.turn a:hover {
+		text-decoration: underline;
+	}
+
+	.sheets {
+		gap: var(--fo-space-2) var(--fo-space-4);
+	}
+
+	.sheets .eyebrow {
+		margin: 0;
+	}
+
+	/* One switch with a cell for each sheet. It wraps when a figure has many. */
+	.sheets ol {
+		display: flex;
+		flex-wrap: wrap;
+		margin: 0;
+		padding: 0 1px 1px 0;
+		list-style: none;
+	}
+
+	.sheets li {
+		margin: 0 -1px -1px 0;
+	}
+
+	.sheets li a {
 		display: grid;
-		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-		gap: 1.5rem;
-		align-items: start;
+		place-items: center;
+		min-width: 1.875rem;
+		height: 1.75rem;
+		padding: 0 var(--fo-space-2);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		background: var(--fo-color-surface);
+		font: var(--fo-font-size-sm) var(--fo-font-mono);
+		text-decoration: none;
 	}
 
-	.layout.alone {
-		grid-template-columns: minmax(0, 52rem);
+	.sheets li a:hover {
+		background: var(--fo-color-sunken);
+		text-decoration: underline;
 	}
 
-	/* The drawing stays in sight while its parts scroll, so it is never taller than the window. */
+	.sheets li a[aria-current] {
+		background: var(--fo-color-focus);
+		color: var(--fo-color-ground);
+		font-weight: var(--fo-font-weight-medium);
+	}
+
+	/* The drawing and its parts are two panes that fill the window, each scrolling by itself. */
+	.panes {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(22rem, 36%);
+		grid-template-rows: minmax(0, 1fr);
+		gap: var(--fo-space-5);
+		height: max(28rem, calc(100dvh - 14rem));
+	}
+
+	.panes.alone {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:global(main:has(.panes)) {
+		padding-bottom: var(--fo-space-6);
+	}
+
 	.drawing {
-		position: sticky;
-		top: 1rem;
-		width: min(100%, calc((100vh - 2rem) * var(--ratio)));
+		container-type: size;
+		display: grid;
+		place-items: center;
+		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		background: var(--fo-color-paper);
+		color: var(--fo-color-on-paper);
+	}
+
+	/* As large as the pane allows, whatever the drawing's shape. */
+	.fit {
+		position: relative;
+		width: min(100cqw, 100cqh * var(--ratio));
 		aspect-ratio: var(--ratio);
-		margin: 0 auto;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: #fff;
 		overflow: hidden;
 	}
 
-	.drawing img {
+	.fit img {
 		position: absolute;
 		max-width: none;
+		mix-blend-mode: multiply;
 	}
 
-	.drawing svg {
+	.fit svg {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
+	}
+
+	.withheld {
+		padding: var(--fo-space-6);
+		text-align: center;
 	}
 
 	g {
@@ -336,69 +433,159 @@
 		outline: none;
 	}
 
-	rect {
-		fill: rgb(31 98 119 / 0.08);
+	g rect {
+		pointer-events: all;
 	}
 
-	.unmatched rect {
-		stroke: #b3261e;
-		stroke-dasharray: 3 2;
-	}
-
-	line,
-	circle {
-		visibility: hidden;
-		stroke: #d9480f;
-		stroke-width: 1.5;
-		fill: none;
+	g circle {
 		pointer-events: none;
 	}
 
-	g.active line,
-	g.active circle,
-	g:focus-visible line,
-	g:focus-visible circle {
-		visibility: visible;
+	.unmatched rect {
+		stroke: var(--fo-color-on-paper);
+		stroke-dasharray: 3 2;
 	}
 
-	g.active rect,
 	g:focus-visible rect {
-		fill: rgb(217 72 15 / 0.2);
-		stroke: #d9480f;
+		stroke: var(--fo-color-on-paper);
+		stroke-width: 2.5;
+	}
+
+	.parts {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		background: var(--fo-color-surface);
+	}
+
+	.parts header,
+	.parts footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--fo-space-1) var(--fo-space-4);
+		padding: var(--fo-space-3) var(--fo-space-4);
+		color: var(--fo-color-muted);
+		font-size: var(--fo-font-size-sm);
+	}
+
+	.parts header {
+		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+	}
+
+	.parts footer {
+		border-top: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+	}
+
+	.parts footer p {
+		margin: 0;
+	}
+
+	.parts footer button {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--fo-color-ink);
+		font: inherit;
+		text-decoration: underline 1px;
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
+
+	.parts footer button:hover {
+		text-decoration-thickness: 2px;
+	}
+
+	h2 {
+		margin: 0;
+		color: var(--fo-color-ink);
+		font-size: var(--fo-font-size-md);
+	}
+
+	label {
+		display: flex;
+		align-items: center;
+		gap: var(--fo-space-2);
+		cursor: pointer;
 	}
 
 	.scroll {
-		max-height: calc(100vh - 5rem);
-		margin-top: 0.5rem;
-		border-radius: var(--radius);
-		background: var(--surface);
+		flex: 1;
+		min-height: 0;
 		overflow: auto;
-		border: 1px solid var(--line);
+	}
+
+	.grid :is(th, td) {
+		padding-block: 0.5625rem;
+	}
+
+	.grid :is(th, td):first-child {
+		padding-left: var(--fo-space-4);
+	}
+
+	.grid :is(th, td):last-child {
+		padding-right: var(--fo-space-4);
+	}
+
+	.item {
+		width: 3.5rem;
+	}
+
+	.qty {
+		text-align: right;
+	}
+
+	td.mono {
+		white-space: nowrap;
 	}
 
 	tbody tr {
 		cursor: pointer;
 	}
 
-	tr.active {
-		background: var(--mark);
-	}
-
-	@media (max-width: 50rem) {
-		.layout {
-			grid-template-columns: 1fr;
+	@container main (max-width: 56rem) {
+		.panes {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: none;
+			height: auto;
 		}
 
 		.drawing {
-			position: relative;
+			container-type: inline-size;
 		}
 
-		.drawing {
-			width: 100%;
+		.fit {
+			width: min(100cqw, 80dvh * var(--ratio));
 		}
 
 		.scroll {
-			max-height: none;
+			overflow: auto visible;
+		}
+	}
+
+	/* Room for every column on a phone. */
+	@container main (max-width: 30rem) {
+		.grid :is(th, td) {
+			padding-inline: var(--fo-space-1);
+		}
+
+		/* In line with the descriptions, which are indented by their level. */
+		.grid th:nth-child(3) {
+			padding-left: var(--fo-space-3);
+		}
+
+		.grid :is(th, td):first-child {
+			padding-left: var(--fo-space-3);
+		}
+
+		.grid :is(th, td):last-child {
+			padding-right: var(--fo-space-3);
+		}
+
+		.item {
+			width: 2.5rem;
 		}
 	}
 </style>

@@ -44,4 +44,8 @@ jobs:
           bun-version: "1.4"
       - run: bun install --frozen-lockfile
       - run: bun run check
+        working-directory: web/packages/design-system
+      - run: bun test
+        working-directory: web/packages/design-system
+      - run: bun run check
       - run: bun run build

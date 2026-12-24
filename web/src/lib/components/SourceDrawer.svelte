@@ -135,14 +135,14 @@
 								alt="Page {number} of the PDF that this manual was read from"
 							/>
 						{/key}
-						<svg viewBox="0 0 {info.width} {info.height}" aria-hidden="true">
+						<svg class="on-paper" viewBox="0 0 {info.width} {info.height}" aria-hidden="true">
 							{#each boxes as { bbox: [left, top, right, bottom] }, i (i)}
 								<rect
 									x={left - 3}
 									y={top - 3}
 									width={right - left + 6}
 									height={bottom - top + 6}
-									rx="2"
+									class="lit"
 									{@attach i === 0 ? reveal : undefined}
 								/>
 							{/each}
@@ -191,10 +191,8 @@
 		display: flex;
 		flex-direction: column;
 		width: min(42rem, 100%);
-		
-		background: var(--surface);
-		border-left: 1px solid var(--line);
-		box-shadow: -1rem 0 2.5rem rgb(0 0 0 / 0.14);
+		background: var(--fo-color-surface);
+		border-left: var(--fo-border-width-hairline) solid var(--fo-color-edge);
 	}
 
 	@media (min-width: 72rem) {
@@ -213,16 +211,16 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem 1rem;
-		padding: 0.75rem 1rem;
+		gap: var(--fo-space-2) var(--fo-space-4);
+		padding: var(--fo-space-3) var(--fo-space-4);
 	}
 
 	header {
-		border-bottom: 1px solid var(--line);
+		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-rule);
 	}
 
 	footer {
-		border-top: 1px solid var(--line);
+		border-top: var(--fo-border-width-hairline) solid var(--fo-color-rule);
 	}
 
 	header p,
@@ -231,32 +229,27 @@
 	}
 
 	.title span {
-		font-size: 0.875rem;
+		font-size: var(--fo-font-size-md);
 	}
 
 	.turn,
 	.links {
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
-	}
-
-	.turn button:disabled {
-		opacity: 0.4;
-		cursor: default;
+		gap: var(--fo-space-2);
 	}
 
 	.scroll {
 		flex: 1;
 		overflow: auto;
-		padding: 1rem;
-		background: var(--sunken);
+		padding: var(--fo-space-4);
+		background: var(--fo-color-sunken);
 	}
 
 	.sheet {
 		position: relative;
-		background: #fff;
-		box-shadow: 0 0 0 1px var(--line);
+		background: var(--fo-color-paper);
+		outline: var(--fo-border-width-hairline) solid var(--fo-color-rule);
 	}
 
 	.sheet img,
@@ -267,13 +260,11 @@
 		height: 100%;
 	}
 
-	rect {
-		fill: rgb(255 196 0 / 0.22);
-		stroke: #b27b00;
-		stroke-width: 1.5;
+	.sheet img {
+		mix-blend-mode: multiply;
 	}
 
 	.state {
-		padding: 2rem 1rem;
+		padding: var(--fo-space-8) var(--fo-space-4);
 	}
 </style>

@@ -59,48 +59,46 @@
 	}
 
 	ol ol {
-		margin: 0.125rem 0 0.5rem;
-		padding-left: 0.75rem;
-		border-left: 1px solid var(--line);
+		margin: 0 0 var(--fo-space-2);
+		padding-left: var(--fo-space-3);
 	}
 
 	a {
 		display: block;
-		padding: 0.25rem 0.5rem;
-		border-radius: 4px;
-		color: inherit;
+		padding: var(--fo-space-1) var(--fo-space-3);
+		border-left: var(--fo-border-width-strong) solid transparent;
 		text-decoration: none;
 		overflow-wrap: anywhere;
 	}
 
 	ol ol a {
-		color: var(--muted);
+		color: var(--fo-color-muted);
 	}
 
 	a:hover {
-		background: var(--accent-soft);
-		color: var(--accent);
+		color: var(--fo-color-ink);
+		text-decoration: underline 1px;
 	}
 
 	.number {
 		display: block;
-		color: var(--muted);
-		font-size: 0.6875rem;
-		font-weight: 600;
-		letter-spacing: 0.06em;
+		color: var(--fo-color-muted);
+		font: var(--fo-font-size-label) / var(--fo-line-height-body) var(--fo-font-mono);
+		text-transform: uppercase;
 	}
 
 	.aside > a {
-		color: var(--muted);
+		color: var(--fo-color-muted);
 	}
 
 	a.here {
-		font-weight: 600;
+		font-weight: var(--fo-font-weight-semibold);
 	}
 
+	/* The place that is open is marked like an open tab. */
 	a[aria-current] {
-		background: var(--accent-soft);
-		color: var(--accent);
-		font-weight: 600;
+		border-color: var(--fo-color-focus);
+		color: var(--fo-color-ink);
+		font-weight: var(--fo-font-weight-semibold);
 	}
 </style>

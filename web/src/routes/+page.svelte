@@ -120,48 +120,54 @@
 
 <style>
 	.find {
-		padding: 2rem 0 1rem;
+		padding: var(--fo-space-8) 0 var(--fo-space-4);
 		max-width: 46rem;
 	}
 
 	form {
 		display: flex;
-		gap: 0.5rem;
-		margin: 1rem 0 0.75rem;
+		gap: var(--fo-space-2);
+		margin: var(--fo-space-4) 0 var(--fo-space-3);
 	}
 
 	input {
 		flex: 1;
-		padding: 0.75rem 1rem;
-		font-size: 1.125rem;
+		padding: var(--fo-space-3) var(--fo-space-4);
+		font-size: var(--fo-font-size-body);
+	}
+
+	form button {
+		padding-inline: var(--fo-space-6);
 	}
 
 	.tries {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--fo-space-2);
 	}
 
 	.tries a {
+		font-family: var(--fo-font-mono);
+		font-size: var(--fo-font-size-xs);
 		text-decoration: none;
 	}
 
 	.tries a:hover {
-		border-color: var(--accent);
-		color: var(--accent);
+		border-color: var(--fo-color-frame);
+		color: var(--fo-color-ink);
 	}
 
 	.head {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--fo-space-4);
 	}
 
 	.head a {
-		margin-left: 1rem;
-		font-size: 0.875rem;
+		margin-left: var(--fo-space-4);
+		font-size: var(--fo-font-size-md);
 	}
 
 	.manuals {
@@ -169,13 +175,13 @@
 	}
 
 	.totals {
-		margin: 0.75rem 0 0;
+		margin: var(--fo-space-3) 0 0;
 	}
 
 	.pair {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
-		gap: 0 2rem;
+		gap: 0 var(--fo-space-8);
 	}
 
 	.card p:last-child {
@@ -186,10 +192,9 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.25rem 0.5rem;
-		padding: 0.375rem 0.625rem;
-		border-radius: 6px;
-		background: var(--sunken);
+		gap: var(--fo-space-1) var(--fo-space-2);
+		padding: var(--fo-space-2) var(--fo-space-3);
+		background: var(--fo-color-sunken);
 	}
 
 	.endpoint code {
@@ -198,7 +203,7 @@
 
 	@media (max-width: 40rem) {
 		.find {
-			padding-top: 0.5rem;
+			padding-top: var(--fo-space-2);
 		}
 
 		form button {

@@ -126,9 +126,9 @@
 						<span class="name">
 							<span class="eyebrow">{familyLabel(manual)}</span>
 							<strong>{manualName(manual)}</strong>
-							<span class="ids small">
+							<span class="ids">
 								{#each document.identifiers as { system, value } (system)}
-									<span><span class="muted">{system}</span> <span class="mono">{value}</span></span>
+									<span>{system} {value}</span>
 								{/each}
 							</span>
 						</span>
@@ -166,7 +166,7 @@
 	.controls {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem 1rem;
+		gap: var(--fo-space-2) var(--fo-space-4);
 		align-items: center;
 	}
 
@@ -178,28 +178,15 @@
 	.controls label {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--fo-space-2);
 		margin-left: auto;
 	}
 
 	.facets {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.375rem;
-		margin: 0.75rem 0 1rem;
-	}
-
-	.facets button {
-		font: inherit;
-		font-size: 0.8125rem;
-		cursor: pointer;
-	}
-
-	.facets [aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
-		font-weight: 600;
+		gap: var(--fo-space-2);
+		margin: var(--fo-space-3) 0 var(--fo-space-4);
 	}
 
 	.gap {
@@ -207,12 +194,11 @@
 	}
 
 	.list {
-		margin: 0.5rem 0 0;
+		margin: var(--fo-space-2) 0 0;
 		padding: 0;
 		list-style: none;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: var(--surface);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		background: var(--fo-color-surface);
 		overflow: hidden;
 	}
 
@@ -220,20 +206,22 @@
 	.list a {
 		display: grid;
 		grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 1.1fr);
-		gap: 0.25rem 1.5rem;
-		padding: 0.875rem 1.125rem;
+		gap: var(--fo-space-1) var(--fo-space-6);
+		padding: var(--fo-space-4) var(--fo-space-4);
 	}
 
 	.names {
-		padding-block: 0.5rem;
-		background: var(--sunken);
-		color: var(--muted);
-		font-size: 0.8125rem;
-		font-weight: 600;
+		padding-block: var(--fo-space-2);
+		background: var(--fo-color-sunken);
+		color: var(--fo-color-muted);
+		font-size: var(--fo-font-size-label);
+		font-weight: var(--fo-font-weight-medium);
+		letter-spacing: var(--fo-letter-spacing-label);
+		text-transform: uppercase;
 	}
 
 	.list li + li {
-		border-top: 1px solid var(--line);
+		border-top: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 	}
 
 	.list a {
@@ -242,7 +230,7 @@
 	}
 
 	.list a:hover {
-		background: var(--accent-soft);
+		background: var(--fo-color-sunken);
 	}
 
 	.list a > span {
@@ -256,10 +244,11 @@
 	}
 
 	.ids {
-		flex-direction: row;
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0 0.875rem;
+		flex-flow: wrap;
+		gap: 0 var(--fo-space-4);
+		color: var(--fo-color-muted);
+		font: var(--fo-font-size-xs) / var(--fo-line-height-body) var(--fo-font-mono);
 	}
 
 	@media (max-width: 52rem) {

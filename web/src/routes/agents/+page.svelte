@@ -131,21 +131,20 @@
 	}
 
 	.lead {
-		font-size: 1.0625rem;
+		font-size: var(--fo-font-size-lg);
 	}
 
 	.copy {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 0.75rem;
+		gap: var(--fo-space-2) var(--fo-space-3);
 	}
 
 	.copy code {
 		flex: 1 1 16rem;
-		padding: 0.5rem 0.75rem;
-		border-radius: 6px;
-		background: var(--sunken);
+		padding: var(--fo-space-2) var(--fo-space-3);
+		background: var(--fo-color-sunken);
 		overflow-wrap: anywhere;
 	}
 
@@ -155,39 +154,38 @@
 
 	.tools {
 		margin: 0;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: var(--surface);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+		background: var(--fo-color-surface);
 	}
 
 	.tools > div {
-		padding: 0.75rem 1rem;
+		padding: var(--fo-space-3) var(--fo-space-4);
 	}
 
 	.tools > div + div {
-		border-top: 1px solid var(--line);
+		border-top: var(--fo-border-width-hairline) solid var(--fo-color-rule);
 	}
 
 	dt {
-		font-weight: 600;
+		font-weight: var(--fo-font-weight-semibold);
 	}
 
 	dt code {
-		margin-left: 0.5rem;
-		font-weight: 400;
-		font-size: 0.8125rem;
+		margin-left: var(--fo-space-2);
+		font-weight: var(--fo-font-weight-regular);
+		font-size: var(--fo-font-size-sm);
 	}
 
 	dd {
 		margin: 0.125rem 0 0;
-		font-size: 0.9375rem;
+		font-size: var(--fo-font-size-md);
 	}
 
 	.asks {
-		padding-left: 1.25rem;
+		padding-left: var(--fo-space-5);
 	}
 
 	.asks li {
-		margin-bottom: 0.25rem;
+		margin-bottom: var(--fo-space-1);
 	}
 </style>

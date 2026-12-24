@@ -48,16 +48,16 @@
 	}
 
 	.drop {
-		margin: 1.5rem 0;
-		padding: 2.5rem 1.5rem;
+		margin: var(--fo-space-6) 0;
+		padding: var(--fo-space-10) var(--fo-space-6);
 		text-align: center;
 	}
 
 	.steps {
-		padding-left: 1.25rem;
+		padding-left: var(--fo-space-5);
 	}
 
 	.steps li {
-		margin-bottom: 0.75rem;
+		margin-bottom: var(--fo-space-3);
 	}
 </style>

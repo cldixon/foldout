@@ -59,9 +59,9 @@
 
 	.card {
 		display: grid;
+		align-content: start;
 		gap: 0.125rem;
-		height: 100%;
-		padding: 0.75rem 0.875rem;
+		padding: var(--fo-space-3) var(--fo-space-4);
 	}
 
 	.eyebrow {
@@ -78,6 +78,6 @@
 	}
 
 	.note {
-		margin: 0.5rem 0 0;
+		margin: var(--fo-space-2) 0 0;
 	}
 </style>

@@ -77,7 +77,7 @@
 	.gallery {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-		gap: 1.25rem 1rem;
+		gap: var(--fo-space-5) var(--fo-space-4);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -94,16 +94,15 @@
 		display: grid;
 		place-items: center;
 		aspect-ratio: 4 / 3;
-		margin-bottom: 0.375rem;
-		padding: 0.5rem;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: #fff;
+		margin-bottom: var(--fo-space-2);
+		padding: var(--fo-space-2);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+		background: var(--fo-color-paper);
 		overflow: hidden;
 	}
 
 	a:hover .picture {
-		border-color: var(--accent);
+		border-color: var(--fo-color-frame);
 	}
 
 	/* As large as fits the tile, whatever the drawing's shape. */
@@ -121,7 +120,7 @@
 	}
 
 	strong {
-		font-size: 0.9375rem;
-		line-height: 1.3;
+		font-size: var(--fo-font-size-md);
+		line-height: var(--fo-line-height-snug);
 	}
 </style>

@@ -36,7 +36,7 @@
 	{#if data.tables.length === 0}
 		<p class="planned">No tables were found in this manual.</p>
 	{:else}
-		<div class="scroll-x">
+		<div class="scroll-x sheet-table">
 			<table class="grid">
 				<thead>
 					<tr><th>Table</th><th>Title</th><th>In</th><th class="n">Rows</th></tr>
@@ -48,7 +48,7 @@
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 							<td><a href={table.href}>{table.title || `Table ${table.number}`}</a></td>
 							<td class="muted">{table.unit}</td>
-							<td class="n">{table.rows}</td>
+							<td class="n mono">{table.rows}</td>
 						</tr>
 					{:else}
 						<tr><td colspan="4" class="muted">No table matches that.</td></tr>
@@ -67,11 +67,6 @@
 	input {
 		width: 20rem;
 		max-width: 100%;
-	}
-
-	.grid {
-		border: 1px solid var(--line);
-		background: var(--surface);
 	}
 
 	.n {

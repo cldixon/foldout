@@ -247,16 +247,14 @@
 		max-height: min(40rem, calc(100dvh - 4rem));
 		margin: 10vh auto auto;
 		padding: 0;
-		border: 1px solid var(--line);
-		border-radius: 12px;
-		background: var(--surface);
-		color: var(--ink);
-		box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.25);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-frame);
+		background: var(--fo-color-surface);
+		color: var(--fo-color-ink);
 		overflow: hidden;
 	}
 
 	dialog::backdrop {
-		background: rgb(10 16 18 / 0.45);
+		background: rgb(0 0 0 / 0.5);
 	}
 
 	.box {
@@ -268,75 +266,76 @@
 	.ask {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.75rem 0.5rem 1rem;
-		border-bottom: 1px solid var(--line);
+		gap: var(--fo-space-2);
+		padding: var(--fo-space-2) var(--fo-space-3) var(--fo-space-2) var(--fo-space-4);
+		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-rule);
 	}
 
 	input {
 		flex: 1;
 		min-width: 0;
-		padding: 0.5rem 0;
+		padding: var(--fo-space-2) 0;
 		border: 0;
 		background: none;
 		color: inherit;
 		font: inherit;
-		font-size: 1.125rem;
+		font-size: var(--fo-font-size-lg);
 		outline: none;
 	}
 
 	.scope {
 		display: flex;
-		gap: 0.375rem;
-		padding: 0.5rem 1rem 0;
+		gap: var(--fo-space-2);
+		padding: var(--fo-space-2) var(--fo-space-4) 0;
 	}
 
 	.scope .chip {
+		display: block;
 		max-width: 60%;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		display: block;
-		font: inherit;
-		font-size: 0.8125rem;
-		cursor: pointer;
-	}
-
-	.scope [aria-pressed='true'] {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
-		font-weight: 600;
 	}
 
 	.results {
 		flex: 1;
 		overflow-y: auto;
-		padding: 0.5rem;
+		padding: var(--fo-space-1) 0 var(--fo-space-2);
 		min-height: 6rem;
 	}
 
 	.eyebrow {
-		margin: 0.5rem 0.5rem 0.25rem;
+		margin: var(--fo-space-3) var(--fo-space-4) var(--fo-space-1);
 	}
 
 	a[role='option'] {
 		display: grid;
-		grid-template-columns: 4.25rem minmax(0, 1fr);
-		gap: 0.75rem;
-		padding: 0.4375rem 0.5rem;
-		border-radius: 6px;
-		color: inherit;
+		grid-template-columns: 4rem minmax(0, 1fr);
+		gap: var(--fo-space-3);
+		padding: var(--fo-space-2) var(--fo-space-4);
+		font-size: var(--fo-font-size-md);
+		line-height: var(--fo-line-height-snug);
 		text-decoration: none;
 	}
 
 	a[aria-selected='true'] {
-		background: var(--accent-soft);
+		background: var(--fo-color-highlight);
+		box-shadow: inset var(--fo-border-width-marker) 0 var(--fo-color-focus);
+		color: var(--fo-color-on-highlight);
+	}
+
+	a[aria-selected='true'] :is(.kind, .where) {
+		color: inherit;
+	}
+
+	a[aria-selected='true'] mark {
+		background: none;
+		text-decoration: underline 2px;
 	}
 
 	.kind {
-		padding-top: 0.125rem;
-		color: var(--muted);
-		font-size: 0.75rem;
+		color: var(--fo-color-muted);
+		font-size: var(--fo-font-size-xs);
+		line-height: 1.6;
 	}
 
 	.what {
@@ -348,7 +347,7 @@
 	.line {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 0.625rem;
+		gap: 0 var(--fo-space-3);
 	}
 
 	.line strong {
@@ -361,30 +360,30 @@
 		line-clamp: 2;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
-		font-size: 0.875rem;
+		font-size: var(--fo-font-size-md);
 	}
 
 	.where {
-		color: var(--muted);
-		font-size: 0.8125rem;
+		color: var(--fo-color-muted);
+		font-size: var(--fo-font-size-sm);
 	}
 
 	.none {
 		margin: 0;
-		padding: 1.5rem 0.5rem;
-		color: var(--muted);
+		padding: var(--fo-space-6) var(--fo-space-4);
+		color: var(--fo-color-muted);
 	}
 
 	footer {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 1.25rem;
+		gap: var(--fo-space-1) var(--fo-space-5);
 		align-items: center;
-		padding: 0.5rem 1rem;
-		border-top: 1px solid var(--line);
-		background: var(--sunken);
-		color: var(--muted);
-		font-size: 0.8125rem;
+		padding: var(--fo-space-2) var(--fo-space-4);
+		border-top: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+		background: var(--fo-color-sunken);
+		color: var(--fo-color-muted);
+		font-size: var(--fo-font-size-sm);
 	}
 
 	footer a {
@@ -393,7 +392,7 @@
 
 	@media (max-width: 40rem) {
 		dialog {
-			margin-top: 0.75rem;
+			margin-top: var(--fo-space-3);
 			max-height: calc(100dvh - 1.5rem);
 		}
 

@@ -12,18 +12,17 @@
 
 <style>
 	.notice {
-		padding: 0.625rem 0.875rem;
-		border-left: 4px solid var(--muted);
-		border-radius: 0 6px 6px 0;
-		background: var(--sunken);
+		padding: var(--fo-space-3) var(--fo-space-4);
+		border-left: var(--fo-border-width-marker) solid var(--fo-color-muted);
+		background: var(--fo-color-sunken);
 		text-align: left;
-		font-weight: 400;
+		font-weight: var(--fo-font-weight-regular);
 	}
 
 	.label {
 		display: block;
-		font-size: 0.75rem;
-		letter-spacing: 0.06em;
+		font-size: var(--fo-font-size-label);
+		letter-spacing: var(--fo-letter-spacing-label);
 		text-transform: uppercase;
 	}
 
@@ -34,20 +33,20 @@
 
 	[data-severity='danger'],
 	[data-severity='warning'] {
-		border-color: var(--danger);
-		background: var(--danger-soft);
+		border-color: var(--fo-color-danger);
+		background: var(--fo-color-danger-soft);
 	}
 
 	:is([data-severity='danger'], [data-severity='warning']) .label {
-		color: var(--danger);
+		color: var(--fo-color-danger);
 	}
 
 	[data-severity='caution'] {
-		border-color: var(--caution);
-		background: var(--caution-soft);
+		border-color: var(--fo-color-caution);
+		background: var(--fo-color-caution-soft);
 	}
 
 	[data-severity='caution'] .label {
-		color: var(--caution);
+		color: var(--fo-color-caution);
 	}
 </style>

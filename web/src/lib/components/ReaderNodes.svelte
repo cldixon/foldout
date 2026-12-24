@@ -128,7 +128,7 @@
 						{#if node.number}<span class="muted">Table {node.number}</span>{/if}
 						{node.title}
 					</figcaption>
-					<div class="scroll-x">
+					<div class="scroll-x sheet-table">
 						<table class="grid">
 							<tbody>
 								{#each node.rows as row (row.id)}
@@ -150,7 +150,7 @@
 													<td
 														colspan={span}
 														style:padding-left={c === 0 && row.depth
-															? `${0.625 + row.depth}rem`
+															? `${0.75 + row.depth}rem`
 															: undefined}>{cell}</td
 													>
 												{/if}
@@ -266,19 +266,16 @@
 <style>
 	.nodes {
 		--tools: 7.5rem;
-		font-size: 1.0625rem;
-		line-height: 1.6;
 	}
 
 	.node {
 		position: relative;
-		margin: 0 0 0.75rem;
-		border-radius: 4px;
+		margin: 0 0 var(--fo-space-3);
 	}
 
 	.node:target {
-		background: var(--mark);
-		box-shadow: 0 0 0 0.375rem var(--mark);
+		background: var(--fo-color-highlight-soft);
+		box-shadow: 0 0 0 0.375rem var(--fo-color-highlight-soft);
 	}
 
 	/* The small actions sit in the margin and show for the piece under the pointer. */
@@ -308,17 +305,17 @@
 	}
 
 	.heading h1 {
-		margin-bottom: 1.25rem;
+		margin-bottom: var(--fo-space-5);
 		font-size: clamp(1.25rem, 1rem + 1.6vw, 1.625rem);
 	}
 
 	.heading h2 {
-		margin: 2.25rem 0 0.75rem;
-		font-size: 1.25rem;
+		margin: 2.25rem 0 var(--fo-space-3);
+		font-size: var(--fo-font-size-xl);
 	}
 
 	.heading h3 {
-		margin: 1.5rem 0 0.5rem;
+		margin: var(--fo-space-6) 0 var(--fo-space-2);
 	}
 
 	.heading:first-child h2 {
@@ -332,14 +329,19 @@
 
 	.para {
 		display: flex;
-		gap: 0.625rem;
+		min-width: 0;
+		gap: var(--fo-space-3);
 		padding-left: calc(var(--depth) * 1.5rem);
+	}
+
+	.para > .scroll-x {
+		min-width: 0;
 	}
 
 	.marker {
 		flex: none;
-		min-width: 1.5rem;
-		color: var(--muted);
+		min-width: 1.75rem;
+		color: var(--fo-color-muted);
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -351,81 +353,73 @@
 	}
 
 	.emphasis {
-		font-weight: 600;
+		font-weight: var(--fo-font-weight-semibold);
 	}
 
 	.missing {
-		text-decoration: underline dotted var(--muted);
+		text-decoration: underline dotted var(--fo-color-muted);
 	}
 
 	/* Text that the manual sets in columns without calling it a table, such as an equation's terms. */
 	.layout {
 		border-collapse: collapse;
-		font-size: 0.9375rem;
+		font-size: var(--fo-font-size-md);
 	}
 
 	.layout td {
-		padding: 0.125rem 1rem 0.125rem 0;
+		padding: 0.125rem var(--fo-space-4) 0.125rem 0;
 		vertical-align: top;
 	}
 
 	figure {
-		margin: 1.25rem 0;
+		margin: var(--fo-space-5) 0;
 	}
 
 	figcaption {
-		font-size: 0.9375rem;
-		font-weight: 600;
+		font-size: var(--fo-font-size-md);
+		font-weight: var(--fo-font-weight-semibold);
 	}
 
 	.table figcaption {
-		margin-bottom: 0.375rem;
+		margin-bottom: var(--fo-space-2);
 	}
 
 	.table .grid {
-		font-size: 0.9375rem;
-		border: 1px solid var(--line);
-		background: var(--surface);
+		line-height: var(--fo-line-height-body);
 	}
 
 	.table tr.heading th {
-		background: var(--sunken);
-		color: var(--ink);
-	}
-
-	.table tr:target {
-		background: var(--mark);
+		color: var(--fo-color-ink);
 	}
 
 	.warn {
-		padding: 0.5rem;
+		padding: var(--fo-space-2);
 	}
 
 	.drawing figcaption {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
-		gap: 0.25rem 1rem;
-		margin-top: 0.5rem;
+		gap: var(--fo-space-1) var(--fo-space-4);
+		margin-top: var(--fo-space-2);
 	}
 
 	.open {
-		font-size: 0.875rem;
-		font-weight: 400;
+		font-size: var(--fo-font-size-md);
+		font-weight: var(--fo-font-weight-regular);
 		white-space: nowrap;
 	}
 
 	.single {
 		display: block;
-		padding: 0.75rem;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: #fff;
+		padding: var(--fo-space-3);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+		background: var(--fo-color-paper);
 	}
 
 	.single:hover,
 	.sheets a:hover .thumb {
-		border-color: var(--accent);
+		border-color: var(--fo-color-frame);
 	}
 
 	/* A figure's sheets in one row that scrolls sideways, so that what follows them stays near. */
@@ -433,9 +427,9 @@
 		display: grid;
 		grid-auto-flow: column;
 		grid-auto-columns: 10.5rem;
-		gap: 0.75rem;
+		gap: var(--fo-space-3);
 		margin: 0;
-		padding: 0.125rem 0.125rem 0.5rem;
+		padding: 0.125rem 0.125rem var(--fo-space-2);
 		list-style: none;
 		overflow-x: auto;
 	}
@@ -443,7 +437,7 @@
 	.sheets a {
 		display: grid;
 		gap: 0.125rem;
-		font-size: 0.8125rem;
+		font-size: var(--fo-font-size-sm);
 		text-decoration: none;
 		text-align: center;
 	}
@@ -453,25 +447,24 @@
 		display: grid;
 		place-items: center;
 		aspect-ratio: 1;
-		padding: 0.375rem;
-		border: 1px solid var(--line);
-		border-radius: 6px;
-		background: #fff;
+		padding: var(--fo-space-2);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+		background: var(--fo-color-paper);
 		overflow: hidden;
 	}
 
 	.withheld {
-		background: var(--sunken);
-		color: var(--muted);
+		background: var(--fo-color-sunken);
+		color: var(--fo-color-muted);
 	}
 
 	.parts h3 {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 0 0.5rem;
-		margin: 1.5rem 0 0.5rem;
-		font-size: 0.9375rem;
+		gap: 0 var(--fo-space-2);
+		margin: var(--fo-space-6) 0 var(--fo-space-2);
+		font-size: var(--fo-font-size-md);
 	}
 
 	.parts .open {
@@ -480,31 +473,36 @@
 
 	.index {
 		columns: 19rem;
-		column-gap: 2rem;
+		column-gap: var(--fo-space-8);
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		font-size: 0.875rem;
+		font-size: var(--fo-font-size-md);
 	}
 
 	.index li {
 		display: flex;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--fo-space-4);
 		padding: 0.1875rem 0;
-		border-bottom: 1px solid var(--line);
+		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-rule);
 		break-inside: avoid;
 	}
 
 	.index li:target {
-		background: var(--mark);
+		background: var(--fo-color-highlight);
+		color: var(--fo-color-on-highlight);
+	}
+
+	.index li:target .muted {
+		color: inherit;
 	}
 
 	.refs {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: end;
-		gap: 0 0.75rem;
+		gap: 0 var(--fo-space-3);
 	}
 
 	.form {
@@ -512,8 +510,8 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem 1rem;
-		font-size: 0.9375rem;
+		gap: var(--fo-space-2) var(--fo-space-4);
+		font-size: var(--fo-font-size-md);
 	}
 
 	.form p {
