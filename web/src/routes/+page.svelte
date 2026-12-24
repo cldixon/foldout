@@ -30,7 +30,7 @@
 <svelte:head><title>Foldout</title></svelte:head>
 
 <div class="page">
-	<section class="find" aria-labelledby="find">
+	<section class="find on-chrome masthead" aria-labelledby="find">
 		<h1 id="find">Find it in your manuals</h1>
 		<form action={resolve('/search')} role="search">
 			<input
@@ -149,8 +149,23 @@
 
 <style>
 	.find {
-		padding: var(--fo-space-8) 0 var(--fo-space-4);
+		margin-top: calc(-1 * var(--fo-space-6));
+		padding: var(--fo-space-12) 0 var(--fo-space-10);
+	}
+
+	.find > * {
 		max-width: 46rem;
+	}
+
+	/* Each part of the page opens with a firm line. */
+	section:not(.find) {
+		margin-top: var(--fo-space-10);
+		border-top: var(--fo-border-width-strong) solid var(--fo-color-edge);
+	}
+
+	section > :global(h2),
+	.head h2 {
+		margin-top: var(--fo-space-3);
 	}
 
 	form {
@@ -246,11 +261,11 @@
 
 	@media (max-width: 40rem) {
 		.find {
-			padding-top: var(--fo-space-2);
+			padding-block: var(--fo-space-8) var(--fo-space-6);
 		}
 
 		form button {
-			display: none;
+			padding-inline: var(--fo-space-4);
 		}
 	}
 </style>

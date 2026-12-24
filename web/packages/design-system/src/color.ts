@@ -1,9 +1,10 @@
 /**
  * Color, by what it is for. Every name has a value in both themes.
  *
- * The light theme is the drafting sheet: an off-white ground, white for content, graphite ink
- * and thin rules. The dark theme is the instrument panel: charcoal, warm white text and amber.
- * Each has one highlight color, and it means one thing: this is the item you chose.
+ * The light theme is the drafting sheet in a steel housing: a grey ground, white for content,
+ * graphite ink, and graphite around it. The dark theme is the instrument panel: charcoal, warm white text and amber.
+ * Each has one highlight color, and it means: this is the item you chose. In the light
+ * theme it is also the main button of a page.
  */
 export const colorNames = [
 	'ground',
@@ -24,7 +25,16 @@ export const colorNames = [
 	'danger',
 	'dangerSoft',
 	'caution',
-	'cautionSoft'
+	'cautionSoft',
+	'chrome',
+	'onChrome',
+	'chromeMuted',
+	'chromeRule',
+	'chromeField',
+	'band',
+	'onBand',
+	'action',
+	'onAction'
 ] as const;
 
 export type ColorName = (typeof colorNames)[number];
@@ -51,19 +61,28 @@ export const colorUse: Readonly<Record<ColorName, string>> = {
 	danger: 'A warning notice, and an error.',
 	dangerSoft: 'The fill behind a warning notice.',
 	caution: 'A caution notice.',
-	cautionSoft: 'The fill behind a caution notice.'
+	cautionSoft: 'The fill behind a caution notice.',
+	chrome: 'The housing around the content: the site bar, the plate with a manual\'s name, and the top of the home and cover pages. Graphite in the light theme.',
+	onChrome: 'Text on the housing.',
+	chromeMuted: 'Secondary text on the housing.',
+	chromeRule: 'Lines and the edges of controls on the housing.',
+	chromeField: 'A field or a button on the housing.',
+	band: 'The head of a table.',
+	onBand: 'Column names on a table head.',
+	action: 'The one main button of a page.',
+	onAction: 'Text on the main button.'
 };
 
 export const light: ColorTheme = {
-	ground: '#eeede8',
+	ground: '#dfe2e2',
 	surface: '#ffffff',
-	sunken: '#f6f5f1',
+	sunken: '#eff1f1',
 	paper: '#ffffff',
 	onPaper: '#1a1c1e',
 	ink: '#1a1c1e',
-	muted: '#5a5e62',
-	rule: '#c9c7bf',
-	ruleSoft: '#e3e1da',
+	muted: '#50565b',
+	rule: '#a9afb1',
+	ruleSoft: '#d5d9d9',
 	edge: '#1a1c1e',
 	frame: '#1a1c1e',
 	highlight: '#f5c400',
@@ -73,7 +92,16 @@ export const light: ColorTheme = {
 	danger: '#b42318',
 	dangerSoft: '#fbecea',
 	caution: '#7a5200',
-	cautionSoft: '#fbf1d6'
+	cautionSoft: '#fbf1d6',
+	chrome: '#22262a',
+	onChrome: '#f1f2f1',
+	chromeMuted: '#a8afb5',
+	chromeRule: '#4a5157',
+	chromeField: '#30353a',
+	band: '#3c434a',
+	onBand: '#eceeee',
+	action: '#f5c400',
+	onAction: '#1a1c1e'
 };
 
 export const dark: ColorTheme = {
@@ -95,7 +123,16 @@ export const dark: ColorTheme = {
 	danger: '#f0877e',
 	dangerSoft: '#3a1e1c',
 	caution: '#e6b84d',
-	cautionSoft: '#33290f'
+	cautionSoft: '#33290f',
+	chrome: '#15171a',
+	onChrome: '#e8e6e0',
+	chromeMuted: '#9aa0a6',
+	chromeRule: '#34383d',
+	chromeField: '#1e2125',
+	band: '#191b1f',
+	onBand: '#9aa0a6',
+	action: '#e8e6e0',
+	onAction: '#15171a'
 };
 
 export const themes: Readonly<Record<ThemeName, ColorTheme>> = { light, dark };
@@ -121,5 +158,11 @@ export const textPairs: ReadonlyArray<readonly [text: ColorName, background: Col
 	['ink', 'dangerSoft'],
 	['caution', 'surface'],
 	['caution', 'cautionSoft'],
-	['ink', 'cautionSoft']
+	['ink', 'cautionSoft'],
+	['onChrome', 'chrome'],
+	['onChrome', 'chromeField'],
+	['chromeMuted', 'chrome'],
+	['chromeMuted', 'chromeField'],
+	['onBand', 'band'],
+	['onAction', 'action']
 ];

@@ -16,7 +16,7 @@
 	} = $props();
 </script>
 
-<header>
+<header class="on-chrome">
 	<div class="name">
 		<p class="ids">
 			{#each manual.document.identifiers as { system, value }, i (system)}

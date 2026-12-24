@@ -212,8 +212,8 @@
 
 	.names {
 		padding-block: var(--fo-space-2);
-		background: var(--fo-color-sunken);
-		color: var(--fo-color-muted);
+		background: var(--fo-color-band);
+		color: var(--fo-color-on-band);
 		font-size: var(--fo-font-size-label);
 		font-weight: var(--fo-font-weight-medium);
 		letter-spacing: var(--fo-letter-spacing-label);

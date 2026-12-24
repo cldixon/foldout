@@ -10,6 +10,21 @@
 				const theme = localStorage.getItem('foldout:theme');
 				if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
 			} catch {}
+
+			// A tap before the page's scripts run would be lost. The last one is kept on what was tapped,
+			// which can light up at once, and is made again when the page is ready. See early.ts.
+			document.addEventListener(
+				'click',
+				(event) => {
+					if ('ready' in document.documentElement.dataset) return;
+					const at = event.target.closest('[data-early], a, button, input, label');
+					document.querySelector('[data-tapped]')?.removeAttribute('data-tapped');
+					if (!at?.matches('[data-early]')) return;
+					const { left, top } = at.getBoundingClientRect();
+					at.setAttribute('data-tapped', `${event.clientX - left} ${event.clientY - top}`);
+				},
+				true
+			);
 		</script>
 		%sveltekit.head%
 	</head>

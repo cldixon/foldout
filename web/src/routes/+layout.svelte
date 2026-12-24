@@ -6,12 +6,14 @@
 	import '@fontsource/ibm-plex-mono/400.css';
 	import '@fontsource/ibm-plex-mono/500.css';
 	import '../app.css';
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import CommandPalette from '#lib/components/CommandPalette.svelte';
 	import JobToast from '#lib/components/JobToast.svelte';
 	import SourceDrawer from '#lib/components/SourceDrawer.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import { repeatEarlyTap } from '#lib/early.ts';
 	import { currentJob, loadJobs } from '#lib/state/jobs.svelte.ts';
 	import { openPalette, ui } from '#lib/state/ui.svelte.ts';
 	import type { LayoutProps } from './$types';
@@ -37,6 +39,7 @@
 	]);
 
 	$effect(loadJobs);
+	onMount(repeatEarlyTap);
 
 	let mac = $state(false);
 	$effect(() => {
@@ -52,7 +55,7 @@
 
 <a class="skip" href="#main">Skip to the page</a>
 
-<header>
+<header class="on-chrome">
 	<a class="brand" href={resolve('/')}>Foldout</a>
 	<nav aria-label="Site">
 		{#each places as { label, href, here, count } (label)}
@@ -126,11 +129,16 @@
 
 	nav {
 		display: flex;
+		align-self: stretch;
 		gap: var(--fo-space-6);
 	}
 
 	nav a {
-		padding: var(--fo-space-1) 0;
+		display: grid;
+		grid-auto-flow: column;
+		align-items: center;
+		height: 100%;
+		border-block: var(--fo-border-width-marker) solid transparent;
 		white-space: nowrap;
 		color: var(--fo-color-muted);
 		text-decoration: none;
@@ -140,7 +148,9 @@
 		color: var(--fo-color-ink);
 	}
 
+	/* The place that is open is marked at the foot of the bar. */
 	nav a[aria-current] {
+		border-bottom-color: var(--fo-color-highlight);
 		color: var(--fo-color-ink);
 		font-weight: var(--fo-font-weight-semibold);
 	}

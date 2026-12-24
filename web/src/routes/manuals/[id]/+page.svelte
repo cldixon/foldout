@@ -81,7 +81,7 @@
 <svelte:head><title>{manualName(data.manual)} · Foldout</title></svelte:head>
 
 <div class="page cover">
-	<div class="front">
+	<div class="front on-chrome masthead">
 		<p class="eyebrow">{familyLabel(data.manual)}</p>
 		<h1>{document.title}</h1>
 
@@ -196,8 +196,12 @@
 
 <style>
 	.front {
+		margin-top: calc(-1 * var(--fo-space-5));
+		padding: var(--fo-space-8) 0;
+	}
+
+	.front > * {
 		max-width: 52rem;
-		padding-top: var(--fo-space-2);
 	}
 
 	h1 {

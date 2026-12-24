@@ -436,6 +436,7 @@
 							{const [left, top, right, bottom] = $derived(annotation.anchor.bbox)}
 							{const targets = $derived(rowsOf(annotation))}
 							<g
+								data-early
 								role="button"
 								tabindex="0"
 								aria-label="Callout {content?.text}"
@@ -510,6 +511,7 @@
 								{const id = $derived(annotation.block_id)}
 								<tr
 									{id}
+									data-early
 									{@attach (row) => {
 										if (id === requested) showRow(row.id);
 									}}

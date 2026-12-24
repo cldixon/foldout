@@ -121,10 +121,10 @@
 	/* The contents, then the text at a width that reads well, then a margin for its small actions. */
 	.reader {
 		display: grid;
-		grid-template-columns: 17rem minmax(0, 46rem);
+		grid-template-columns: 17rem minmax(0, 49rem);
 		grid-template-areas: 'contents bar' 'contents article';
 		gap: 0 var(--fo-space-12);
-		max-width: 76rem;
+		max-width: 79rem;
 		margin: 0 auto;
 	}
 
@@ -166,9 +166,14 @@
 		padding-left: var(--fo-space-3);
 	}
 
+	/* The text lies on a sheet, as a page does. */
 	article {
 		grid-area: article;
 		min-width: 0;
+		padding: var(--fo-space-10);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+		border-top: var(--fo-border-width-marker) solid var(--fo-color-edge);
+		background: var(--fo-color-surface);
 	}
 
 	.turn {
@@ -203,7 +208,7 @@
 		.reader {
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-areas: 'bar' 'contents' 'article';
-			max-width: 46rem;
+			max-width: 49rem;
 		}
 
 		.bar {
@@ -222,6 +227,11 @@
 			padding: var(--fo-space-3);
 			border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
 			background: var(--fo-color-surface);
+		}
+
+		article {
+			padding: var(--fo-space-6) var(--fo-space-4);
+			margin-inline: calc(-1 * var(--fo-space-2));
 		}
 
 		#contents.open {
