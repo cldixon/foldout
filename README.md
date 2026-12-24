@@ -59,6 +59,8 @@ that `CHROME_PATH` names.
 | `GET /v1/blocks/{id}` | A block with its ancestors, children and links both ways |
 | `GET /v1/search?q=` | Exact part numbers first, then prefixes, then text ranked by BM25. `"a phrase"` must be there and `-word` must not. Filters: `manual`, `limit` |
 | `GET /v1/parts/{number}` | Parts-list rows with that part or stock number, with or without dashes |
+| `GET /v1/connections/parts` | Part numbers in more than one figure or manual, with counts and places. `manual` counts within one manual, `min_manuals=2` keeps parts that manuals share, and both keep the parts that one manual shares. Also `limit` |
+| `GET /v1/connections/publications` | Publications that the manuals cite, by library identifier or US military number, whether the library has each, and the citing passages. Filter: `manual` |
 | `GET /v1/manuals/{id}/assets/{path}` | A page image or figure file |
 
 These need `Authorization: Bearer $INGEST_TOKEN`:
@@ -113,6 +115,7 @@ something was read from opens in a drawer beside it, with the place outlined.
 | `/manuals/{id}/details` | Identity, parse and trust, revisions, access, activity and the source PDF |
 | `/manuals/{id}/source/{page}` | A page of the PDF, with what was read from it |
 | `/parts/{number}` | A part across the library, by part number or stock number |
+| `/connections` | Parts that manuals share, the parts used most within a manual, and the publications that manuals cite. `?manual={id}` narrows it to one manual |
 | `/blocks/{id}` | The lasting address of a block. It leads to wherever the block is shown |
 
 `/manuals/{id}/pages/{page}`, the reader's old address, leads to the source page.
