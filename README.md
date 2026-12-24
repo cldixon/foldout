@@ -7,6 +7,7 @@ prototype serves public-domain US military manuals.
 | --- | --- |
 | `api/` | HTTP API in Rust (axum, sqlx) on Postgres |
 | `web/` | Website in TypeScript with SvelteKit, run by Bun |
+| `web/packages/design-system/` | Design tokens: color, type and spacing, in TypeScript and as CSS |
 | `schema/` | The shape of a parsed manual |
 | `pipeline/` | Reads PDFs offline and writes parsed manuals to `pipeline/bundles/` |
 | `loader/` | Sends those bundles to the API |

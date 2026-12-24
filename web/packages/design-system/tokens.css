@@ -1,0 +1,161 @@
+/* Made by scripts/build.ts from the tokens in src. Change those, then run `bun run build`. */
+
+:root {
+	color-scheme: light dark;
+	--fo-color-ground: light-dark(#eeede8, #15171a);
+	--fo-color-surface: light-dark(#ffffff, #1e2125);
+	--fo-color-sunken: light-dark(#f6f5f1, #191b1f);
+	--fo-color-paper: light-dark(#ffffff, #f3f1ea);
+	--fo-color-on-paper: light-dark(#1a1c1e, #1a1c1e);
+	--fo-color-ink: light-dark(#1a1c1e, #e8e6e0);
+	--fo-color-muted: light-dark(#5a5e62, #9aa0a6);
+	--fo-color-rule: light-dark(#c9c7bf, #34383d);
+	--fo-color-rule-soft: light-dark(#e3e1da, #2a2e33);
+	--fo-color-frame: light-dark(#1a1c1e, #5c626a);
+	--fo-color-highlight: light-dark(#f5c400, #f2a900);
+	--fo-color-on-highlight: light-dark(#1a1c1e, #15171a);
+	--fo-color-highlight-soft: light-dark(#fbe9a0, #5a4510);
+	--fo-color-focus: light-dark(#1a1c1e, #f2a900);
+	--fo-color-danger: light-dark(#b42318, #f0877e);
+	--fo-color-danger-soft: light-dark(#fbecea, #3a1e1c);
+	--fo-color-caution: light-dark(#7a5200, #e6b84d);
+	--fo-color-caution-soft: light-dark(#fbf1d6, #33290f);
+
+	--fo-font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--fo-font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--fo-font-size-label: 0.6875rem;
+	--fo-font-size-xs: 0.75rem;
+	--fo-font-size-sm: 0.8125rem;
+	--fo-font-size-md: 0.875rem;
+	--fo-font-size-body: 1rem;
+	--fo-font-size-lg: 1.125rem;
+	--fo-font-size-xl: 1.375rem;
+	--fo-font-size-title: 1.75rem;
+	--fo-font-weight-regular: 400;
+	--fo-font-weight-medium: 500;
+	--fo-font-weight-semibold: 600;
+	--fo-line-height-tight: 1.2;
+	--fo-line-height-snug: 1.35;
+	--fo-line-height-body: 1.55;
+	--fo-letter-spacing-title: -0.01em;
+	--fo-letter-spacing-normal: 0;
+	--fo-letter-spacing-label: 0.06em;
+	--fo-space-0: 0;
+	--fo-space-1: 0.25rem;
+	--fo-space-2: 0.5rem;
+	--fo-space-3: 0.75rem;
+	--fo-space-4: 1rem;
+	--fo-space-5: 1.25rem;
+	--fo-space-6: 1.5rem;
+	--fo-space-7: 1.75rem;
+	--fo-space-8: 2rem;
+	--fo-space-10: 2.5rem;
+	--fo-space-12: 3rem;
+	--fo-space-16: 4rem;
+	--fo-radius-none: 0;
+	--fo-radius-sm: 2px;
+	--fo-border-width-hairline: 1px;
+	--fo-border-width-strong: 2px;
+	--fo-border-width-marker: 4px;
+	--fo-size-row: 2.25rem;
+	--fo-size-control: 2rem;
+	--fo-size-bar: 3rem;
+	--fo-size-gutter: 1.75rem;
+	--fo-size-measure: 68rem;
+	--fo-size-wide: 96rem;
+	--fo-opacity-callout: 0.45;
+	--fo-opacity-disabled: 0.5;
+	--fo-duration-fast: 100ms;
+	--fo-duration-base: 180ms;
+}
+
+/* For a browser without light-dark(): the light theme, then the dark one if the system asks. */
+@supports not (color: light-dark(#000, #fff)) {
+	:root {
+		--fo-color-ground: #eeede8;
+		--fo-color-surface: #ffffff;
+		--fo-color-sunken: #f6f5f1;
+		--fo-color-paper: #ffffff;
+		--fo-color-on-paper: #1a1c1e;
+		--fo-color-ink: #1a1c1e;
+		--fo-color-muted: #5a5e62;
+		--fo-color-rule: #c9c7bf;
+		--fo-color-rule-soft: #e3e1da;
+		--fo-color-frame: #1a1c1e;
+		--fo-color-highlight: #f5c400;
+		--fo-color-on-highlight: #1a1c1e;
+		--fo-color-highlight-soft: #fbe9a0;
+		--fo-color-focus: #1a1c1e;
+		--fo-color-danger: #b42318;
+		--fo-color-danger-soft: #fbecea;
+		--fo-color-caution: #7a5200;
+		--fo-color-caution-soft: #fbf1d6;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:root {
+			--fo-color-ground: #15171a;
+			--fo-color-surface: #1e2125;
+			--fo-color-sunken: #191b1f;
+			--fo-color-paper: #f3f1ea;
+			--fo-color-on-paper: #1a1c1e;
+			--fo-color-ink: #e8e6e0;
+			--fo-color-muted: #9aa0a6;
+			--fo-color-rule: #34383d;
+			--fo-color-rule-soft: #2a2e33;
+			--fo-color-frame: #5c626a;
+			--fo-color-highlight: #f2a900;
+			--fo-color-on-highlight: #15171a;
+			--fo-color-highlight-soft: #5a4510;
+			--fo-color-focus: #f2a900;
+			--fo-color-danger: #f0877e;
+			--fo-color-danger-soft: #3a1e1c;
+			--fo-color-caution: #e6b84d;
+			--fo-color-caution-soft: #33290f;
+		}
+	}
+}
+
+[data-theme='light'] {
+	color-scheme: light;
+	--fo-color-ground: #eeede8;
+	--fo-color-surface: #ffffff;
+	--fo-color-sunken: #f6f5f1;
+	--fo-color-paper: #ffffff;
+	--fo-color-on-paper: #1a1c1e;
+	--fo-color-ink: #1a1c1e;
+	--fo-color-muted: #5a5e62;
+	--fo-color-rule: #c9c7bf;
+	--fo-color-rule-soft: #e3e1da;
+	--fo-color-frame: #1a1c1e;
+	--fo-color-highlight: #f5c400;
+	--fo-color-on-highlight: #1a1c1e;
+	--fo-color-highlight-soft: #fbe9a0;
+	--fo-color-focus: #1a1c1e;
+	--fo-color-danger: #b42318;
+	--fo-color-danger-soft: #fbecea;
+	--fo-color-caution: #7a5200;
+	--fo-color-caution-soft: #fbf1d6;
+}
+
+[data-theme='dark'] {
+	color-scheme: dark;
+	--fo-color-ground: #15171a;
+	--fo-color-surface: #1e2125;
+	--fo-color-sunken: #191b1f;
+	--fo-color-paper: #f3f1ea;
+	--fo-color-on-paper: #1a1c1e;
+	--fo-color-ink: #e8e6e0;
+	--fo-color-muted: #9aa0a6;
+	--fo-color-rule: #34383d;
+	--fo-color-rule-soft: #2a2e33;
+	--fo-color-frame: #5c626a;
+	--fo-color-highlight: #f2a900;
+	--fo-color-on-highlight: #15171a;
+	--fo-color-highlight-soft: #5a4510;
+	--fo-color-focus: #f2a900;
+	--fo-color-danger: #f0877e;
+	--fo-color-danger-soft: #3a1e1c;
+	--fo-color-caution: #e6b84d;
+	--fo-color-caution-soft: #33290f;
+}

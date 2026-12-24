@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '@foldout/design-system/tokens.css';
 	import '../app.css';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
