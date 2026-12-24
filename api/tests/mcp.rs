@@ -6,7 +6,7 @@ use axum::{
     body::Body,
     http::{Request, StatusCode, header},
 };
-use foldout_api::{AppState, router};
+use foldout_api::{AppState, Files, router};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -136,8 +136,8 @@ fn blocks() -> Vec<Value> {
 }
 
 async fn library(pool: PgPool, visibility: &str, blocks: Vec<Value>) -> Router {
-    let state =
-        AppState::new(pool, Some(TOKEN.into())).with_web_url(Some("https://example.com/".into()));
+    let state = AppState::new(pool, Files::in_memory(), Some(TOKEN.into()))
+        .with_web_url(Some("https://example.com/".into()));
     let app = router(state);
     let bundle = json!({
         "document": {

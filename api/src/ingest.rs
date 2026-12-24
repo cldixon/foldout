@@ -3,12 +3,14 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use axum::{Json, extract::State, http::HeaderMap};
+use axum::{Json, body::Bytes, extract::State, http::HeaderMap};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::types::Json as SqlJson;
 
-use crate::{AppState, OPEN_LIBRARY, error::ApiError, identifiers, index};
+use crate::{
+    AppState, OPEN_LIBRARY, assets::SAVE_FILE, error::ApiError, files, identifiers, index,
+};
 
 /// The parts of a bundle folder, as /schema describes them, in one body.
 #[derive(Deserialize)]
@@ -32,6 +34,7 @@ struct Document {
 struct Source {
     visibility: String,
     page_count: i32,
+    sha256: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -100,7 +103,7 @@ pub struct Report {
 pub async fn ingest(
     State(state): State<AppState>,
     headers: HeaderMap,
-    body: axum::body::Bytes,
+    body: Bytes,
 ) -> Result<Json<Report>, ApiError> {
     state.authorize_ingest(&headers)?;
     let bundle: Bundle = serde_json::from_slice(&body).map_err(invalid("bundle"))?;
@@ -124,9 +127,7 @@ pub async fn ingest(
     }
     check_tree(&parsed, &ids)?;
 
-    let mut blocks = BlockColumns::default();
-    let mut links = LinkColumns::default();
-    let mut contents = ContentColumns::default();
+    let mut rows = Rows::default();
     for (annotation, block) in parsed.iter().zip(&bundle.blocks) {
         let id = &annotation.block_id;
         let key = ContentKey::deserialize(&block.content)
@@ -143,9 +144,9 @@ pub async fn ingest(
                 document.document_id
             )));
         }
-        blocks.push(annotation, &block.annotation);
-        links.push(annotation);
-        contents.push(key, &annotation.data, &block.content);
+        rows.blocks.push(annotation, &block.annotation);
+        rows.links.push(annotation);
+        rows.contents.push(key, &annotation.data, &block.content);
     }
 
     let page_images = document
@@ -162,23 +163,15 @@ pub async fn ingest(
     let report = Report {
         manual_id: document.document_id.clone(),
         blocks: parsed.len(),
-        links: links.targets.len(),
-        unmatched_links: links
+        links: rows.links.targets.len(),
+        unmatched_links: rows
+            .links
             .targets
             .iter()
             .filter(|t| t.as_ref().is_none_or(|t| !ids.contains(t)))
             .count(),
     };
-    save(
-        &state,
-        &bundle.document,
-        &document,
-        asset_paths,
-        blocks,
-        links,
-        contents,
-    )
-    .await?;
+    save(&state, body, &bundle.document, &document, asset_paths, rows).await?;
     tracing::info!(
         manual = report.manual_id,
         blocks = report.blocks,
@@ -219,6 +212,13 @@ fn check_tree(blocks: &[Annotation], ids: &HashSet<String>) -> Result<(), ApiErr
         rooted.extend(path);
     }
     Ok(())
+}
+
+#[derive(Default)]
+struct Rows {
+    blocks: BlockColumns,
+    links: LinkColumns,
+    contents: ContentColumns,
 }
 
 #[derive(Default)]
@@ -319,13 +319,17 @@ fn search_text(content: &Value) -> String {
 
 async fn save(
     state: &AppState,
+    bundle: Bytes,
     raw: &Value,
     document: &Document,
     asset_paths: Vec<String>,
-    blocks: BlockColumns,
-    links: LinkColumns,
-    contents: ContentColumns,
+    rows: Rows,
 ) -> Result<(), ApiError> {
+    let Rows {
+        blocks,
+        links,
+        contents,
+    } = rows;
     let mut tx = state.pool.begin().await?;
 
     // The upsert locks the manual's row, so two ingests of it run in turn. The
@@ -350,11 +354,13 @@ async fn save(
     .await
     .map_err(constraint)?;
 
-    sqlx::query("DELETE FROM assets WHERE manual_id = $1 AND path <> ALL ($2)")
-        .bind(&document.document_id)
-        .bind(&asset_paths)
-        .execute(&mut *tx)
-        .await?;
+    let mut unused: Vec<Option<String>> = sqlx::query_scalar(
+        "DELETE FROM assets WHERE manual_id = $1 AND path <> ALL ($2) RETURNING object_key",
+    )
+    .bind(&document.document_id)
+    .bind(&asset_paths)
+    .fetch_all(&mut *tx)
+    .await?;
 
     sqlx::query("DELETE FROM blocks WHERE manual_id = $1")
         .bind(&document.document_id)
@@ -414,7 +420,33 @@ async fn save(
     .await?;
 
     index::build(&mut tx, &document.document_id).await?;
+
+    let sha256 = files::sha256(&bundle);
+    let key = files::key(&document.document_id, "bundle", "bundle.json", &sha256);
+    // The original PDF of another revision is not this manual's source.
+    let replaced: Vec<Option<String>> = sqlx::query_scalar(
+        "DELETE FROM manual_files
+         WHERE manual_id = $1 AND CASE kind WHEN 'source' THEN sha256 IS DISTINCT FROM $2
+                                            WHEN 'bundle' THEN object_key <> $3 END
+         RETURNING object_key",
+    )
+    .bind(&document.document_id)
+    .bind(&document.source.sha256)
+    .bind(&key)
+    .fetch_all(&mut *tx)
+    .await?;
+    unused.extend(replaced);
+    sqlx::query(SAVE_FILE)
+        .bind(&document.document_id)
+        .bind("bundle")
+        .bind(sha256)
+        .bind(&key)
+        .execute(&mut *tx)
+        .await?;
+    state.files.put(&key, bundle).await?;
+
     tx.commit().await?;
+    state.files.delete(unused.into_iter().flatten()).await;
     Ok(())
 }
 

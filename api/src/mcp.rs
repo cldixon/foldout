@@ -613,14 +613,14 @@ impl Tools {
 
     /// The sheet as a picture. Models cannot read SVG, so a vector drawing comes
     /// as the image of its page, which it fills.
-    async fn picture(&self, sheet: &Block) -> Result<Option<ContentBlock>, sqlx::Error> {
+    async fn picture(&self, sheet: &Block) -> Result<Option<ContentBlock>, ApiError> {
         let Some(image) = sheet.annotation["data"]["image"].as_str() else {
             return Ok(None);
         };
-        let found: Option<(String, Vec<u8>)> = sqlx::query_as(
-            "SELECT a.content_type, a.bytes
+        let found: Option<(String, String)> = sqlx::query_as(
+            "SELECT a.content_type, a.object_key
              FROM manuals m JOIN assets a ON a.manual_id = m.id
-             WHERE m.id = $1 AND m.visibility = 'public'
+             WHERE m.id = $1 AND m.visibility = 'public' AND a.object_key IS NOT NULL
                AND a.content_type IN ('image/png', 'image/jpeg', 'image/webp')
                AND (a.path = $2 OR a.path = (
                    SELECT p ->> 'image' FROM jsonb_array_elements(m.document -> 'pages') p
@@ -632,7 +632,12 @@ impl Tools {
         .bind(&sheet.annotation["anchor"]["page"])
         .fetch_optional(&self.state.pool)
         .await?;
-        Ok(found.map(|(kind, bytes)| ContentBlock::image(BASE64_STANDARD.encode(bytes), kind)))
+        let Some((kind, key)) = found else {
+            return Ok(None);
+        };
+        let bytes = self.state.files.get(&key).await?;
+        let image = BASE64_STANDARD.encode(bytes);
+        Ok(Some(ContentBlock::image(image, kind)))
     }
 
     async fn manual_of(&self, annotation: &Value) -> Result<Value, ApiError> {

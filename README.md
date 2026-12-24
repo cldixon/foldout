@@ -20,7 +20,7 @@ You need Rust, Bun and Docker.
 docker compose up -d
 
 cd api
-DATABASE_URL=postgres://foldout:foldout@localhost/foldout INGEST_TOKEN=dev cargo run
+DATABASE_URL=postgres://foldout:foldout@localhost/foldout FILES_DIR=../.files INGEST_TOKEN=dev cargo run
 
 cd web
 bun install
@@ -52,6 +52,7 @@ These need `Authorization: Bearer $INGEST_TOKEN`:
 | --- | --- |
 | `POST /v1/ingest` | Replaces a manual's blocks with a parsed bundle |
 | `PUT /v1/manuals/{id}/assets/{path}` | Stores a page image or figure file |
+| `PUT /v1/manuals/{id}/source` | Keeps the original PDF. It must be the file that the manual was read from |
 
 The body of an ingest is `{ "document": ..., "blocks": [...] }`: the contents of
 `document.json` and the lines of `blocks.ndjson`, as [`/schema`](schema) describes
@@ -61,6 +62,27 @@ What the parser decided (`annotation`) is stored apart from the manual's own
 words (`content`). Private manuals, and blocks marked `public: false`, are stored
 but never returned. The library holds one revision of each manual: loading
 another one replaces it.
+
+### Where files are kept
+
+Files are in a private bucket. Postgres says where each one is and who may read
+it, and the API passes on the ones that are public. For local work, `FILES_DIR`
+names a folder to use in place of the bucket.
+
+| Key | What it is | Served |
+| --- | --- | --- |
+| `manuals/{id}/assets/...` | Page images and drawings | Yes, if the manual is public |
+| `manuals/{id}/source/...` | The original PDF. It can hold withheld pages | Never |
+| `manuals/{id}/bundle/...` | The parser's output, as it was ingested | Never |
+
+Each name includes part of the file's hash, so a stored file never changes. A file
+is deleted once nothing in the database names it. The loader does not send
+original PDFs, because they are not in the repository. To add one:
+
+```sh
+curl -X PUT --data-binary @TM-5-693.pdf -H "Authorization: Bearer $INGEST_TOKEN" \
+  "$API_URL/v1/manuals/tm-5-693/source"
+```
 
 ### How search ranks
 
@@ -139,6 +161,8 @@ of `get_section` returns at most about 20,000 characters.
 | Service | Variable | Meaning |
 | --- | --- | --- |
 | api | `DATABASE_URL` | Postgres connection string |
+| api | `BUCKET_NAME`, `BUCKET_ENDPOINT`, `BUCKET_REGION`, `BUCKET_ACCESS_KEY_ID`, `BUCKET_SECRET_ACCESS_KEY` | The S3-compatible bucket for files |
+| api | `FILES_DIR` | A folder to keep files in, in place of a bucket |
 | api, loader | `INGEST_TOKEN` | Secret for loading manuals. Ingest is off without it |
 | api | `WEB_URL` | Base URL of the website, for the source links in MCP results. Left out without it |
 | web, loader | `API_URL` | Base URL of the API |
@@ -147,6 +171,7 @@ of `get_section` returns at most about 20,000 characters.
 
 ## Deployment
 
-The Railway project Foldout has the services `web`, `api`, `loader` and a managed
-Postgres. A push deploys the services whose folders changed. `loader` runs once
-per deploy and stops, so a changed bundle reaches the library by itself.
+The Railway project Foldout has the services `web`, `api` and `loader`, a managed
+Postgres, and the bucket `manual-files`. A push deploys the services whose folders
+changed. `loader` runs once per deploy and stops, so a changed bundle reaches the
+library by itself.
