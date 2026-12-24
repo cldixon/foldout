@@ -292,6 +292,9 @@ export function partLine(data: ManualBlocks, block: Block): PartLine {
 	const { annotation, content } = block as unknown as Block<PartRowData>;
 	return {
 		id: annotation.block_id,
+		manualId: data.manualId,
+		figure: annotation.data.figure ?? '',
+		smr: annotation.data.smr,
 		item: annotation.data.item,
 		indent: annotation.data.indent,
 		partNumber: annotation.data.part_number,

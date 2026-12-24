@@ -2,6 +2,8 @@
 	import { awayFromAssembly } from '#lib/assembly.ts';
 	import type { PartLine } from '#lib/types.ts';
 	import PartName from './PartName.svelte';
+	import { partFrom } from '#lib/jobs.ts';
+	import AddToJob from './AddToJob.svelte';
 
 	/**
 	 * Rows of a parts list. A part number leads to the part's own page, and an item number to the
@@ -21,6 +23,7 @@
 				<th>Description</th>
 				<th class="number">Stock number</th>
 				<th class="qty">Qty</th>
+				<th class="job">Job</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -47,6 +50,7 @@
 					</td>
 					<td class="mono">{part.nsns.join(', ')}</td>
 					<td class="mono qty">{part.quantity ?? ''}</td>
+					<td class="job"><AddToJob compact part={partFrom({ ...part, href: part.inFigure })} /></td>
 				</tr>
 			{/each}
 		</tbody>
@@ -55,7 +59,7 @@
 
 <style>
 	table {
-		min-width: 44rem;
+		min-width: 48rem;
 		table-layout: fixed;
 	}
 

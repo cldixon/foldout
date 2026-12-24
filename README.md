@@ -116,6 +116,8 @@ something was read from opens in a drawer beside it, with the place outlined.
 | `/manuals/{id}/source/{page}` | A page of the PDF, with what was read from it |
 | `/parts/{number}` | A part across the library, by part number or stock number: how to get it, what it is part of, what it contains and what it is made from |
 | `/connections` | Parts that manuals share, the parts used most within a manual, and the publications that manuals cite. `?manual={id}` narrows it to one manual |
+| `/jobs`, `/jobs/{id}` | Jobs: parts to pull or order, with the pages that explain the work and the warnings that apply. They are kept in the browser |
+| `/jobs/shared#{job}` | A job that someone sent as a link, which holds all of it |
 | `/blocks/{id}` | The lasting address of a block. It leads to wherever the block is shown |
 
 How to get a part is read from its source, maintenance and recoverability (SMR) codes

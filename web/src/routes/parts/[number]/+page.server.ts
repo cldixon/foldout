@@ -47,6 +47,7 @@ export const load: PageServerLoad = async ({ fetch, params }) => {
 			cagec: facts.cagec,
 			nsns: facts.nsns,
 			usableOn: facts.usable_on ?? [],
+			smr: facts.smr,
 			description: content?.fields?.description ?? content?.text ?? '',
 			notes: otherNotes(
 				(content?.fields?.notes ?? []).filter((note) => !note.startsWith('UOC:')),

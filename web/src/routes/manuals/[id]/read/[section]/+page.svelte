@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import AddToJob from '#lib/components/AddToJob.svelte';
 	import Contents from '#lib/components/Contents.svelte';
 	import ReaderNodes from '#lib/components/ReaderNodes.svelte';
 	import { manualName, readHref } from '#lib/manual.ts';
@@ -68,6 +69,17 @@
 		>
 			Contents
 		</button>
+		<AddToJob
+			class="field"
+			pin={{
+				id: unit.id,
+				manualId: id,
+				kind: 'section',
+				title: name,
+				page: unit.page,
+				href: readHref(id, data.unit)
+			}}
+		/>
 		<label class="small muted">
 			<input type="checkbox" bind:checked={pinned} />
 			Show source pages and links
@@ -119,6 +131,7 @@
 	.bar {
 		grid-area: bar;
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: end;
 		gap: var(--fo-space-4);
