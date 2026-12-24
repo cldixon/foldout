@@ -2,7 +2,7 @@
 
 export const font = {
 	/** Text and headings. */
-	sans: "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
+	sans: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
 	/** Anything a person copies or compares exactly: part numbers, manual numbers, page numbers. */
 	mono: "'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
 } as const;
