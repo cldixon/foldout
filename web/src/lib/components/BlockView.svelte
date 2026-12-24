@@ -7,12 +7,13 @@
 
 	const { type, data } = $derived(block.annotation);
 	const text = $derived(block.content?.text || data.title);
+	const label = $derived(typeLabel(typeof data.severity === 'string' ? data.severity : type));
 	const cells = $derived(type === 'table_row' ? block.content?.fields?.cells : undefined);
 </script>
 
 <article data-type={type} data-severity={data.severity} data-kind={data.kind}>
 	<a class="type" href={resolve('/blocks/[id]', { id: block.annotation.block_id })}>
-		{typeLabel(type)}
+		{label}
 	</a>
 	{#if cells && cells.length > 1}
 		<div class="cells">
