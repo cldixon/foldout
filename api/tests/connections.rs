@@ -6,7 +6,7 @@ use axum::{
     body::Body,
     http::{Request, StatusCode, header},
 };
-use foldout_api::{AppState, router};
+use foldout_api::{AppState, Files, router};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -85,7 +85,7 @@ async fn load(app: &Router, id: &str, number: &str, visibility: &str, mut blocks
 
 /// Two public manuals that share a washer and cite each other, and a private one.
 async fn library(pool: PgPool) -> Router {
-    let app = router(AppState::new(pool, Some(TOKEN.into())));
+    let app = router(AppState::new(pool, Files::in_memory(), Some(TOKEN.into())));
     let mut withheld = row("a", 5, ["9", "1", "MS27183-10", "50", "WASHER"]);
     withheld["annotation"]["public"] = json!(false);
     let mut withheld_text = text("a", 14, "See TM 5-999.");
