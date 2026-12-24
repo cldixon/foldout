@@ -432,3 +432,33 @@ button.field:disabled {
 		font-size: var(--fo-font-size-xl);
 	}
 }
+
+/* On paper, a page is only its content: no bars, tabs, panels or controls, and black on white. */
+.print-only {
+	display: none;
+}
+
+@media print {
+	:root,
+	[data-theme] {
+		color-scheme: light !important;
+	}
+
+	.print-only {
+		display: revert;
+	}
+
+	.no-print,
+	.skip,
+	:has(> #main) > :is(header, aside),
+	#main > header nav,
+	#main > header .copy {
+		display: none !important;
+	}
+
+	#main,
+	#main > header {
+		margin: 0;
+		padding: 0;
+	}
+}

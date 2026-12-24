@@ -9,6 +9,7 @@
 		manualName,
 		plural,
 		readHref,
+		scheduleHref,
 		sourcePageHref,
 		TRUST
 	} from '#lib/manual.ts';
@@ -21,6 +22,13 @@
 	const document = $derived(data.manual.document);
 	const trust = $derived(TRUST[data.trust] ?? { label: data.trust, meaning: '' });
 	const shown = (type: string) => data.shown[type] ?? 0;
+
+	const tasks = $derived(data.schedule.reduce((sum, { count }) => sum + count, 0));
+	/** The intervals with the most tasks, still from the shortest to the longest. */
+	const common = $derived.by(() => {
+		const most = [...data.schedule].sort((a, b) => b.count - a.count).slice(0, 8);
+		return data.schedule.filter((interval) => most.includes(interval));
+	});
 
 	/** The ways into the manual. It only has the ones it has content for. */
 	const doors = $derived(
@@ -122,6 +130,26 @@
 		{/each}
 	</ul>
 
+	{#if tasks > 0}
+		<section aria-labelledby="schedule">
+			<h2 id="schedule">Schedule</h2>
+			<p>
+				This manual has <a href={scheduleHref(id)}>{plural(tasks, 'scheduled task')}</a>. Most are done
+				at these intervals:
+			</p>
+			<ul class="chips">
+				{#each common as { key, label, count } (key)}
+					<li>
+						<a class="chip" href={scheduleHref(id, { every: key })}>
+							{label}
+							<span class="mono">{count}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
 	<Recents manualId={id} limit={3} heading="Where you were in this manual" />
 
 	<div class="body">
@@ -179,6 +207,15 @@
 	.chip strong {
 		color: var(--fo-color-ink);
 		font-weight: var(--fo-font-weight-semibold);
+	}
+
+	a.chip {
+		color: var(--fo-color-ink);
+		text-decoration: none;
+	}
+
+	a.chip:hover {
+		border-color: var(--fo-color-frame);
 	}
 
 	.covers {

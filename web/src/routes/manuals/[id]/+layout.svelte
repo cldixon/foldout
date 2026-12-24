@@ -13,6 +13,7 @@
 		tables: 'read',
 		figures: 'figures',
 		parts: 'parts',
+		schedule: 'schedule',
 		details: 'details',
 		source: 'details'
 	};
@@ -20,6 +21,6 @@
 	const active = $derived(folder ? TABS[folder] : 'cover');
 </script>
 
-<ManualHeader manual={data.manual} {active} />
+<ManualHeader manual={data.manual} {active} schedule={data.schedule.length > 0} />
 
 {@render children()}

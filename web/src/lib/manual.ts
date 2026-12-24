@@ -40,11 +40,12 @@ export const TRUST: Record<string, { label: string; meaning: string }> = {
 	}
 };
 
-export type ManualTab = 'cover' | 'read' | 'figures' | 'parts' | 'details';
+export type ManualTab = 'cover' | 'read' | 'figures' | 'parts' | 'schedule' | 'details';
 
 /** The views of a manual, in the order of its tabs. A manual only has the views it has data for. */
 export function manualTabs(
-	manual: ManualSummary
+	manual: ManualSummary,
+	has: { schedule?: boolean } = {}
 ): { tab: ManualTab; label: string; href: string }[] {
 	const id = manual.id;
 	const tabs: { tab: ManualTab; label: string; href: string }[] = [
@@ -56,6 +57,9 @@ export function manualTabs(
 	}
 	if (count(manual, 'part_row') > 0) {
 		tabs.push({ tab: 'parts', label: 'Parts', href: resolve('/manuals/[id]/parts', { id }) });
+	}
+	if (has.schedule) {
+		tabs.push({ tab: 'schedule', label: 'Schedule', href: scheduleHref(id) });
 	}
 	tabs.push({ tab: 'details', label: 'Details', href: resolve('/manuals/[id]/details', { id }) });
 	return tabs;
@@ -103,6 +107,13 @@ export function figureHref(manualId: string, figure: string, sheet = 1): string 
 		figure,
 		sheet: String(sheet)
 	});
+}
+
+/** The manual's maintenance tasks by how often they are done, narrowed by any filters given. */
+export function scheduleHref(manualId: string, filter: Record<string, string> = {}): string {
+	const params = new URLSearchParams(Object.entries(filter).filter(([, value]) => value));
+	const path = resolve('/manuals/[id]/schedule', { id: manualId });
+	return params.size > 0 ? `${path}?${params}` : path;
 }
 
 /** A part across the whole library, by its part number or stock number. */
