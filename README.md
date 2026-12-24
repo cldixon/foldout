@@ -156,6 +156,31 @@ An agent pays for every word it is sent, so results leave out what only matters
 for drawing a page, and a test limits the size of the tool definitions. One call
 of `get_section` returns at most about 20,000 characters.
 
+### Views in the chat
+
+Three more tools show something to the person, through the
+[MCP Apps](https://modelcontextprotocol.io/extensions/apps) extension. A chat
+that supports it, such as claude.ai or the Claude desktop app, draws them as part
+of the conversation. Elsewhere the agent gets a link to the website instead.
+
+| Tool | Shows | What goes back to the chat |
+| --- | --- | --- |
+| `show_figure` | A drawing with its callouts linked to the parts, with zoom and the other sheets. The agent can light item numbers | The item that the person selected |
+| `show_parts` | Parts from a figure or from several manuals, with a filter and quantities | A pick list |
+| `show_checklist` | A maintenance table as checks to tick off, by frequency, with its warnings | A report of what was done, and of problems |
+
+The views are in `web/src/views`. They use the design system and the site's own
+components, and are built into one file, `api/views/view.html`, which is
+committed because the API is built from its own folder. After changing them, or
+anything of the site's that they use:
+
+```sh
+cd web && bun run build:views
+```
+
+What a view draws travels in the result's `_meta`, so it costs the agent nothing.
+Drawings are loaded from the website, so the views need `WEB_URL`.
+
 ## Settings
 
 | Service | Variable | Meaning |
@@ -164,7 +189,7 @@ of `get_section` returns at most about 20,000 characters.
 | api | `BUCKET_NAME`, `BUCKET_ENDPOINT`, `BUCKET_REGION`, `BUCKET_ACCESS_KEY_ID`, `BUCKET_SECRET_ACCESS_KEY` | The S3-compatible bucket for files |
 | api | `FILES_DIR` | A folder to keep files in, in place of a bucket |
 | api, loader | `INGEST_TOKEN` | Secret for loading manuals. Ingest is off without it |
-| api | `WEB_URL` | Base URL of the website, for the source links in MCP results. Left out without it |
+| api | `WEB_URL` | Base URL of the website, for the source links in MCP results and the drawings in chat views. Left out without it |
 | web, loader | `API_URL` | Base URL of the API |
 | web | `API_PUBLIC_URL` | Base URL of the API from outside, for the MCP address that the site shows. Needed only when `API_URL` is a private address |
 | api, web | `PORT` | Port to listen on |

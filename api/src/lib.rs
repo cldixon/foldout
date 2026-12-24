@@ -8,6 +8,7 @@ mod mcp;
 mod read;
 mod search;
 mod tokens;
+mod views;
 
 use axum::{
     Json, Router,

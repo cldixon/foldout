@@ -185,7 +185,7 @@ async fn introduces_itself_and_its_tools(pool: PgPool) {
 
     let tools = rpc(&app, "tools/list", json!({})).await["tools"].clone();
     let tools = tools.as_array().unwrap();
-    assert_eq!(tools.len(), 5);
+    assert_eq!(tools.len(), 8);
     assert!(
         tools
             .iter()
@@ -195,7 +195,7 @@ async fn introduces_itself_and_its_tools(pool: PgPool) {
     // Every chat that has the server connected pays for these.
     let size = info["instructions"].as_str().unwrap().len() + json!(tools).to_string().len();
     assert!(
-        size < 3_500,
+        size < 5_700,
         "the definitions have grown to {size} characters"
     );
     let search = tools.iter().find(|t| t["name"] == "search").unwrap();
@@ -365,6 +365,8 @@ async fn never_serves_withheld_blocks(pool: PgPool) {
         ("get_section", json!({ "id": "row" })),
         ("resolve_part", json!({ "number": "88-21210" })),
         ("get_figure", json!({ "manual_id": "tm-1", "figure": "3" })),
+        ("show_figure", json!({ "manual_id": "tm-1", "figure": "3" })),
+        ("show_parts", json!({ "ids": ["row", "list"] })),
     ] {
         let (content, failed) = call(&app, tool, request).await;
         assert!(failed, "{tool}: {content:?}");
@@ -382,8 +384,120 @@ async fn never_serves_private_manuals(pool: PgPool) {
     for (tool, request) in [
         ("get_section", json!({ "id": "sec" })),
         ("get_figure", json!({ "manual_id": "tm-1", "figure": "3" })),
+        ("show_figure", json!({ "manual_id": "tm-1", "figure": "3" })),
+        ("show_parts", json!({ "ids": ["row", "list"] })),
         ("resolve_part", json!({ "number": "88-21210" })),
     ] {
         assert!(call(&app, tool, request).await.1, "{tool}");
+    }
+}
+
+/// What a view gets to draw, and what the model is told.
+async fn show(app: &Router, tool: &str, mut arguments: Value) -> (Value, String) {
+    let request = json!({ "name": tool, "arguments": arguments });
+    let result = rpc(app, "tools/call", request).await;
+    let data = result["_meta"]["foldout/view"].clone();
+    let told = result["content"][0]["text"].as_str().unwrap().to_owned();
+    assert!(result["isError"] != true, "{told}");
+    // A client that drops `_meta` lets the view ask for the same as text.
+    arguments["for_view"] = json!(true);
+    assert_eq!(answer(app, tool, arguments).await, data);
+    (data, told)
+}
+
+#[sqlx::test]
+async fn serves_a_view_for_each_show_tool(pool: PgPool) {
+    let app = library(pool, "public", blocks()).await;
+    let tools = rpc(&app, "tools/list", json!({})).await["tools"].clone();
+    let mut views = 0;
+    for tool in tools.as_array().unwrap() {
+        assert!(!tool["inputSchema"].to_string().contains("for_view"));
+        let Some(uri) = tool["_meta"]["ui"]["resourceUri"].as_str() else {
+            continue;
+        };
+        views += 1;
+        let read = rpc(&app, "resources/read", json!({ "uri": uri })).await;
+        let view = &read["contents"][0];
+        assert_eq!(view["mimeType"], "text/html;profile=mcp-app");
+        let html = view["text"].as_str().unwrap();
+        assert!(html.contains(&format!("data-tool={}", tool["name"])));
+        assert_eq!(
+            view["_meta"]["ui"]["csp"]["resourceDomains"],
+            json!(["https://example.com"])
+        );
+    }
+    assert_eq!(views, 3);
+    let listed = rpc(&app, "resources/list", json!({})).await;
+    assert_eq!(listed["resources"].as_array().unwrap().len(), views);
+}
+
+#[sqlx::test]
+async fn shows_the_user_figures_and_parts(pool: PgPool) {
+    let app = library(pool, "public", blocks()).await;
+    let request = json!({ "manual_id": "tm-1", "figure": "3", "items": ["1", "9"] });
+    let (figure, told) = show(&app, "show_figure", request).await;
+    assert_eq!(
+        figure["image"],
+        "https://example.com/manuals/tm-1/files/figures/3.svg"
+    );
+    assert_eq!(figure["callouts"][0]["parts"], json!(["row"]));
+    assert_eq!(figure["parts"][0]["part_number"], "88-21210");
+    assert!(told.contains("Highlighted: item 1. Not on this sheet: item 9."));
+    assert!(told.contains("https://example.com/blocks/sheet"));
+
+    for request in [
+        json!({ "ids": ["row"] }),
+        json!({ "ids": ["list"] }),
+        json!({ "manual_id": "tm-1", "figure": "3" }),
+    ] {
+        let (list, _) = show(&app, "show_parts", request).await;
+        assert_eq!(ids(&list["parts"]), ["row"]);
+        assert_eq!(list["parts"][0]["manual"], "Parts");
+    }
+    for request in [json!({}), json!({ "ids": ["step"] })] {
+        assert!(call(&app, "show_parts", request).await.1);
+    }
+}
+
+#[sqlx::test]
+async fn shows_the_user_a_checklist(pool: PgPool) {
+    let mut blocks = blocks();
+    let row = |id: &str, parent: &str, data: Value, cells: Value| {
+        let mut row = block(id, id, "table_row", Some(parent), data, "");
+        row["content"]["fields"] = json!({ "cells": cells });
+        row
+    };
+    let step = |id, frequency| {
+        let data = json!({ "kind": "row", "frequency": frequency });
+        row(id, "pump", data, json!([id, frequency]))
+    };
+    blocks.extend([
+        block("table", "t-1", "table", Some("sec"), json!({}), "Table 1."),
+        row(
+            "pump",
+            "table",
+            json!({ "kind": "heading" }),
+            json!(["Pump"]),
+        ),
+        step("check", "8 hrs"),
+        step("clean", "yr"),
+    ]);
+    let app = library(pool, "public", blocks).await;
+
+    let request = json!({ "id": "check", "frequency": "yr" });
+    let (list, told) = show(&app, "show_checklist", request).await;
+    let texts: Vec<_> = list["lines"].as_array().unwrap().iter().collect();
+    assert_eq!(texts[0]["text"], "Pump");
+    assert_eq!(texts[1]["depth"], 1);
+    assert_eq!(list["frequencies"], json!(["8 hrs", "yr"]));
+    // The warning before the table applies to it, and the model hears of it too.
+    assert_eq!(list["notices"][0]["severity"], "warning");
+    assert!(told.contains("1 checks to tick off") && told.contains("WARNING! Acid."));
+
+    for request in [
+        json!({ "id": "step" }),
+        json!({ "id": "table", "frequency": "day" }),
+    ] {
+        assert!(call(&app, "show_checklist", request).await.1);
     }
 }
