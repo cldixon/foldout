@@ -276,7 +276,8 @@ function partSheet(data: ManualBlocks, links: Block['annotation']['links']): num
 	return 1;
 }
 
-function regions({ annotation }: Block): SourceRegion[] {
+/** The places on the manual's pages that a block was read from. */
+export function regions({ annotation }: Block): SourceRegion[] {
 	return [annotation.anchor, ...(annotation.continued ?? [])].map(({ page, bbox }) => ({
 		page,
 		bbox
