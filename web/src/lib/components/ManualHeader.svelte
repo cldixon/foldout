@@ -4,7 +4,16 @@
 	import CopyLink from './CopyLink.svelte';
 
 	/** The name of a manual and the tabs for its views. `active` is the view that is open, if any. */
-	let { manual, active }: { manual: ManualSummary; active?: ManualTab } = $props();
+	let {
+		manual,
+		active,
+		schedule = false
+	}: {
+		manual: ManualSummary;
+		active?: ManualTab;
+		/** Whether the manual has tasks that say how often to do them. */
+		schedule?: boolean;
+	} = $props();
 </script>
 
 <header>
@@ -19,7 +28,7 @@
 	</div>
 	<div class="bar">
 		<nav aria-label="Manual">
-			{#each manualTabs(manual) as { tab, label, href } (tab)}
+			{#each manualTabs(manual, { schedule }) as { tab, label, href } (tab)}
 				<a class="tab" {href} aria-current={tab === active ? 'page' : undefined}>{label}</a>
 			{/each}
 		</nav>

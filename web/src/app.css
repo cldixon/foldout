@@ -357,6 +357,19 @@ button.field:disabled {
 	box-shadow: inset var(--fo-border-width-marker) 0 var(--fo-color-focus);
 }
 
+/* The control that puts a row in a job. It stays in reach when the table is wider than the screen. */
+.grid :is(th, td).job {
+	position: sticky;
+	right: 0;
+	width: 3.25rem;
+	text-align: center;
+}
+
+.grid td.job {
+	padding-block: var(--fo-space-1);
+	background: var(--fo-color-surface);
+}
+
 /* A panel around a table that may be wider than the screen. */
 .sheet-table {
 	border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
@@ -430,5 +443,35 @@ button.field:disabled {
 
 	h1 {
 		font-size: var(--fo-font-size-xl);
+	}
+}
+
+/* On paper, a page is only its content: no bars, tabs, panels or controls, and black on white. */
+.print-only {
+	display: none;
+}
+
+@media print {
+	:root,
+	[data-theme] {
+		color-scheme: light !important;
+	}
+
+	.print-only {
+		display: revert;
+	}
+
+	.no-print,
+	.skip,
+	:has(> #main) > :is(header, aside),
+	#main > header nav,
+	#main > header .copy {
+		display: none !important;
+	}
+
+	#main,
+	#main > header {
+		margin: 0;
+		padding: 0;
 	}
 }

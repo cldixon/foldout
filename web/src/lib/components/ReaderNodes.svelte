@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { fileHref } from '#lib/blocks.ts';
+	import type { JobRef } from '#lib/jobs.ts';
 	import { plural, readHref } from '#lib/manual.ts';
 	import { withReferences } from '#lib/reader.ts';
 	import { showSource, ui } from '#lib/state/ui.svelte.ts';
 	import type { ReaderNode, SourceRegion } from '#lib/types.ts';
+	import AddToJob from './AddToJob.svelte';
 	import CopyLink from './CopyLink.svelte';
 	import Drawing from './Drawing.svelte';
 	import Notice from './Notice.svelte';
@@ -51,6 +53,27 @@
 		});
 	}
 
+	/** What a job can hold on to: a heading, a table or a figure. */
+	function pin(node: ReaderNode): JobRef | undefined {
+		const place = {
+			id: node.id,
+			manualId,
+			page: node.source[0]?.page ?? 0,
+			href: readHref(manualId, unit, node.id)
+		};
+		if (node.kind === 'heading') {
+			return { ...place, kind: 'section', title: `${node.eyebrow} ${node.text}`.trim() };
+		}
+		if (node.kind === 'table') {
+			const title = [node.number && `Table ${node.number}`, node.title].filter(Boolean).join('. ');
+			return { ...place, kind: 'table', title: title || 'Table' };
+		}
+		if (node.kind === 'figure') {
+			const title = `Figure ${node.figure}. ${node.title}`;
+			return { ...place, kind: 'figure', title, href: node.href };
+		}
+	}
+
 	const pages = (regions: SourceRegion[]) => {
 		const first = regions[0].page;
 		const last = regions[regions.length - 1].page;
@@ -70,6 +93,7 @@
 				{pages(node.source)}
 			</button>
 			<CopyLink href={readHref(manualId, unit, node.id)} label="Link" />
+			<AddToJob pin={pin(node)} />
 		</span>
 	{/if}
 {/snippet}
@@ -284,6 +308,7 @@
 		top: 0.125rem;
 		left: calc(100% + 0.75rem);
 		display: flex;
+		flex-wrap: wrap;
 		width: var(--tools);
 		opacity: 0;
 	}
@@ -291,6 +316,11 @@
 	.node:hover > .tools,
 	.node:focus-within > .tools,
 	.pinned .tools {
+		opacity: 1;
+	}
+
+	/* What is pinned to the job says so without being pointed at. */
+	.tools:has(:global([aria-pressed='true'])) {
 		opacity: 1;
 	}
 

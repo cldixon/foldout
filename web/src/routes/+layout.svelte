@@ -9,8 +9,10 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import CommandPalette from '#lib/components/CommandPalette.svelte';
+	import JobToast from '#lib/components/JobToast.svelte';
 	import SourceDrawer from '#lib/components/SourceDrawer.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import { currentJob, loadJobs } from '#lib/state/jobs.svelte.ts';
 	import { openPalette, ui } from '#lib/state/ui.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -24,8 +26,17 @@
 			href: resolve('/library'),
 			here: at.startsWith('/library') || at.startsWith('/manuals') || at.startsWith('/blocks')
 		},
+		{
+			label: 'Jobs',
+			href: resolve('/jobs'),
+			here: at.startsWith('/jobs'),
+			/** The parts in the current job, which is known once the page is in the browser. */
+			count: currentJob()?.parts.length
+		},
 		{ label: 'Agents', href: resolve('/agents'), here: at.startsWith('/agents') }
 	]);
+
+	$effect(loadJobs);
 
 	let mac = $state(false);
 	$effect(() => {
@@ -44,8 +55,12 @@
 <header>
 	<a class="brand" href={resolve('/')}>Foldout</a>
 	<nav aria-label="Site">
-		{#each places as { label, href, here } (label)}
-			<a {href} aria-current={here ? 'page' : undefined}>{label}</a>
+		{#each places as { label, href, here, count } (label)}
+			<a {href} aria-current={here ? 'page' : undefined}
+				>{label}{#if count}<span class="count" title="Parts in the current job"
+						><span class="sr-only">, parts in the current job:</span>{count}</span
+					>{/if}</a
+			>
 		{/each}
 	</nav>
 	<a
@@ -75,6 +90,7 @@
 
 <CommandPalette manuals={data.manuals} />
 <SourceDrawer />
+<JobToast />
 
 <style>
 	.skip {
@@ -115,6 +131,7 @@
 
 	nav a {
 		padding: var(--fo-space-1) 0;
+		white-space: nowrap;
 		color: var(--fo-color-muted);
 		text-decoration: none;
 	}
@@ -126,6 +143,15 @@
 	nav a[aria-current] {
 		color: var(--fo-color-ink);
 		font-weight: var(--fo-font-weight-semibold);
+	}
+
+	.count {
+		margin-left: var(--fo-space-1);
+		padding: 0 var(--fo-space-1);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+		background: var(--fo-color-surface);
+		color: var(--fo-color-ink);
+		font: var(--fo-font-size-xs) var(--fo-font-mono);
 	}
 
 	.search {
@@ -189,13 +215,15 @@
 
 	@media (max-width: 48rem) {
 		header {
-			gap: var(--fo-space-4);
+			gap: var(--fo-space-3);
 		}
 
 		nav {
-			gap: var(--fo-space-4);
+			gap: var(--fo-space-3);
 		}
 
+		/* The name of the site leads home too. */
+		nav a:first-child,
 		.long,
 		.search kbd,
 		.add {
