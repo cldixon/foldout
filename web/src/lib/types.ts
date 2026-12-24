@@ -71,6 +71,8 @@ export interface PartRowData {
 	part_number: string;
 	cagec: string;
 	nsns: string[];
+	/** The source, maintenance and recoverability code for each service. */
+	smr?: Record<string, string>;
 	usable_on?: string[];
 }
 
@@ -204,6 +206,10 @@ interface NodeBase {
 
 export interface PartLine {
 	id: string;
+	manualId: string;
+	/** Empty when the row is in no figure, and "BULK" for bulk items. */
+	figure: string;
+	smr?: Record<string, string>;
 	item: string;
 	indent: number;
 	partNumber: string;
