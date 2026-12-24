@@ -50,6 +50,8 @@ jobs:
       - run: bun run check
       - run: bun run test
       - run: bun run build
+      # The API serves this file, and is built without the site's folder.
+      - run: bun run build:views && git diff --exit-code --stat ../api/views
 
   pipeline:
     runs-on: ubuntu-latest

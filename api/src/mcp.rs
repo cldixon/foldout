@@ -13,10 +13,16 @@ use axum::{
 };
 use base64::{Engine, prelude::BASE64_STANDARD};
 use rmcp::{
-    ErrorData, ServerHandler,
+    ErrorData, RoleServer, ServerHandler,
     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
-    model::{CallToolResult, ContentBlock, Implementation, ServerCapabilities, ServerConfig},
-    schemars, tool, tool_handler, tool_router,
+    model::{
+        CallToolResult, ContentBlock, Implementation, ListResourcesResult, PaginatedRequestParams,
+        ReadResourceRequestParams, ReadResourceResponse, ReadResourceResult, ServerCapabilities,
+        ServerConfig,
+    },
+    schemars,
+    service::RequestContext,
+    tool, tool_handler, tool_router,
     transport::streamable_http_server::{
         StreamableHttpServerConfig, StreamableHttpService, session::never::NeverSessionManager,
     },
@@ -31,6 +37,7 @@ use crate::{
     identifiers,
     read::{self, Block},
     search::{self, SearchQuery},
+    views,
 };
 
 const INSTRUCTIONS: &str = "\
@@ -38,7 +45,8 @@ Foldout is a library of industrial maintenance manuals, split into blocks: secti
 tables, notices, figures and parts-list rows.
 
 Start with search, or with resolve_part for a whole part or stock number. Snippets are cut short, \
-so read around a result with get_section before you rely on it. See a drawing with get_figure.
+so read around a result with get_section before you rely on it. See a drawing with get_figure. \
+When the user should see something for themselves, use a show tool.
 
 Cite the manual, revision and page for every fact, and link to url_of_block with the block's id \
 in place of {id}: it opens the printed page at that passage. Pages are PDF pages.
@@ -100,7 +108,7 @@ pub fn service(state: AppState) -> Service {
 /// The tools, with input schemas cut down to what a model needs: every client
 /// puts them in the context of every chat.
 static ROUTER: LazyLock<ToolRouter<Tools>> = LazyLock::new(|| {
-    let mut router = Tools::tool_router();
+    let mut router = Tools::tool_router() + Tools::views_router();
     for route in router.map.values_mut() {
         slim(Arc::make_mut(&mut route.attr.input_schema));
     }
@@ -128,7 +136,7 @@ fn slim(schema: &mut Map<String, Value>) {
 
 #[derive(Clone)]
 pub struct Tools {
-    state: AppState,
+    pub(crate) state: AppState,
 }
 
 #[derive(Deserialize, schemars::JsonSchema)]
@@ -243,16 +251,39 @@ impl Tools {
 #[tool_handler(router = ROUTER)]
 impl ServerHandler for Tools {
     fn get_info(&self) -> ServerConfig {
-        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
+        let capabilities = ServerCapabilities::builder()
+            .enable_tools()
+            .enable_resources()
+            .build();
+        ServerConfig::new(capabilities)
             .with_server_info(
                 Implementation::new("foldout", env!("CARGO_PKG_VERSION")).with_title("Foldout"),
             )
             .with_instructions(INSTRUCTIONS)
     }
+
+    async fn list_resources(
+        &self,
+        _: Option<PaginatedRequestParams>,
+        _: RequestContext<RoleServer>,
+    ) -> Result<ListResourcesResult, ErrorData> {
+        Ok(ListResourcesResult::with_all_items(views::resources()))
+    }
+
+    async fn read_resource(
+        &self,
+        request: ReadResourceRequestParams,
+        _: RequestContext<RoleServer>,
+    ) -> Result<ReadResourceResponse, ErrorData> {
+        let view = self
+            .view(&request.uri)
+            .ok_or_else(|| ErrorData::resource_not_found("no such resource", None))?;
+        Ok(ReadResourceResult::new(vec![view]).into())
+    }
 }
 
 /// What the caller can put right is a tool result, so that the model reads it.
-fn reply(result: Result<Value, ApiError>) -> Result<CallToolResult, ErrorData> {
+pub(crate) fn reply(result: Result<Value, ApiError>) -> Result<CallToolResult, ErrorData> {
     match result {
         Ok(value) => Ok(CallToolResult::success(vec![text(&value)])),
         Err(ApiError::NotFound) => Ok(CallToolResult::error(vec![ContentBlock::text(
@@ -274,12 +305,12 @@ fn text(value: &Value) -> ContentBlock {
 
 /// The smallest section, table, parts list or figure around a block.
 #[derive(FromRow)]
-struct Enclosing {
+pub(crate) struct Enclosing {
     block_id: String,
-    id: String,
-    r#type: String,
-    annotation: Value,
-    content: Option<Value>,
+    pub(crate) id: String,
+    pub(crate) r#type: String,
+    pub(crate) annotation: Value,
+    pub(crate) content: Option<Value>,
     chars: i64,
     blocks: i64,
 }
@@ -563,7 +594,10 @@ impl Tools {
         Ok(out.into())
     }
 
-    async fn enclosing(&self, ids: &[String]) -> Result<HashMap<String, Enclosing>, sqlx::Error> {
+    pub(crate) async fn enclosing(
+        &self,
+        ids: &[String],
+    ) -> Result<HashMap<String, Enclosing>, sqlx::Error> {
         let found: Vec<Enclosing> = sqlx::query_as(
             "WITH RECURSIVE up AS (
                  SELECT id AS block_id, id, parent_id, type, 0 AS depth
@@ -635,7 +669,7 @@ impl Tools {
         Ok(found.map(|(kind, bytes)| ContentBlock::image(BASE64_STANDARD.encode(bytes), kind)))
     }
 
-    async fn manual_of(&self, annotation: &Value) -> Result<Value, ApiError> {
+    pub(crate) async fn manual_of(&self, annotation: &Value) -> Result<Value, ApiError> {
         let id = annotation["document_id"]
             .as_str()
             .unwrap_or_default()
@@ -701,7 +735,7 @@ impl Tools {
     }
 
     /// The page on the website that shows a block where it is printed.
-    fn url(&self, id: &str) -> Option<String> {
+    pub(crate) fn url(&self, id: &str) -> Option<String> {
         let site = self.state.web_url.as_ref()?;
         Some(format!("{site}/blocks/{id}"))
     }
@@ -798,18 +832,18 @@ fn title(annotation: &Value, content: Option<&Value>) -> String {
         .join(" ")
 }
 
-fn printed(content: Option<&Value>) -> &str {
+pub(crate) fn printed(content: Option<&Value>) -> &str {
     content.and_then(|c| c["text"].as_str()).unwrap_or_default()
 }
 
-fn block_id(annotation: &Value) -> String {
+pub(crate) fn block_id(annotation: &Value) -> String {
     annotation["block_id"]
         .as_str()
         .unwrap_or_default()
         .to_owned()
 }
 
-fn link_targets(annotation: &Value) -> impl Iterator<Item = &str> {
+pub(crate) fn link_targets(annotation: &Value) -> impl Iterator<Item = &str> {
     annotation["links"]
         .as_array()
         .into_iter()
