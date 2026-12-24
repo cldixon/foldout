@@ -21,7 +21,7 @@
 	--fo-color-caution: light-dark(#7a5200, #e6b84d);
 	--fo-color-caution-soft: light-dark(#fbf1d6, #33290f);
 
-	--fo-font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--fo-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--fo-font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 	--fo-font-size-label: 0.6875rem;
 	--fo-font-size-xs: 0.75rem;

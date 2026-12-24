@@ -23,7 +23,7 @@ theme is an instrument panel. They are the same layout with different colors.
 - **Drawings lie on paper.** A figure or a source page is black line work, so its
   sheet stays light in both themes.
 - **Mono for anything exact.** Part numbers, manual numbers, NSNs and page numbers
-  are in IBM Plex Mono. Everything else is IBM Plex Sans.
+  are in IBM Plex Mono. Everything else is Inter.
 - **Labels in small capitals.** Column heads and the line over a heading are 11px,
   uppercase, spaced out, in the muted color.
 - **Links are ink.** A link is the text color with an underline.
@@ -58,8 +58,8 @@ space[4]; // '1rem'
 Colors follow the reader's system setting. To fix the theme, put
 `data-theme="light"` or `data-theme="dark"` on `<html>` or on any element.
 
-The package names the fonts but does not load them. The site has to serve IBM Plex
-Sans (400, 500, 600) and IBM Plex Mono (400, 500), or the system fonts are used.
+The package names the fonts but does not load them. The site has to serve Inter
+(400, 500, 600) and IBM Plex Mono (400, 500), or the system fonts are used.
 
 ## The tokens
 
