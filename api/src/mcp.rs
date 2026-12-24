@@ -654,7 +654,7 @@ impl Tools {
         let found: Option<(String, String)> = sqlx::query_as(
             "SELECT a.content_type, a.object_key
              FROM manuals m JOIN assets a ON a.manual_id = m.id
-             WHERE m.id = $1 AND m.visibility = 'public' AND a.object_key IS NOT NULL
+             WHERE m.id = $1 AND m.visibility = 'public'
                AND a.content_type IN ('image/png', 'image/jpeg', 'image/webp')
                AND (a.path = $2 OR a.path = (
                    SELECT p ->> 'image' FROM jsonb_array_elements(m.document -> 'pages') p

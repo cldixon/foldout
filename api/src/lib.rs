@@ -26,7 +26,7 @@ use tower_http::{
 };
 
 pub use error::ApiError;
-pub use files::{Bucket, Files, move_assets};
+pub use files::{Bucket, Files};
 pub use index::update as update_index;
 
 /// The tenant that owns the content of every public manual.

@@ -57,7 +57,7 @@ pub async fn put_asset(
          SELECT id, $2, $3, $4, $5 FROM manuals WHERE id = $1 AND $2 = ANY (asset_paths)
          ON CONFLICT (manual_id, path) DO UPDATE SET
              content_type = excluded.content_type, sha256 = excluded.sha256,
-             object_key = excluded.object_key, bytes = NULL",
+             object_key = excluded.object_key",
     )
     .bind(manual_id)
     .bind(path)
@@ -133,7 +133,7 @@ pub async fn get_asset(
     let (content_type, sha256, key): (String, String, String) = sqlx::query_as(
         "SELECT a.content_type, a.sha256, a.object_key
          FROM assets a JOIN manuals m ON m.id = a.manual_id AND m.visibility = 'public'
-         WHERE a.manual_id = $1 AND a.path = $2 AND a.object_key IS NOT NULL",
+         WHERE a.manual_id = $1 AND a.path = $2",
     )
     .bind(manual_id)
     .bind(path)

@@ -354,7 +354,7 @@ async fn save(
     .await
     .map_err(constraint)?;
 
-    let mut unused: Vec<Option<String>> = sqlx::query_scalar(
+    let mut unused: Vec<String> = sqlx::query_scalar(
         "DELETE FROM assets WHERE manual_id = $1 AND path <> ALL ($2) RETURNING object_key",
     )
     .bind(&document.document_id)
@@ -424,7 +424,7 @@ async fn save(
     let sha256 = files::sha256(&bundle);
     let key = files::key(&document.document_id, "bundle", "bundle.json", &sha256);
     // The original PDF of another revision is not this manual's source.
-    let replaced: Vec<Option<String>> = sqlx::query_scalar(
+    let replaced: Vec<String> = sqlx::query_scalar(
         "DELETE FROM manual_files
          WHERE manual_id = $1 AND CASE kind WHEN 'source' THEN sha256 IS DISTINCT FROM $2
                                             WHEN 'bundle' THEN object_key <> $3 END
@@ -446,7 +446,7 @@ async fn save(
     state.files.put(&key, bundle).await?;
 
     tx.commit().await?;
-    state.files.delete(unused.into_iter().flatten()).await;
+    state.files.delete(unused).await;
     Ok(())
 }
 
