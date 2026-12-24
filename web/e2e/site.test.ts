@@ -112,6 +112,31 @@ test('a callout lights its row, and a row its callout', async ({ page }) => {
 	await expect(callout).toHaveClass(/lit/);
 });
 
+test('a tap before the scripts have loaded is not lost', async ({ page }) => {
+	let release = () => {};
+	const held = new Promise<void>((resolve) => (release = resolve));
+	await page.route(/\/_app\/.*\.js$/, async (route) => {
+		await held;
+		await route.continue();
+	});
+	await page.goto(`${CATALOG}/figures/5/3`, { waitUntil: 'commit' });
+	const callout = page.getByRole('button', { name: /^Callout \d+$/ }).first();
+	const item = (await callout.getAttribute('aria-label'))!.replace('Callout ', '');
+	const row = page
+		.getByRole('row')
+		.filter({ has: page.getByRole('cell', { name: item, exact: true }) })
+		.first();
+	await row.getByRole('cell').first().click();
+	// The row shows at once that it was tapped, and its callout follows.
+	await expect(row).toHaveAttribute('data-tapped');
+	await expect(row).not.toHaveClass(/active/);
+	await page.mouse.move(0, 0);
+	release();
+	await expect(row).toHaveClass(/active/);
+	await expect(callout).toHaveClass(/lit/);
+	await expect(row).not.toHaveAttribute('data-tapped');
+});
+
 test('a passage can be checked against its page', async ({ page }) => {
 	await page.goto('/manuals/tm-5-692-1/read/chapter-24', { waitUntil: 'networkidle' });
 	await page.getByRole('checkbox', { name: /Show source pages/ }).check();
@@ -162,6 +187,11 @@ test('drawings are served safely, and only once', async ({ request }) => {
 	expect(headers['content-type']).toMatch(/^image\//);
 	expect(headers['content-security-policy']).toContain('sandbox');
 	expect(headers['x-content-type-options']).toBe('nosniff');
+	expect(headers['content-encoding']).toBe('gzip');
+	expect(await first.text()).toContain('<svg');
+	const plain = await request.get(url, { headers: { 'accept-encoding': 'identity' } });
+	expect(plain.headers()['content-encoding']).toBeUndefined();
+	expect(await plain.text()).toBe(await first.text());
 	const again = await request.get(url, { headers: { 'if-none-match': headers.etag } });
 	expect(again.status()).toBe(304);
 });

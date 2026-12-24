@@ -6,12 +6,14 @@
 	import '@fontsource/ibm-plex-mono/400.css';
 	import '@fontsource/ibm-plex-mono/500.css';
 	import '../app.css';
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import CommandPalette from '#lib/components/CommandPalette.svelte';
 	import JobToast from '#lib/components/JobToast.svelte';
 	import SourceDrawer from '#lib/components/SourceDrawer.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import { repeatEarlyTap } from '#lib/early.ts';
 	import { currentJob, loadJobs } from '#lib/state/jobs.svelte.ts';
 	import { openPalette, ui } from '#lib/state/ui.svelte.ts';
 	import type { LayoutProps } from './$types';
@@ -37,6 +39,7 @@
 	]);
 
 	$effect(loadJobs);
+	onMount(repeatEarlyTap);
 
 	let mac = $state(false);
 	$effect(() => {

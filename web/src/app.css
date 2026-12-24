@@ -366,17 +366,17 @@ button.field:disabled {
 }
 
 /* The one row that was chosen, with a bar at its left in the light theme. */
-.grid tr:is(.active, :target) > td {
+.grid tr:is(.active, :target, [data-tapped]) > td {
 	background: var(--fo-color-highlight);
 	color: var(--fo-color-on-highlight);
 	font-weight: var(--fo-font-weight-medium);
 }
 
-.grid tr:is(.active, :target) > td .muted {
+.grid tr:is(.active, :target, [data-tapped]) > td .muted {
 	color: inherit;
 }
 
-.grid tr:is(.active, :target) > td:first-child {
+.grid tr:is(.active, :target, [data-tapped]) > td:first-child {
 	box-shadow: inset var(--fo-border-width-marker) 0 var(--fo-color-focus);
 }
 
@@ -432,7 +432,7 @@ button.field:disabled {
 	stroke: none;
 }
 
-.on-paper .lit rect,
+.on-paper :is(.lit, [data-tapped]) rect,
 .on-paper rect.lit {
 	fill: var(--fo-color-highlight);
 	fill-opacity: var(--fo-opacity-callout);
@@ -445,7 +445,7 @@ button.field:disabled {
 	fill-opacity: calc(var(--fo-opacity-callout) / 2);
 }
 
-.on-paper .lit circle {
+.on-paper :is(.lit, [data-tapped]) circle {
 	stroke: var(--fo-color-on-paper);
 	stroke-width: 1.5;
 }

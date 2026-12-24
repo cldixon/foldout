@@ -157,6 +157,8 @@
 	}
 
 	function click(event: MouseEvent) {
+		// One made before the scripts ran came without the press that says what made it.
+		if (!event.isTrusted) touch = matchMedia('(pointer: coarse)').matches;
 		const at = place(event);
 		ontap?.(
 			{ ...pointAt(view, pane(), ...at), reach: (touch ? 22 : 6) / scaleOf(pane(), view.zoom) },
@@ -235,6 +237,7 @@
 <!-- The pane takes focus so that keys can move the drawing. All they do has a button too. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <div
+	data-early
 	class={['pane', { zoomed, dragging, alone }]}
 	role="group"
 	tabindex="0"
