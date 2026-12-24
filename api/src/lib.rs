@@ -3,6 +3,7 @@ mod error;
 mod identifiers;
 mod index;
 mod ingest;
+mod mcp;
 mod read;
 mod search;
 mod tokens;
@@ -34,6 +35,8 @@ const MAX_ASSET_BYTES: usize = 50 * 1024 * 1024;
 pub struct AppState {
     pub(crate) pool: PgPool,
     ingest_token_hash: Option<[u8; 32]>,
+    /// Where the website is, for links to it.
+    pub(crate) web_url: Option<String>,
 }
 
 impl AppState {
@@ -41,7 +44,13 @@ impl AppState {
         Self {
             pool,
             ingest_token_hash: ingest_token.map(|t| Sha256::digest(t.as_bytes()).into()),
+            web_url: None,
         }
+    }
+
+    pub fn with_web_url(mut self, url: Option<String>) -> Self {
+        self.web_url = url.map(|u| u.trim_end_matches('/').to_owned());
+        self
     }
 
     /// Hashes are compared, so timing reveals nothing useful about the token.
@@ -87,6 +96,7 @@ pub fn router(state: AppState) -> Router {
         .merge(public)
         .merge(ingest)
         .merge(assets)
+        .route_service("/mcp", mcp::service(state.clone()))
         .layer(CompressionLayer::new())
         .layer(CorsLayer::new().allow_origin(Any))
         .layer(TraceLayer::new_for_http())

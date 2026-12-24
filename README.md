@@ -78,12 +78,35 @@ cargo test --test search_quality -- --nocapture
 After changing the terms or weights in the index, raise `VERSION` in `index.rs`.
 The API then rebuilds the index when it starts.
 
+## MCP server
+
+The API is also an MCP server, at `/mcp` over Streamable HTTP. It is read-only,
+needs no sign-in, and serves only what the public API does. To use it in Claude
+Code:
+
+```sh
+claude mcp add --transport http foldout http://localhost:8080/mcp
+```
+
+| Tool | Returns |
+| --- | --- |
+| `list_manuals` | The library, with the equipment that each manual covers |
+| `search` | The API's search, with each result's section and its approximate size |
+| `get_section` | The section, table or parts list around a block, and the warnings that apply to it. Long ones come in parts |
+| `get_figure` | A figure sheet as an image, with its callouts and their parts |
+| `resolve_part` | Parts-list rows for a part or stock number, and the sheets that show them |
+
+Results cite the manual, revision, page and position. The tools are in
+`api/src/mcp.rs` and call the handlers behind `/v1`, so a change to search
+reaches both.
+
 ## Settings
 
 | Service | Variable | Meaning |
 | --- | --- | --- |
 | api | `DATABASE_URL` | Postgres connection string |
 | api, loader | `INGEST_TOKEN` | Secret for loading manuals. Ingest is off without it |
+| api | `WEB_URL` | Base URL of the website, for the source links in MCP results. Left out without it |
 | web, loader | `API_URL` | Base URL of the API |
 | api, web | `PORT` | Port to listen on |
 

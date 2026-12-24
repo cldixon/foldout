@@ -13,7 +13,7 @@ use crate::{AppState, error::ApiError};
 pub struct Manual {
     id: String,
     /// document.json from the bundle. The library list leaves out its pages.
-    document: Value,
+    pub(crate) document: Value,
     #[serde(with = "time::serde::rfc3339")]
     ingested_at: OffsetDateTime,
 }
@@ -45,8 +45,8 @@ pub async fn get_manual(
 /// A block as clients see it: both halves of the pipeline's record.
 #[derive(Serialize, FromRow)]
 pub struct Block {
-    annotation: Value,
-    content: Option<Value>,
+    pub(crate) annotation: Value,
+    pub(crate) content: Option<Value>,
 }
 
 #[derive(Deserialize)]
@@ -101,9 +101,9 @@ pub struct BlockDetail {
     #[serde(flatten)]
     block: Block,
     /// From the top of the manual down to this block's parent.
-    ancestors: Vec<Block>,
+    pub(crate) ancestors: Vec<Block>,
     /// Warnings, cautions and notes printed earlier that apply to this block.
-    notices: Vec<Block>,
+    pub(crate) notices: Vec<Block>,
     children: Vec<Block>,
     links: Vec<ResolvedLink>,
 }
@@ -198,10 +198,10 @@ pub async fn get_block(
 /// figure's parts list. Callouts name their rows in `annotation.links`.
 #[derive(Serialize)]
 pub struct FigureSheet {
-    figure: Block,
-    sheet: Block,
-    callouts: Vec<Block>,
-    part_rows: Vec<Block>,
+    pub(crate) figure: Block,
+    pub(crate) sheet: Block,
+    pub(crate) callouts: Vec<Block>,
+    pub(crate) part_rows: Vec<Block>,
 }
 
 pub async fn get_figure_sheet(

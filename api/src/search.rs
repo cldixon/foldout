@@ -23,9 +23,9 @@ const MAX_WORDS: usize = 40;
 
 #[derive(Deserialize)]
 pub struct SearchQuery {
-    q: String,
-    manual: Option<String>,
-    limit: Option<i64>,
+    pub(crate) q: String,
+    pub(crate) manual: Option<String>,
+    pub(crate) limit: Option<i64>,
 }
 
 #[derive(FromRow)]
@@ -39,18 +39,18 @@ struct Row {
 
 #[derive(Serialize)]
 pub struct Hit {
-    manual_title: String,
-    annotation: Value,
-    content: Value,
-    snippet: Vec<Segment>,
+    pub(crate) manual_title: String,
+    pub(crate) annotation: Value,
+    pub(crate) content: Value,
+    pub(crate) snippet: Vec<Segment>,
     /// "identifier", "identifier_prefix" or "text".
-    matched: String,
+    pub(crate) matched: String,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
-struct Segment {
-    text: String,
-    hit: bool,
+pub(crate) struct Segment {
+    pub(crate) text: String,
+    pub(crate) hit: bool,
 }
 
 /// BM25's usual settings: how fast repeats of a word stop counting, and how much
@@ -290,9 +290,9 @@ fn snippet(
 
 #[derive(Serialize, FromRow)]
 pub struct PartMatch {
-    manual_title: String,
-    annotation: Value,
-    content: Value,
+    pub(crate) manual_title: String,
+    pub(crate) annotation: Value,
+    pub(crate) content: Value,
 }
 
 /// Every parts-list row with this part number or national stock number, however
