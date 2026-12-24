@@ -48,6 +48,52 @@ jobs:
       - run: bun test
         working-directory: web/packages/design-system
       - run: bun run check
+      - run: bun run test
       - run: bun run build
       # The API serves this file, and is built without the site's folder.
       - run: bun run build:views && git diff --exit-code --stat ../api/views
+
+  pipeline:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install uv
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  # The API, the loader and the built site together, with the real manuals.
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: foldout
+          POSTGRES_PASSWORD: foldout
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 15
+    env:
+      DATABASE_URL: postgres://foldout:foldout@localhost:5432/foldout
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: api
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4"
+      - run: cargo build --locked
+        working-directory: api
+      - run: bun install --frozen-lockfile
+        working-directory: web
+      - run: bun run build
+        working-directory: web
+      - run: bun run test:e2e
+        working-directory: web

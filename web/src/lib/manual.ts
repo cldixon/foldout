@@ -86,7 +86,10 @@ export function manualHref(manualId: string): string {
 
 /** The reader, open at a unit of the manual and, with `blockId`, at one block in it. */
 export function readHref(manualId: string, unit: string, blockId?: string): string {
-	const path = resolve('/manuals/[id]/read/[section]', { id: manualId, section: unit });
+	const path = resolve('/manuals/[id]/read/[section]', {
+		id: manualId,
+		section: encodeURIComponent(unit)
+	});
 	return blockId ? `${path}#${blockId}` : path;
 }
 
@@ -99,14 +102,17 @@ export function sourcePageHref(manualId: string, page: number, blockId?: string)
 export function figureHref(manualId: string, figure: string, sheet = 1): string {
 	return resolve('/manuals/[id]/figures/[figure]/[sheet]', {
 		id: manualId,
-		figure,
+		figure: encodeURIComponent(figure),
 		sheet: String(sheet)
 	});
 }
 
-/** A part across the whole library, by its part number or stock number. */
+/**
+ * A part across the whole library, by its part number or stock number. Some have a slash in them,
+ * such as 1/0SGT, and `resolve` does not encode what it is given.
+ */
 export function partHref(number: string): string {
-	return resolve('/parts/[number]', { number });
+	return resolve('/parts/[number]', { number: encodeURIComponent(number) });
 }
 
 export function searchHref(q: string, manualId?: string): string {

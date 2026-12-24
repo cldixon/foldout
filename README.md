@@ -33,6 +33,21 @@ INGEST_TOKEN=dev bun loader/load.ts
 The API listens on port 8080 and applies its own migrations when it starts. Run
 its tests with `cargo test`, with `DATABASE_URL` set as above.
 
+## Tests
+
+CI runs all of these on every pull request.
+
+| Where | Command | Checks |
+| --- | --- | --- |
+| `api/` | `cargo test` | The API and MCP server on a real Postgres, and how well search ranks |
+| `web/` | `bun run test` | The reader, search results and links, also for every block of the real manuals |
+| `web/` | `bun run build && bun run test:e2e` | The API, loader and site together, in a browser. Loads the manuals into `DATABASE_URL` |
+| `web/packages/design-system/` | `bun test` | The tokens and their contrast |
+| `pipeline/` | `uv run pytest` | The PDF readers, and that the parsed manuals match `/schema` and got no worse |
+
+The browser tests use Playwright's own browser (`bunx playwright install chromium`), or the one
+that `CHROME_PATH` names.
+
 ## API
 
 | Request | Returns |

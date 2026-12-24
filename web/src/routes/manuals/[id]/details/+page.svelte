@@ -39,6 +39,7 @@
 <svelte:head><title>Details · {manualName(data.manual)}</title></svelte:head>
 
 <div class="page details">
+	<h1 class="sr-only">Details</h1>
 	<nav class="local small" aria-label="On this page">
 		<a href="#about">About</a>
 		<a href="#parse">Parse and trust</a>
