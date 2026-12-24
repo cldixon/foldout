@@ -564,4 +564,28 @@
 			overflow: auto visible;
 		}
 	}
+
+	/* Room for every column on a phone. */
+	@container main (max-width: 30rem) {
+		.grid :is(th, td) {
+			padding-inline: var(--fo-space-1);
+		}
+
+		/* In line with the descriptions, which are indented by their level. */
+		.grid th:nth-child(3) {
+			padding-left: var(--fo-space-3);
+		}
+
+		.grid :is(th, td):first-child {
+			padding-left: var(--fo-space-3);
+		}
+
+		.grid :is(th, td):last-child {
+			padding-right: var(--fo-space-3);
+		}
+
+		.item {
+			width: 2.5rem;
+		}
+	}
 </style>
