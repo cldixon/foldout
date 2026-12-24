@@ -1,5 +1,6 @@
-import { expect, test } from 'bun:test';
+import { expect, test } from 'vitest';
 import {
+	partFlags,
 	csvName,
 	decodeJob,
 	encodeJob,
@@ -15,8 +16,8 @@ import {
 	smrText,
 	type Job,
 	type JobPart
-} from './jobs.ts';
-import type { ManualSummary } from './types.ts';
+} from '#lib/jobs.ts';
+import type { ManualSummary } from '#lib/types.ts';
 
 const id = (n: number) => `blk_${n.toString(16).padStart(20, '0')}`;
 const address = (blockId: string) => `https://example.test/blocks/${blockId}`;
@@ -244,4 +245,24 @@ test('words in a brief cannot become links, tags or code', () => {
 	const brief = jobBrief(evil, manuals, address, null);
 	expect(brief).toContain('# Job: \\[x\\](https://evil.test) \\<img\\>');
 	expect(brief).toContain("`a'b`");
+});
+
+test('a part that is not simply ordered from stock says how to get it', () => {
+	const part = {
+		blockId: 'blk_1',
+		manualId: 'm',
+		quantity: 1,
+		partNumber: 'P-1',
+		description: 'PANEL',
+		nsns: ['1234-00-000-0000'],
+		cagec: '',
+		figure: '1',
+		item: '2',
+		usableOn: [],
+		href: ''
+	};
+	expect(partFlags({ ...part, smr: 'PAOZZ (Army, USMC)' } as never, '', [])).toEqual([]);
+	expect(partFlags({ ...part, smr: 'XBOZZ (Army)' } as never, '', [])).toEqual([
+		'Salvage, or order by part number'
+	]);
 });

@@ -1,6 +1,5 @@
-/// <reference types="bun" />
-import { describe, expect, test } from 'bun:test';
-import type { Bbox } from './types';
+import { describe, expect, test } from 'vitest';
+import type { Bbox } from '#lib/types.ts';
 import {
 	clampView,
 	frame,
@@ -14,7 +13,7 @@ import {
 	zoomAt,
 	type Pane,
 	type View
-} from './zoom';
+} from '#lib/zoom.ts';
 
 /** A drawing of 400 by 600 points, not at the page's corner, in a pane that is wider than it. */
 const box: Bbox = [100, 50, 500, 650];

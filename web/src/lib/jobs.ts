@@ -1,3 +1,4 @@
+import { smrHint } from './smr.ts';
 import type { Block, ManualSummary, PartLine, PartRowData } from './types';
 
 /**
@@ -268,7 +269,20 @@ export function misfit(part: JobPart, model: string, manuals: ManualSummary[]): 
 
 export function partFlags(part: JobPart, model: string, manuals: ManualSummary[]): string[] {
 	const fit = misfit(part, model, manuals);
-	return [...(part.nsns.length === 0 ? ['No stock number in the manual'] : []), ...(fit ? [fit] : [])];
+	// The job keeps the codes as text, such as "PAOZZ (Army, USMC)". The hint is empty for a part
+	// that is simply ordered from stock.
+	const keys = Object.fromEntries(Object.entries(SERVICES).map(([key, name]) => [name, key]));
+	const codes = Object.fromEntries(
+		Array.from(part.smr.matchAll(/(\S+) \(([^)]*)\)/g)).flatMap(([, code, services]) =>
+			services.split(', ').map((name) => [keys[name] ?? name, code])
+		)
+	);
+	const how = smrHint(codes);
+	return [
+		...(part.nsns.length === 0 ? ['No stock number in the manual'] : []),
+		...(how ? [how] : []),
+		...(fit ? [fit] : [])
+	];
 }
 
 const manualTitle = (id: string, manuals: ManualSummary[]) => {

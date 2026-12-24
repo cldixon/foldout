@@ -1,8 +1,6 @@
-import { expect, mock, test } from 'bun:test';
-import type { Block, PartRowData } from './types.ts';
-
-mock.module('$app/paths', () => ({ resolve: (path: string) => path }));
-const { assemblyPlaces, awayFromAssembly } = await import('./assembly.ts');
+import { expect, test } from 'vitest';
+import { assemblyPlaces, awayFromAssembly } from '#lib/assembly.ts';
+import type { Block, PartRowData } from '#lib/types.ts';
 
 const row = (id: string, indent: number, parents: string[], usable_on?: string[]) =>
 	({

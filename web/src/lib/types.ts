@@ -72,8 +72,6 @@ export interface PartRowData {
 	part_number: string;
 	cagec: string;
 	nsns: string[];
-	/** The source, maintenance and recoverability code for each service. */
-	smr?: Record<string, string>;
 	usable_on?: string[];
 	/** Source, maintenance and recoverability codes, by service. `smr.ts` reads them. */
 	smr?: SmrCodes;

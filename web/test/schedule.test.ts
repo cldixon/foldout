@@ -1,6 +1,5 @@
-/// <reference types="bun" />
-import { expect, test } from 'bun:test';
-import { asPrinted, readFrequency } from './schedule';
+import { expect, test } from 'vitest';
+import { asPrinted, readFrequency } from '#lib/schedule.ts';
 
 const key = (printed: string) => readFrequency(printed).interval.key;
 

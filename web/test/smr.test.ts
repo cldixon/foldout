@@ -1,5 +1,5 @@
-import { expect, test } from 'bun:test';
-import { byService, readSmr, smrHint } from './smr.ts';
+import { expect, test } from 'vitest';
+import { byService, readSmr, smrHint } from '#lib/smr.ts';
 
 test('a stocked part that is thrown away when it fails', () => {
 	expect(readSmr('PAOZZ')).toEqual({
