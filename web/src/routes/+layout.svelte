@@ -10,6 +10,7 @@
 	import { page } from '$app/state';
 	import CommandPalette from '#lib/components/CommandPalette.svelte';
 	import SourceDrawer from '#lib/components/SourceDrawer.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import { openPalette, ui } from '#lib/state/ui.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -57,10 +58,15 @@
 			openPalette();
 		}}
 	>
-		<span>Search <span class="long">manuals, parts, figures…</span></span>
+		<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+			<circle cx="7" cy="7" r="4.75" />
+			<path d="M10.5 10.5 14 14" />
+		</svg>
+		<span class="words">Search <span class="long">manuals, parts, figures…</span></span>
 		<kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
 	</a>
 	<a class="add" href={resolve('/library/add')}>Add a manual</a>
+	<ThemeToggle />
 </header>
 
 <main id="main" class={{ beside: ui.source !== null }}>
@@ -140,6 +146,14 @@
 		overflow: hidden;
 	}
 
+	/* A phone has room for the sign and not for the words. */
+	.search svg {
+		display: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+	}
+
 	.search kbd {
 		padding: 0;
 		border: 0;
@@ -190,6 +204,30 @@
 
 		.search {
 			flex: 0 0 auto;
+			justify-content: center;
+			width: var(--fo-size-control);
+			padding: 0;
+			color: var(--fo-color-ink);
+		}
+
+		.search svg {
+			display: block;
+		}
+
+		.words {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+
+		header > :global(button) {
+			margin-left: calc(-1 * var(--fo-space-2));
+		}
+	}
+
+	@media (max-width: 24rem) {
+		header,
+		nav {
+			gap: var(--fo-space-3);
 		}
 	}
 </style>
