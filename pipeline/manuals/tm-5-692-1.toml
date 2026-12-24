@@ -1,0 +1,22 @@
+document_id = "tm-5-692-1"
+family = "army-technical-manual"
+title = "Maintenance of Mechanical and Electrical Equipment at Command, Control, Communications, Intelligence, Surveillance, and Reconnaissance (C4ISR) Facilities: Recommended Maintenance Practices"
+short_title = "Facility equipment maintenance"
+revision = "2001-04-15"
+revision_label = "15 April 2001"
+published = 2001-04-15
+sha256 = "61b95f001f2faa69"
+publisher = "Headquarters, Department of the Army"
+header_bottom = 46
+
+[[identifiers]]
+system = "Army TM"
+value = "5-692-1"
+
+[rights]
+status = "public_domain"
+basis = "US government work, 17 U.S.C. § 105 (applies in the US)"
+distribution_statement = "Approved for public release; distribution is unlimited."
+
+[pages]
+toc = [3, 8]

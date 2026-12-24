@@ -1,0 +1,166 @@
+[
+  {
+    "check": "contents_found",
+    "description": "Everything in the table of contents was found",
+    "checked": 167,
+    "passed": 167,
+    "issues": []
+  },
+  {
+    "check": "contents_agree",
+    "description": "Titles and page numbers match the table of contents",
+    "checked": 167,
+    "passed": 162,
+    "issues": [
+      {
+        "message": "title is 'Air intake and exhaust instrumentation and electrical'; the contents say 'Air intake and exhaust instrumentation & electrical'",
+        "page": 55,
+        "block_id": "blk_7d044a5de4cf7742ad43",
+        "key": "table-7-4"
+      },
+      {
+        "message": "title is 'Chemical feed system with water-powered piston action chemical metering pump'; the contents say 'Chemical feed system with water-powered piston action metering pump'",
+        "page": 109,
+        "block_id": "blk_e917cf25bfbf5dba1552",
+        "key": "table-13-3"
+      },
+      {
+        "message": "title is 'Resin bed softeners and dealkalizers'; the contents say 'Resin bed water softeners and dealkalizers'",
+        "page": 110,
+        "block_id": "blk_8a54d5638986cf89a554",
+        "key": "table-13-4"
+      },
+      {
+        "message": "title is 'Sewage lift station and sewage sump unit'; the contents say 'Sewage lift stations and sewage sump unit'",
+        "page": 143,
+        "block_id": "blk_e0180004732538fe8578",
+        "key": "table-18-3"
+      },
+      {
+        "message": "title is 'Sanitary waste system instrumentation and electrical'; the contents say 'Sanitary waste system instrumentation & electrical'",
+        "page": 145,
+        "block_id": "blk_681c3ab4d7e625fd5652",
+        "key": "table-18-4"
+      }
+    ]
+  },
+  {
+    "check": "contents_complete",
+    "description": "Every numbered paragraph, table and figure is in the table of contents",
+    "checked": 169,
+    "passed": 167,
+    "issues": [
+      {
+        "message": "not listed in the contents",
+        "page": 253,
+        "block_id": "blk_b729dac9167b9aa6efea",
+        "key": "para-B-1"
+      },
+      {
+        "message": "not listed in the contents",
+        "page": 256,
+        "block_id": "blk_be7f534236ddce4494bb",
+        "key": "para-B-2"
+      }
+    ]
+  },
+  {
+    "check": "markers_in_sequence",
+    "description": "Lettered and numbered paragraphs run in order",
+    "checked": 1278,
+    "passed": 1276,
+    "issues": [
+      {
+        "message": "expected 17, found (18)",
+        "page": 253,
+        "block_id": "blk_f02a9c7a69f38a1f557e",
+        "key": "para-B-1/a/18"
+      },
+      {
+        "message": "expected 15, found (16)",
+        "page": 254,
+        "block_id": "blk_d99b3549f9b36cefd21b",
+        "key": "para-B-1/b/16"
+      }
+    ]
+  },
+  {
+    "check": "regions_read",
+    "description": "Every table and figure has content",
+    "checked": 88,
+    "passed": 88,
+    "issues": []
+  },
+  {
+    "check": "task_has_frequency",
+    "description": "Every maintenance task has a frequency",
+    "checked": 1706,
+    "passed": 1700,
+    "issues": [
+      {
+        "message": "no frequency: 'See chapter 12 for a discussion of water meters and water meter maintenance.'",
+        "page": 109,
+        "block_id": "blk_67b6c75cdc6726e4ee32",
+        "key": "table-13-3/row-7"
+      },
+      {
+        "message": "no frequency: 'Inspect entire industrial water system for the following:'",
+        "page": 125,
+        "block_id": "blk_c965c58498e046e82eb1",
+        "key": "table-15-2/row-1"
+      },
+      {
+        "message": "no frequency: 'Inspect motor generator sets for the following.'",
+        "page": 193,
+        "block_id": "blk_932215c26bdc3461f751",
+        "key": "table-24-1/row-3"
+      },
+      {
+        "message": "no frequency: 'Measure ground impedance using the fall-of-potential method. For large systems c'",
+        "page": 216,
+        "block_id": "blk_4875599da60f6cc89332",
+        "key": "table-29-1/row-12"
+      },
+      {
+        "message": "no frequency: 'Signal reference subsystem measurements.'",
+        "page": 216,
+        "block_id": "blk_efca2f9cf7b3a7c9ef45",
+        "key": "table-29-1/row-17"
+      },
+      {
+        "message": "no frequency: 'Inspect system to verify that windows, skylights, doors, ventilators, or other o'",
+        "page": 242,
+        "block_id": "blk_c4049c401de46f815d72",
+        "key": "table-33-1/row-44"
+      }
+    ]
+  },
+  {
+    "check": "reference_resolves",
+    "description": "References to paragraphs, tables and figures lead somewhere",
+    "checked": 109,
+    "passed": 108,
+    "issues": [
+      {
+        "message": "appendix C was not found",
+        "page": 13,
+        "block_id": "blk_8c2227da31b2c2ed903e",
+        "key": "para-2-4/e"
+      }
+    ]
+  },
+  {
+    "check": "text_is_covered",
+    "description": "Every printed character belongs to a block, unless withheld",
+    "checked": 359788,
+    "passed": 359788,
+    "issues": []
+  },
+  {
+    "check": "withheld_text_is_absent",
+    "description": "No withheld text appears in any block",
+    "checked": 0,
+    "passed": 0,
+    "issues": []
+  }
+]

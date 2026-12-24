@@ -1,0 +1,15 @@
+[project]
+name = "foldout-pipeline"
+version = "0.1.0"
+description = "Turns PDF manuals into Foldout blocks"
+requires-python = ">=3.12"
+dependencies = ["jsonschema>=4.23", "pdfplumber>=0.11", "pillow>=11"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.ruff]
+line-length = 130
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
