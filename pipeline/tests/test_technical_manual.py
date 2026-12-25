@@ -4,7 +4,8 @@ from test_readers import put
 
 from foldout_pipeline import checks
 from foldout_pipeline.model import Document
-from foldout_pipeline.technical_manual import TechnicalManual
+from foldout_pipeline.technical_manual import TechnicalManual, _checklist
+from foldout_pipeline.text import line_text
 
 
 def region_band(x, *cells, bold=False, y=100):
@@ -45,6 +46,37 @@ def test_warning_in_a_table_is_a_notice():
     rows = table(manual(), HEADER, region_band(99, "WARNING!\nLOCKOUT EQUIPMENT"), region_band(72, "Clean.", "mo"))
     assert rows["warning"].type == "notice"
     assert rows["warning"].data["severity"] == "warning"
+
+
+def box(*texts, x=72):
+    return [put(text, x, 100 + 12 * i) for i, text in enumerate(texts)]
+
+
+def tasks(group, right=560):
+    return [" ".join(map(line_text, item)) for item in _checklist(group, right)]
+
+
+def test_tasks_printed_one_to_a_line_in_one_box_are_split():
+    long = "Check the connections between all cells of the battery and record what is loose in the"
+    listed = box("Check the level.", "Clean the racks.", "Read the voltage.", long, "log book.", "Check for leaks.")
+    assert tasks(listed) == [
+        "Check the level.",
+        "Clean the racks.",
+        "Read the voltage.",
+        f"{long} log book.",
+        "Check for leaks.",
+    ]
+
+
+def test_prose_and_warnings_in_one_box_stay_whole():
+    line = "The operator reads the voltage of all cells and then writes it into the log book that"
+    assert len(tasks(box(line, line, line, line), right=520)) == 1
+    warning = box("WARNING!", "Lock out the equipment.", "Wear gloves.", "Wear goggles.")
+    assert len(tasks(warning)) == 1
+    centered = [
+        put(t, x, 100 + 12 * i) for i, (t, x) in enumerate([("One", 200), ("Two and", 180), ("Three", 190), ("Four", 195)])
+    ]
+    assert len(tasks(centered)) == 1
 
 
 def test_withheld_check_catches_text_that_got_through():

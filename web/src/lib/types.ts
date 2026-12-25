@@ -170,6 +170,18 @@ export interface SearchHit extends Block {
 	manual_title: string;
 	snippet: { text: string; hit: boolean }[];
 	matched: 'identifier' | 'identifier_prefix' | 'text';
+	/** For a parts-list row or an index entry: the rows in the library under its number. */
+	listed?: {
+		times: number;
+		/** Null when one of the rows fits every model. */
+		usable_on: { manual: string; code: string }[] | null;
+	};
+}
+
+/** A part whose number is one character off, from `GET /v1/parts/{number}/close`. */
+export interface ClosePart {
+	number: string;
+	description: string;
 }
 
 /** A row that `GET /v1/parts/{number}` returns. */

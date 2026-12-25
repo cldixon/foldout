@@ -1,3 +1,4 @@
+import { pack, unpack } from './link.ts';
 import { smrHint } from './smr.ts';
 import type { Block, ManualSummary, PartLine, PartRowData } from './types';
 
@@ -74,7 +75,7 @@ export interface JobNotices {
 // written, so nothing in it is taken on trust.
 
 const BLOCK_ID = /^blk_[0-9a-f]{20}$/;
-const MANUAL_ID = /^[a-z0-9-]{1,100}$/;
+export const MANUAL_ID = /^[a-z0-9-]{1,100}$/;
 const KINDS: readonly string[] = ['section', 'table', 'figure'] satisfies RefKind[];
 
 export const isBlockId = (id: unknown): id is string => typeof id === 'string' && BLOCK_ID.test(id);
@@ -84,7 +85,7 @@ const isFields = (value: unknown): value is Fields =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** Text on one line, without control characters or the marks that reverse how text reads. */
-function line(value: unknown, max = 300): string {
+export function line(value: unknown, max = 300): string {
 	if (typeof value !== 'string') return '';
 	return value
 		.replace(/[\p{Cc}\u2028\u2029]+/gu, ' ')
@@ -93,7 +94,7 @@ function line(value: unknown, max = 300): string {
 		.slice(0, max);
 }
 
-function lines(value: unknown, max: number): string {
+export function lines(value: unknown, max: number): string {
 	if (typeof value !== 'string') return '';
 	return value
 		.slice(0, max)
@@ -294,8 +295,6 @@ const manualTitle = (id: string, manuals: ManualSummary[]) => {
 // manual is named once. Links to places are left out: a block's lasting address leads there.
 
 const VERSION = 1;
-/** Far more than any real job. It keeps a made-up link from stalling the page. */
-const MAX_LINK = 500_000;
 
 export function encodeJob(job: Omit<Job, 'id' | 'at'>): string {
 	const manuals = [...new Set([...job.parts, ...job.refs].map((item) => item.manualId))];
@@ -322,11 +321,7 @@ export function encodeJob(job: Omit<Job, 'id' | 'at'>): string {
 		]),
 		job.refs.map((r) => [short(r.id), manuals.indexOf(r.manualId), KINDS.indexOf(r.kind), r.title, r.page])
 	];
-	let binary = '';
-	for (const byte of new TextEncoder().encode(JSON.stringify(packed))) {
-		binary += String.fromCharCode(byte);
-	}
-	return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+	return pack(packed);
 }
 
 /**
@@ -334,15 +329,7 @@ export function encodeJob(job: Omit<Job, 'id' | 'at'>): string {
  * silently missing is worse than none.
  */
 export function decodeJob(encoded: string): Omit<Job, 'id' | 'at'> | null {
-	if (!encoded || encoded.length > MAX_LINK || !/^[A-Za-z0-9_-]+$/.test(encoded)) return null;
-	let packed: unknown;
-	try {
-		const binary = atob(encoded.replaceAll('-', '+').replaceAll('_', '/'));
-		const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-		packed = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-	} catch {
-		return null;
-	}
+	const packed = unpack(encoded);
 	if (!Array.isArray(packed) || packed[0] !== VERSION) return null;
 	const [, title, note, model, manuals, partList, refList] = packed;
 	if (![manuals, partList, refList].every(Array.isArray)) return null;

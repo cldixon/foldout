@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { manualName, searchHref } from '#lib/manual.ts';
-	import { grouped, KINDS, manualResult, matchManuals, type Result, type ResultKind } from '#lib/search.ts';
+	import { grouped, KINDS, manualResult, matchManuals, type Found, type Result, type ResultKind } from '#lib/search.ts';
 	import { loadRecents, recents } from '#lib/state/recents.svelte.ts';
 	import { ui } from '#lib/state/ui.svelte.ts';
 	import type { ManualSummary } from '#lib/types.ts';
@@ -16,10 +16,12 @@
 
 	let dialog = $state<HTMLDialogElement>();
 	let q = $state('');
-	let found = $state<Result[]>([]);
+	const NOTHING: Found = { results: [], missing: false, close: [] };
+	let found = $state.raw<Found>(NOTHING);
 	let busy = $state(false);
 	let failed = $state(false);
-	let active = $state(0);
+	/** The result chosen with the arrow keys, or -1. */
+	let chosen = $state(-1);
 
 	/** The manual that the open page belongs to. The search can be kept to it. */
 	const manual = $derived(page.data.manual);
@@ -28,9 +30,14 @@
 
 	const query = $derived(q.trim());
 	const results = $derived(
-		query ? [...(scope ? [] : matchManuals(manuals, query)), ...found] : []
+		query ? [...(scope ? [] : matchManuals(manuals, query)), ...found.results] : []
 	);
-	const groups = $derived(grouped(results));
+	const groups = $derived([
+		...(query && found.close.length > 0
+			? [{ label: 'One character off', results: found.close }]
+			: []),
+		...grouped(results)
+	]);
 	/** Without a query: what was opened lately, then the library. */
 	const starters = $derived<{ label: string; results: Result[] }[]>(
 		[
@@ -51,6 +58,12 @@
 	);
 	const shown = $derived(query ? groups : starters);
 	const flat = $derived(shown.flatMap((group) => group.results));
+	/** What Enter opens without a choice: only the part whose whole number was typed. */
+	const sure = $derived.by(() => {
+		const exact = query && !busy ? flat.filter((result) => result.exact) : [];
+		return exact.length === 1 ? flat.indexOf(exact[0]) : -1;
+	});
+	const active = $derived(chosen >= 0 ? chosen : sure);
 	const one = (kind: string) => KINDS.find((k) => k.kind === kind)?.one ?? '';
 
 	$effect(() => {
@@ -67,10 +80,10 @@
 	$effect(() => {
 		const text = query;
 		const manualId = scope?.id;
-		active = 0;
+		chosen = -1;
 		failed = false;
 		if (!text) {
-			found = [];
+			found = NOTHING;
 			busy = false;
 			return;
 		}
@@ -124,12 +137,13 @@
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
 			const step = event.key === 'ArrowDown' ? 1 : -1;
-			active = flat.length ? (active + step + flat.length) % flat.length : 0;
+			if (flat.length === 0) return;
+			chosen = active < 0 && step < 0 ? flat.length - 1 : (active + step + flat.length) % flat.length;
 			document.getElementById(`palette-${active}`)?.scrollIntoView({ block: 'nearest' });
 		} else if (event.key === 'Enter') {
 			event.preventDefault();
-			const chosen = flat[active];
-			if (chosen) open(chosen.href);
+			const result = flat[active];
+			if (result) open(result.href);
 			else if (query) open(searchHref(query, scope?.id));
 		}
 	}
@@ -156,7 +170,7 @@
 				role="combobox"
 				aria-expanded="true"
 				aria-controls="palette-results"
-				aria-activedescendant={flat.length ? `palette-${active}` : undefined}
+				aria-activedescendant={flat[active] ? `palette-${active}` : undefined}
 				bind:value={q}
 				onkeydown={move}
 			/>
@@ -173,6 +187,12 @@
 			</div>
 		{/if}
 
+		{#if query && !busy && found.missing}
+			<p class="missing" role="status">
+				No part or stock number in {scope ? 'this manual' : 'the library'} is
+				<strong class="mono">{query}</strong>.
+			</p>
+		{/if}
 		<div class="results" id="palette-results" role="listbox" aria-label="Results">
 			{#each shown as group, g (group.label)}
 				{const before = $derived(
@@ -190,7 +210,6 @@
 								event.preventDefault();
 								open(result.href);
 							}}
-							onpointermove={() => (active = before + i)}
 						>
 							<span class="kind">{one(result.kind)}</span>
 							<span class="what">
@@ -199,6 +218,7 @@
 										<strong class={{ mono: result.code }}>{result.title}</strong>
 									{/if}
 									{#if result.detail}<span>{result.detail}</span>{/if}
+									{#if result.only}<strong>Only for {result.only.join(', ')}</strong>{/if}
 								</span>
 								{#if result.snippet.length > 0}
 									<span class="snippet">
@@ -212,7 +232,7 @@
 					{/each}
 				</div>
 			{/each}
-			{#if query && !busy && flat.length === 0}
+			{#if query && !busy && flat.length === 0 && !found.missing}
 				<p class="none">
 					{failed
 						? 'The search could not be reached. Try again in a moment.'
@@ -223,7 +243,7 @@
 
 		<footer>
 			<span><kbd>↑</kbd> <kbd>↓</kbd> to move</span>
-			<span><kbd>Enter</kbd> to open</span>
+			<span><kbd>Enter</kbd> {active < 0 && query ? 'for all results' : 'to open'}</span>
 			{#if query}
 				<a
 					href={searchHref(query, scope?.id)}
@@ -317,7 +337,11 @@
 		text-decoration: none;
 	}
 
-	a[aria-selected='true'] {
+	a[role='option']:hover {
+		background: var(--fo-color-sunken);
+	}
+
+	a[role='option'][aria-selected='true'] {
 		background: var(--fo-color-highlight);
 		box-shadow: inset var(--fo-border-width-marker) 0 var(--fo-color-focus);
 		color: var(--fo-color-on-highlight);
@@ -366,6 +390,12 @@
 	.where {
 		color: var(--fo-color-muted);
 		font-size: var(--fo-font-size-sm);
+	}
+
+	.missing {
+		margin: 0;
+		padding: var(--fo-space-3) var(--fo-space-4) 0;
+		overflow-wrap: anywhere;
 	}
 
 	.none {

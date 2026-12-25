@@ -45,6 +45,23 @@ pub struct Hit {
     pub(crate) snippet: Vec<Segment>,
     /// "identifier", "identifier_prefix" or "text".
     pub(crate) matched: String,
+    /// For a parts-list row or an index entry: what `/v1/parts/{number}` has under its number.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) listed: Option<Listed>,
+}
+
+#[derive(Clone, Default, Serialize)]
+pub struct Listed {
+    pub(crate) times: usize,
+    /// The usable-on codes of its rows, with the manual that each is from. Null when a row has
+    /// none, because that row fits every model.
+    pub(crate) usable_on: Option<Vec<UsableOn>>,
+}
+
+#[derive(Clone, PartialEq, Serialize)]
+pub struct UsableOn {
+    pub(crate) manual: String,
+    pub(crate) code: String,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -136,7 +153,9 @@ pub async fn search(
     .fetch_all(&state.pool)
     .await?;
 
+    let listed = listed(&state, &rows).await?;
     let hits = rows.into_iter().map(|row| Hit {
+        listed: number_of(&row.annotation).map(|n| listed.get(&n).cloned().unwrap_or_default()),
         snippet: snippet(&row.text, &words, identifier.as_deref(), &tokenizer),
         manual_title: row.manual_title,
         annotation: row.annotation,
@@ -144,6 +163,69 @@ pub async fn search(
         matched: row.matched,
     });
     Ok(Json(hits.collect()))
+}
+
+/// The number that a parts-list row or an index entry is found under.
+fn number_of(annotation: &Value) -> Option<String> {
+    if !matches!(
+        annotation["type"].as_str(),
+        Some("part_row" | "index_entry")
+    ) {
+        return None;
+    }
+    let data = &annotation["data"];
+    let number = data["part_number"].as_str().filter(|n| !n.is_empty());
+    let number = number.or(data["nsn"].as_str())?;
+    Some(identifiers::normalize(number)).filter(|n| !n.is_empty())
+}
+
+/// How often each of these parts is listed and on what, counted over the whole library as
+/// `resolve_part` does. The hits alone would miss rows, and count index entries.
+async fn listed(state: &AppState, rows: &[Row]) -> Result<HashMap<String, Listed>, ApiError> {
+    let numbers: HashSet<String> = rows
+        .iter()
+        .filter_map(|row| number_of(&row.annotation))
+        .collect();
+    if numbers.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let found: Vec<(String, String, Value)> = sqlx::query_as(
+        "SELECT DISTINCT i.normalized, b.manual_id, b.annotation
+         FROM identifiers i
+         JOIN open_blocks b ON b.id = i.block_id AND b.type = 'part_row'
+         WHERE i.tenant_id = $1 AND i.kind IN ('part_number', 'nsn') AND i.normalized = ANY ($2)
+         ORDER BY i.normalized, b.manual_id",
+    )
+    .bind(OPEN_LIBRARY)
+    .bind(Vec::from_iter(numbers))
+    .fetch_all(&state.pool)
+    .await?;
+
+    let mut listed: HashMap<String, Listed> = HashMap::new();
+    for (number, manual, annotation) in found {
+        let part = listed.entry(number).or_insert(Listed {
+            times: 0,
+            usable_on: Some(Vec::new()),
+        });
+        part.times += 1;
+        let codes = annotation["data"]["usable_on"].as_array();
+        let Some(codes) = codes.filter(|codes| !codes.is_empty()) else {
+            part.usable_on = None;
+            continue;
+        };
+        if let Some(known) = &mut part.usable_on {
+            for code in codes.iter().filter_map(Value::as_str) {
+                let code = UsableOn {
+                    manual: manual.clone(),
+                    code: code.to_owned(),
+                };
+                if !known.contains(&code) {
+                    known.push(code);
+                }
+            }
+        }
+    }
+    Ok(listed)
 }
 
 /// The words that say what the query is about, or all of them if none does.
@@ -318,9 +400,108 @@ pub async fn resolve_part(
     Ok(Json(rows))
 }
 
+/// A part whose number is almost the one that was asked for.
+#[derive(Serialize)]
+pub struct ClosePart {
+    /// The part number or stock number that is close, as printed.
+    number: String,
+    description: String,
+}
+
+/// A shorter number is one slip away from too many others.
+const CLOSE_FROM: usize = 5;
+const CLOSE_PARTS: usize = 6;
+
+#[derive(Deserialize)]
+pub struct CloseQuery {
+    manual: Option<String>,
+}
+
+/// The part and stock numbers that are one slip of the pen from this one.
+pub async fn close_parts(
+    State(state): State<AppState>,
+    Path(number): Path<String>,
+    Query(query): Query<CloseQuery>,
+) -> Result<Json<Vec<ClosePart>>, ApiError> {
+    let asked = identifiers::normalize(&number);
+    if !(CLOSE_FROM..=64).contains(&asked.len()) {
+        return Ok(Json(Vec::new()));
+    }
+    let length = asked.len() as i32;
+    let found: Vec<(String, Value, Value)> = sqlx::query_as(
+        "SELECT DISTINCT ON (i.normalized) i.normalized, b.annotation, b.content
+         FROM identifiers i
+         JOIN open_blocks b ON b.id = i.block_id AND b.type = 'part_row'
+         WHERE i.tenant_id = $1 AND i.kind IN ('part_number', 'nsn')
+           AND length(i.normalized) BETWEEN $2 - 1 AND $2 + 1
+           AND ($3::text IS NULL OR b.manual_id = $3)
+         ORDER BY i.normalized, b.manual_id, b.seq",
+    )
+    .bind(OPEN_LIBRARY)
+    .bind(length)
+    .bind(query.manual)
+    .fetch_all(&state.pool)
+    .await?;
+    let close = found
+        .into_iter()
+        .filter(|(number, ..)| one_slip(number, &asked))
+        .take(CLOSE_PARTS)
+        .map(|(normalized, annotation, content)| {
+            let data = &annotation["data"];
+            let nsns = data["nsns"].as_array().into_iter().flatten();
+            let printed = nsns.chain([&data["part_number"]]).filter_map(Value::as_str);
+            let mut printed = printed.filter(|n| identifiers::normalize(n) == normalized);
+            ClosePart {
+                number: printed.next().unwrap_or(&normalized).to_owned(),
+                description: content["fields"]["description"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_owned(),
+            }
+        });
+    Ok(Json(close.collect()))
+}
+
+/// Whether one character was changed, added, left out, or swapped with the next.
+fn one_slip(a: &str, b: &str) -> bool {
+    let (a, b) = (a.as_bytes(), b.as_bytes());
+    let same = a.iter().zip(b).take_while(|(x, y)| x == y).count();
+    let (a, b) = (&a[same..], &b[same..]);
+    match (a, b) {
+        ([], []) => false,
+        ([], [_]) | ([_], []) => true,
+        ([], _) | (_, []) => false,
+        ([x, rest_a @ ..], [y, rest_b @ ..]) => {
+            let swapped = matches!((rest_a, rest_b), ([p, m @ ..], [q, n @ ..]) if x == q && y == p && m == n);
+            rest_a == rest_b || rest_a == b || a == rest_b || swapped
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn knows_one_slip_from_two() {
+        for (a, b) in [
+            ("8821961", "8821962"),
+            ("8821961", "8812961"),
+            ("8821961", "882196"),
+            ("8821961", "88219611"),
+            ("8821961", "821961"),
+        ] {
+            assert!(one_slip(a, b) && one_slip(b, a), "{a} {b}");
+        }
+        for (a, b) in [
+            ("8821961", "8821961"),
+            ("8821961", "8821888"),
+            ("8821961", "88219"),
+            ("8821961", "1821968"),
+        ] {
+            assert!(!one_slip(a, b), "{a} {b}");
+        }
+    }
 
     fn highlighted(q: &str, text: &str) -> (String, Vec<String>) {
         let tokenizer = Tokenizer::new();

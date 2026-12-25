@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 
 from .model import Block, Document
 from .text import Box, inside, is_bold, line_text, lines, union, words
@@ -486,6 +487,8 @@ def _bands(page: dict, region: Box) -> list[dict]:
             rows = [([line_text(c) for c in cs], [ln]) for cs, ln in zip(spaced, group)]
         elif len(group) > 3 and edges and _aligned(group, edges) * 5 >= len(group) * 3:  # a list of values inside one ruled box
             rows = [(_by_column(ln, edges), [ln]) for ln in group]
+        elif not edges and len(items := _checklist(group, region[2])) > 1:
+            rows = [(["\n".join(map(line_text, item))], item) for item in items]
         else:
             rows = [(["\n".join(c) for c in cells], group)]
         # Several short lines in one box are a list, so their line breaks matter.
@@ -496,6 +499,31 @@ def _bands(page: dict, region: Box) -> list[dict]:
                 {"cells": texts, "bbox": union(c[1:5] for ln in own for c in ln), "x": own[0][0][1], "bold": bold, "list": listed}
             )
     return out
+
+
+def _checklist(group: list[list], right: float) -> list[list]:
+    """The tasks printed one to a line in a single ruled box, or the box as it is if it holds prose.
+
+    Lines of prose stop only where the next word would not fit. In a list, many stop before that.
+    """
+
+    def broken(line: list, after: list) -> bool:
+        word = next((i for i, c in enumerate(after) if i and c[1] - after[i - 1][3] > 1.5), len(after)) - 1
+        return line[-1][3] + (after[word][3] - after[0][1]) + 6 < right and line_text(after)[0].isupper()
+
+    pairs = list(pairwise(group))
+    # Warnings are set in the middle of the box, so their lines start at different places.
+    centered = any(abs(line[0][1] - group[0][0][1]) > 2 for line in group)
+    if centered or NOTICE.match(line_text(group[0])) or sum(broken(a, b) for a, b in pairs) < 3:
+        return [group]
+    items = [[group[0]]]
+    for above, line in pairs:
+        # A task that fills its line does not show that it ends there, but the next one still starts with a capital.
+        if broken(above, line) or re.match(r"[A-Z][a-z]", line_text(line)):
+            items.append([line])
+        else:
+            items[-1].append(line)
+    return items
 
 
 def _by_column(line: list[list], edges: list[float]) -> list[str]:

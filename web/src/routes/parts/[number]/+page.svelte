@@ -73,6 +73,9 @@
 				Listed {plural(places.length, 'time')} in {plural(figures.length, 'figure')} of
 				{plural(manuals.length, 'manual')}.
 			</p>
+			{#if fits.length > 0 && fits.length < models.length}
+				<p class="only">Only for {unique(fits.map((m) => m.model)).join(', ')}</p>
+			{/if}
 		</header>
 
 		<div class="body">
@@ -263,6 +266,11 @@
 	header h1 {
 		margin-bottom: var(--fo-space-1);
 		font-size: var(--fo-font-size-title);
+	}
+
+	.only {
+		margin-bottom: var(--fo-space-1);
+		font-weight: var(--fo-font-weight-semibold);
 	}
 
 	.names {
