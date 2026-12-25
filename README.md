@@ -57,8 +57,9 @@ that `CHROME_PATH` names.
 | `GET /v1/manuals/{id}/blocks` | Its blocks. Filters: `page`, `type`, `key`, `offset`, `limit` |
 | `GET /v1/manuals/{id}/figures/{figure}/sheets/{sheet}` | A drawing, its callouts and the figure's parts list |
 | `GET /v1/blocks/{id}` | A block with its ancestors, children and links both ways |
-| `GET /v1/search?q=` | Exact part numbers first, then prefixes, then text ranked by BM25. `"a phrase"` must be there and `-word` must not. Filters: `manual`, `limit` |
+| `GET /v1/search?q=` | Exact part numbers first, then prefixes, then text ranked by BM25. `"a phrase"` must be there and `-word` must not. Filters: `manual`, `limit`. `listed` says how many parts-list rows a part has and which models they are for |
 | `GET /v1/parts/{number}` | Parts-list rows with that part or stock number, with or without dashes |
+| `GET /v1/parts/{number}/close` | Part and stock numbers that are one character away from one that is not there. Also `manual` |
 | `GET /v1/connections/parts` | Part numbers in more than one figure or manual, with counts and places. `manual` counts within one manual, `min_manuals=2` keeps parts that manuals share, and both keep the parts that one manual shares. Also `limit` |
 | `GET /v1/connections/publications` | Publications that the manuals cite, by library identifier or US military number, whether the library has each, and the citing passages. Filter: `manual` |
 | `GET /v1/manuals/{id}/assets/{path}` | A page image or figure file |
@@ -133,13 +134,14 @@ something was read from opens in a drawer beside it, with the place outlined.
 | `/manuals/{id}/read/{section}` | The reader, one chapter or parts group at a time. Any heading's key works as `{section}`, and `#{block id}` marks one block |
 | `/manuals/{id}/figures/{figure}/{sheet}` | A drawing with its callouts linked to the parts list, which shows the parts of an assembly under it. It zooms, finds an item by its number and fills the screen. `?part={block id}` opens it at one part |
 | `/manuals/{id}/parts`, `/tables`, `/notices` | Every parts-list row, table and warning in the manual |
-| `/manuals/{id}/schedule` | Maintenance tasks by how often they are done, for manuals that have them. The filters are in the address: `every`, `equipment`, `part`, `q`. A filtered list is a checklist to tick off or print |
+| `/manuals/{id}/schedule` | Maintenance tasks by how often they are done, for manuals that have them. The filters are in the address: `every`, `equipment`, `part`, `q`. A filtered list is a round to work through: tick what is fine, note problems, then print it or send it as a link |
 | `/manuals/{id}/details` | Identity, parse and trust, revisions, access, activity and the source PDF |
 | `/manuals/{id}/source/{page}` | A page of the PDF, with what was read from it |
 | `/parts/{number}` | A part across the library, by part number or stock number: how to get it, what it is part of, what it contains and what it is made from |
 | `/connections` | Parts that manuals share, the parts used most within a manual, and the publications that manuals cite. `?manual={id}` narrows it to one manual |
 | `/jobs`, `/jobs/{id}` | Jobs: parts to pull or order, with the pages that explain the work and the warnings that apply. They are kept in the browser |
 | `/jobs/shared#{job}` | A job that someone sent as a link, which holds all of it |
+| `/rounds/shared#{round}` | A round that someone sent as a link, with every check, problem and note |
 | `/blocks/{id}` | The lasting address of a block. It leads to wherever the block is shown |
 
 How to get a part is read from its source, maintenance and recoverability (SMR) codes

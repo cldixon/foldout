@@ -3,6 +3,7 @@
 	import CopyLink from '#lib/components/CopyLink.svelte';
 	import HomeJobs from '#lib/components/HomeJobs.svelte';
 	import ManualCard from '#lib/components/ManualCard.svelte';
+	import OpenRounds from '#lib/components/OpenRounds.svelte';
 	import Recents from '#lib/components/Recents.svelte';
 	import { connectionsHref } from '#lib/connections.ts';
 	import { count, plural, searchHref } from '#lib/manual.ts';
@@ -53,6 +54,8 @@
 			{/each}
 		</p>
 	</section>
+
+	<OpenRounds />
 
 	<section aria-labelledby="recent">
 		<h2 id="recent">Pick up where you left off</h2>

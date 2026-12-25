@@ -1,5 +1,5 @@
-import { toResults, type Result } from '#lib/search.ts';
-import type { ManualSummary, SearchHit } from '#lib/types.ts';
+import { closeResult, isMissing, matchManuals, toResults, withoutParts, type Found } from '#lib/search.ts';
+import type { ClosePart, ManualSummary, SearchHit } from '#lib/types.ts';
 import { api } from './api';
 import { blockHref, headingOver, manualBlocks } from './library';
 
@@ -14,9 +14,13 @@ export async function search(
 	q: string,
 	manualId: string | undefined,
 	limit: number
-): Promise<Result[]> {
+): Promise<Found> {
 	const hits = await api<SearchHit[]>(fetch, ['search'], { q, manual: manualId, limit });
-	const results = toResults(hits, q);
+	const missing = isMissing(hits, q) && matchManuals(manuals, q).length === 0;
+	const close = missing
+		? await api<ClosePart[]>(fetch, ['parts', q, 'close'], { manual: manualId }).catch(() => [])
+		: [];
+	const results = toResults(missing ? withoutParts(hits) : hits, q, manuals);
 	const ids = new Set(
 		results.flatMap((r) => (r.blockId && r.manualId && r.kind !== 'part' ? [r.manualId] : []))
 	);
@@ -30,7 +34,7 @@ export async function search(
 			})
 		)
 	);
-	return results.map((result) => {
+	const placed = results.map((result) => {
 		const data = loaded.get(result.manualId ?? '');
 		if (!data || !result.blockId) return result;
 		const heading = result.kind === 'text' ? headingOver(data, result.blockId) : '';
@@ -40,4 +44,5 @@ export async function search(
 			where: [heading, result.where].filter(Boolean).join(' · ')
 		};
 	});
+	return { results: placed, missing, close: close.map(closeResult) };
 }

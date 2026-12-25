@@ -85,6 +85,7 @@ pub fn router(state: AppState) -> Router {
         .route("/v1/blocks/{id}", get(read::get_block))
         .route("/v1/search", get(search::search))
         .route("/v1/parts/{number}", get(search::resolve_part))
+        .route("/v1/parts/{number}/close", get(search::close_parts))
         .route("/v1/connections/parts", get(connections::common_parts))
         .route(
             "/v1/connections/publications",

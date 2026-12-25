@@ -45,9 +45,29 @@
 			with or without dashes, <span class="mono">"a phrase"</span> must be there and
 			<span class="mono">-word</span> must not.
 		</p>
+	{:else if data.missing}
+		<div class="planned" role="status">
+			<p>
+				No part or stock number in {data.manual ? 'this manual' : 'the library'} is
+				<strong class="mono">{data.q}</strong>.
+			</p>
+			{#if data.close.length > 0}
+				<p>These are one character off. Check the number before you use one:</p>
+				<ul class="close">
+					{#each data.close as part (part.key)}
+						<li>
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+							<a class="mono" href={part.href}>{part.title}</a>
+							{part.detail}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
 	{:else if data.results.length === 0}
 		<p class="planned">Nothing matched “{data.q}”. Part numbers work with or without dashes.</p>
-	{:else}
+	{/if}
+	{#if data.results.length > 0}
 		{#if groups.length > 1}
 			<div class="chips" role="group" aria-label="Show">
 				<button class="chip" aria-pressed={kind === null} onclick={() => (only = null)}>
@@ -74,6 +94,7 @@
 							<a href={result.href}>
 								{#if result.title}<strong class={{ mono: result.code }}>{result.title}</strong>{/if}
 								{#if result.detail}<span class="detail">{result.detail}</span>{/if}
+								{#if result.only}<span class="only">Only for {result.only.join(', ')}</span>{/if}
 								{#if result.snippet.length > 0}
 									<span class={['snippet', { lead: !result.title }]}>
 										{#each result.snippet as part, i (i)}{#if part.hit}<mark>{part.text}</mark
@@ -133,6 +154,21 @@
 
 	.rows a:hover strong {
 		text-decoration: underline;
+	}
+
+	.close {
+		margin: var(--fo-space-2) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.close li {
+		padding: var(--fo-space-1) 0;
+	}
+
+	.only {
+		margin-left: var(--fo-space-2);
+		font-weight: var(--fo-font-weight-semibold);
 	}
 
 	.detail {

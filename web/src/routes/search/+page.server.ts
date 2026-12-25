@@ -7,11 +7,12 @@ export const load: PageServerLoad = async ({ fetch, url, parent }) => {
 	const manualId = url.searchParams.get('manual') || undefined;
 	const { manuals } = await parent();
 	const manual = manuals.find((m) => m.id === manualId);
+	const found = q ? await search(fetch, manuals, q, manualId, 50) : null;
 	return {
 		q,
-		results: q
-			? [...(manual ? [] : matchManuals(manuals, q)), ...(await search(fetch, manuals, q, manualId, 50))]
-			: [],
+		results: found ? [...(manual ? [] : matchManuals(manuals, q)), ...found.results] : [],
+		missing: found?.missing ?? false,
+		close: found?.close ?? [],
 		manual
 	};
 };

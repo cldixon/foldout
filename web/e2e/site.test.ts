@@ -9,6 +9,7 @@ const PAGES = [
 	'/library',
 	'/library/add',
 	'/agents',
+	'/rounds/shared',
 	'/search',
 	'/search?q=battery',
 	'/search?q=no-such-thing',
@@ -89,6 +90,72 @@ test('search from the keyboard finds a part without its dashes', async ({ page }
 	await expect(page).toHaveURL('/parts/96-23561');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('96-23561');
 	await expect(search).toBeHidden();
+});
+
+test('words lead to the results, which say what model each part is for', async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	await page.keyboard.press('Control+k');
+	const search = page.getByRole('dialog', { name: 'Search' });
+	await search.getByRole('combobox').fill('voltage regulator');
+	const part = search.getByRole('option').filter({ hasText: 'AVR400' });
+	await expect(part).toContainText('Only for MEP-816B');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/search\?q=voltage/);
+	const row = page.getByRole('main').getByRole('listitem').filter({ hasText: 'AVR400' });
+	await expect(row.first()).toContainText('Only for MEP-816B');
+});
+
+test('a mistyped number finds no lookalikes and offers the one it is close to', async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	await page.keyboard.press('Control+k');
+	const search = page.getByRole('dialog', { name: 'Search' });
+	await search.getByRole('combobox').fill('88 21962');
+	await expect(search.getByRole('status')).toContainText('No part or stock number');
+	await expect(search.getByRole('option').filter({ hasText: '88-21961' })).toBeVisible();
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/search\?q=88/);
+	await expect(page.getByRole('main')).toContainText('No part or stock number');
+	await expect(page.getByRole('main').getByRole('link', { name: '88-21961' })).toBeVisible();
+});
+
+test('a search counts a part as often as its page does', async ({ page }) => {
+	await page.goto('/search?q=88-21961', { waitUntil: 'networkidle' });
+	const times = /Listed (\d+) times/;
+	const said = (await page.getByRole('main').innerText()).match(times)?.[1];
+	await page.goto('/parts/88-21961');
+	expect((await page.getByRole('main').innerText()).match(times)?.[1]).toBe(said);
+});
+
+test('a round keeps a problem, can be found again and is sent whole', async ({ page }) => {
+	await page.goto('/manuals/tm-5-692-1/schedule?every=week', { waitUntil: 'networkidle' });
+	const checks = page.getByRole('main').getByRole('checkbox');
+	const total = await checks.count();
+	expect(total).toBeGreaterThan(2);
+	await checks.nth(0).check();
+	const problem = page.getByRole('button', { name: 'Problem', exact: true }).nth(1);
+	await problem.click();
+	await page.getByRole('textbox', { name: /^Note on:/ }).fill('Leaks at the pump');
+	await page.getByRole('textbox', { name: 'Machine' }).fill('Generator 1');
+	const status = `2 of ${total} checked, 1 problem`;
+	await expect(page.getByRole('main')).toContainText(status);
+
+	await page.goto('/', { waitUntil: 'networkidle' });
+	await page.getByRole('link', { name: /Generator 1/ }).click();
+	await expect(page).toHaveURL(/schedule\?every=week/);
+	await expect(page.getByRole('textbox', { name: /^Note on:/ })).toHaveValue('Leaks at the pump');
+
+	const link = await page.getByRole('link', { name: 'See what they will see' }).getAttribute('href');
+	const context = await page.context().browser()!.newContext();
+	const other = await context.newPage();
+	await other.goto(new URL(link!, page.url()).href, { waitUntil: 'networkidle' });
+	const main = other.getByRole('main');
+	await expect(main.getByRole('heading', { level: 1 })).toHaveText('Generator 1');
+	await expect(main).toContainText(status);
+	await expect(main.getByRole('region', { name: /^Problems/ })).toContainText('Leaks at the pump');
+	await expect(main.getByRole('region', { name: /^Not checked/ }).getByRole('listitem')).toHaveCount(
+		total - 2
+	);
+	await context.close();
 });
 
 test('a part number with a slash has a page, by link and by address', async ({ page }) => {

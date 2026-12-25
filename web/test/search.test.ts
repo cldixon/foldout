@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { grouped, matchManuals, toResults } from '#lib/search.ts';
+import { grouped, isMissing, isNumber, matchManuals, toResults } from '#lib/search.ts';
 import { blockHref, manualBlocks } from '#lib/server/library.ts';
 import { search } from '#lib/server/search.ts';
-import type { Block, SearchHit } from '#lib/types.ts';
+import type { Block, ClosePart, SearchHit } from '#lib/types.ts';
 import { block, blocksApi, bundles, newManual } from './bundles.ts';
 
 const hit = (found: Block, matched: SearchHit['matched'] = 'text'): SearchHit => ({
@@ -37,7 +37,7 @@ describe('toResults', () => {
 
 	test('a part listed in several places is one result', () => {
 		const [part, ...others] = toResults([
-			row('a', { part_number: '88-21210' }),
+			{ ...row('a', { part_number: '88-21210' }), listed: { times: 3, usable_on: null } },
 			row('b', { part_number: '8821210', figure: '4' }),
 			row('c', { part_number: '88-21210', figure: '5' })
 		]);
@@ -51,6 +51,25 @@ describe('toResults', () => {
 	test('a part in one place says where', () => {
 		const [part] = toResults([row('a', { part_number: 'X1', nsns: ['6150-01-414-9801'] })]);
 		expect(part.where).toBe('Figure 3, item 1 · NSN 6150-01-414-9801 · Generator parts');
+	});
+
+	test('says which models a part is for, but only when it leaves some out', () => {
+		const generator = bundles.find((b) => b.manual.id === 'tm-9-6115-672-24p')!.manual;
+		const only = (...codes: string[]) => {
+			const usable_on = codes.map((code) => ({ manual: generator.id, code }));
+			const part = { ...row('a', { part_number: 'AVR400' }), listed: { times: 1, usable_on } };
+			return toResults([part], 'voltage regulator', [generator])[0].only;
+		};
+		expect(only('LTW')).toEqual(['MEP-816B']);
+		expect(only('LTV', 'LTW')).toBeUndefined();
+		expect(only()).toBeUndefined();
+	});
+
+	test('only a whole number is exact', () => {
+		const exact = (q: string) => toResults([row('a', { part_number: '88-21210' })], q)[0].exact;
+		expect(exact('88 21210')).toBe(true);
+		expect(exact('88-212')).toBe(false);
+		expect(exact('voltage regulator')).toBe(false);
 	});
 
 	test('a stock number without a part number leads to the stock number', () => {
@@ -109,6 +128,46 @@ test('a contents line leads to its heading, or to its own page when that is with
 	expect(blockHref(data, 'toc-withheld')).toBe('/manuals/m/source/1?block=toc-withheld');
 });
 
+describe('a number that is not there', () => {
+	const part = hit(block('part_row', 'a', null, '', { part_number: '88-21961', nsns: [] }));
+
+	test('is told apart from words', () => {
+		for (const q of ['88 21962', '5930 01 376 2001', 'MS 24524-22', '96-23561']) {
+			expect(isNumber(q), q).toBe(true);
+		}
+		for (const q of ['table 4-2', 'check oil every 250 hours', '806B', '"88 21962"', '']) {
+			expect(isNumber(q), q).toBe(false);
+		}
+	});
+
+	test('is missing when the hits only share some of its digits', () => {
+		expect(isMissing([part], '88 21962')).toBe(true);
+		expect(isMissing([], '88-21962')).toBe(true);
+		expect(isMissing([part], '88-21961 96-23561')).toBe(false);
+		expect(isMissing([{ ...part, matched: 'identifier_prefix' }], '88-219 61')).toBe(false);
+	});
+
+	const run = (close: () => Response) => {
+		const fetch = (async (input: URL) =>
+			input.pathname === '/v1/search'
+				? Response.json([part])
+				: close()) as unknown as typeof globalThis.fetch;
+		return search(fetch, [], '88 21962', undefined, 10);
+	};
+
+	test('is said to be, with the parts one character off and no others', async () => {
+		const near: ClosePart = { number: '88-21961', description: 'PANEL' };
+		const found = await run(() => Response.json([near]));
+		expect(found).toMatchObject({ results: [], missing: true });
+		expect(found.close.map((r) => [r.title, r.href])).toEqual([['88-21961', '/parts/88-21961']]);
+	});
+
+	test('is still said to be when the close ones cannot be read', async () => {
+		const found = await run(() => new Response('', { status: 500 }));
+		expect(found).toEqual({ results: [], missing: true, close: [] });
+	});
+});
+
 describe('search', () => {
 	const chapter = block('section', 'chapter-1', null, 'CHAPTER 1 OIL');
 	const inner = block('section', '1-1', chapter, '1-1. Oil level.');
@@ -128,7 +187,7 @@ describe('search', () => {
 	const run = (blocks: Block[] | null) => {
 		const manual = { ...bundles[0].manual, ...newManual() };
 		const fetch = api(manual.id, blocks);
-		return search(fetch, [manual], 'oil', undefined, 10).then(([r]) => ({ r, id: manual.id }));
+		return search(fetch, [manual], 'oil', undefined, 10).then(({ results: [r] }) => ({ r, id: manual.id }));
 	};
 
 	test('says which heading a passage is under and leads to it', async () => {

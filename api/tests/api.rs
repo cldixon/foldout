@@ -199,6 +199,61 @@ async fn finds_part_numbers_with_or_without_dashes(pool: PgPool) {
     );
 }
 
+/// The site counts a part the same way in a result as on the part's own page.
+#[sqlx::test]
+async fn says_how_often_a_part_is_listed(pool: PgPool) {
+    let app = app(pool);
+    let mut bundle = bundle("public");
+    let blocks = bundle["blocks"].as_array_mut().unwrap();
+    blocks[6]["annotation"]["data"]["usable_on"] = json!(["LTW"]);
+    let mut entry = block("entry", "index/1", "index_entry", None, 9, "88-21210 3-1");
+    entry["annotation"]["data"] = json!({ "part_number": "88-21210" });
+    blocks.push(entry);
+    ingest(&app, &bundle).await;
+
+    let (_, hits) = get(&app, "/v1/search?q=8821210").await;
+    let types = |t: &str| {
+        hits.as_array()
+            .unwrap()
+            .iter()
+            .any(|h| h["annotation"]["type"] == t)
+    };
+    assert!(types("part_row") && types("index_entry"), "{hits}");
+    let (_, rows) = get(&app, "/v1/parts/88-21210").await;
+    assert_eq!(hits[0]["listed"]["times"], rows.as_array().unwrap().len());
+    // A row without codes fits every model.
+    assert_eq!(hits[0]["listed"]["usable_on"], Value::Null);
+
+    let (_, hits) = get(&app, "/v1/search?q=MS25036-153").await;
+    let codes = json!([{ "manual": "tm-1", "code": "LTW" }]);
+    assert_eq!(hits[0]["listed"]["usable_on"], codes);
+}
+
+#[sqlx::test]
+async fn offers_numbers_one_slip_away(pool: PgPool) {
+    let app = app(pool);
+    ingest(&app, &bundle("public")).await;
+    for (asked, close) in [
+        ("88%2021211", vec!["88-21210"]),
+        ("6150-01-414-9810", vec!["6150-01-414-9801"]),
+        ("6150-01-414-1089", vec![]),
+        ("6150-01-414-8901", vec!["6150-01-414-9801"]),
+        ("88-21210", vec![]),
+        ("8821", vec![]),
+    ] {
+        let (status, found) = get(&app, &format!("/v1/parts/{asked}/close")).await;
+        assert_eq!(status, StatusCode::OK);
+        let numbers = found
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["number"].as_str().unwrap());
+        assert_eq!(numbers.collect::<Vec<_>>(), close, "{asked}");
+    }
+    let (_, other) = get(&app, "/v1/parts/8821211/close?manual=tm-2").await;
+    assert_eq!(other, json!([]));
+}
+
 #[sqlx::test]
 async fn ranks_questions(pool: PgPool) {
     let app = app(pool.clone());

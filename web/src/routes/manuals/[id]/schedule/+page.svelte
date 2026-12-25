@@ -1,9 +1,21 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import CopyLink from '#lib/components/CopyLink.svelte';
 	import Notice from '#lib/components/Notice.svelte';
+	import OpenRounds from '#lib/components/OpenRounds.svelte';
 	import { manualName, plural, scheduleHref, sourcePageHref } from '#lib/manual.ts';
 	import type { Task, TaskTable } from '#lib/server/schedule.ts';
-	import { loadTicks, setTicks, ticks, ticksChanged } from '#lib/state/ticks.svelte.ts';
+	import { encodeRound, MAX_CHECK_NOTE, MAX_NAME, progressOf, progressText } from '#lib/rounds.ts';
+	import {
+		loadMarks,
+		marks,
+		rounds,
+		roundsChanged,
+		saveRound,
+		setMark,
+		startAgain
+	} from '#lib/state/rounds.svelte.ts';
 	import { showSource } from '#lib/state/ui.svelte.ts';
 	import type { PageProps } from './$types';
 
@@ -27,20 +39,70 @@
 			.join(' · ')
 	);
 
-	const ids = $derived(
+	const all = $derived(
 		tasks.whole
 			? tasks.groups.flatMap((group) =>
-					group.tables.flatMap((table) =>
-						table.runs.flatMap((run) => run.tasks.map((task) => task.id))
-					)
+					group.tables.flatMap((table) => table.runs.flatMap((run) => run.tasks))
 				)
 			: []
 	);
 	const shown = (tables: TaskTable[]) =>
 		tables.reduce((n, { runs }) => n + runs.reduce((m, run) => m + run.tasks.length, 0), 0);
-	const done = $derived(ids.filter((task) => ticks.done[task]).length);
 
-	$effect(() => loadTicks(id, document.revision));
+	$effect(() => loadMarks(id, document.revision));
+
+	/** This list as a round. It is kept once something in it is marked. */
+	const href = $derived(scheduleHref(id, filter));
+	const kept = $derived(
+		rounds.list.find((r) => r.href === href && r.revision === document.revision)
+	);
+	const round = $derived({
+		href,
+		manualId: id,
+		revision: document.revision,
+		manual: manualName(data.manual),
+		about,
+		tasks: all.map((task) => task.id),
+		machine: kept?.machine ?? '',
+		by: kept?.by ?? ''
+	});
+	const progress = $derived(progressOf(round.tasks, marks.of));
+	const sent = $derived(
+		`${resolve('/rounds/shared')}#${encodeRound({
+			...round,
+			revision: document.revision_label ?? document.revision,
+			at: kept?.at ?? 0,
+			checks: all.map(({ id, text }) => ({
+				id,
+				text,
+				...(marks.of[id] ?? { state: '' as const, note: '' })
+			}))
+		})}`
+	);
+
+	/** Longer than some mail and chat apps pass on whole. */
+	const LONG_LINK = 8000;
+
+	/** The checks whose empty note was opened to write in. */
+	let noting = $state<Record<string, boolean>>({});
+
+	function problem(task: Task) {
+		const found = marks.of[task.id]?.state !== 'problem';
+		noting[task.id] = found;
+		setMark(round, task.id, { state: found ? 'problem' : '' });
+	}
+
+	const focus = (field: HTMLElement) => {
+		// Only one that was just opened, not those that were there when the page was.
+		if (noting[field.id.slice('note-'.length)]) field.focus();
+	};
+
+	function clear() {
+		const lost = 'Take every mark and note off this list? Send it first if someone needs it.';
+		if (!confirm(lost)) return;
+		noting = {};
+		startAgain(round);
+	}
 
 	let form = $state<HTMLFormElement>();
 	let waiting: ReturnType<typeof setTimeout> | undefined;
@@ -83,26 +145,58 @@
 </script>
 
 <svelte:head><title>Schedule · {manualName(data.manual)}</title></svelte:head>
-<svelte:window onstorage={ticksChanged} />
+<svelte:window onstorage={roundsChanged} />
 
 {#snippet row(task: Task)}
-	<li class={['task', { done: tasks.whole && ticks.done[task.id] }]}>
+	{const mark = $derived(tasks.whole ? marks.of[task.id] : undefined)}
+	<li class={['task', mark?.state]}>
 		{#if tasks.whole}
 			<input
 				type="checkbox"
 				id="tick-{task.id}"
-				checked={ticks.done[task.id] ?? false}
-				onchange={(event) => setTicks([task.id], event.currentTarget.checked)}
+				checked={mark?.state === 'ok'}
+				onchange={(event) =>
+					setMark(round, task.id, { state: event.currentTarget.checked ? 'ok' : '' })}
 			/>
 		{/if}
 		<div class="what">
 			{#if tasks.whole}
-				<label for="tick-{task.id}">{task.text}</label>
+				<label for="tick-{task.id}" id="text-{task.id}">{task.text}</label>
 			{:else}
 				{task.text}
 			{/if}
 			{#if task.often}<p class="muted">{task.often}.</p>{/if}
 			{#each task.notes as note (note)}<p class="muted">{note}</p>{/each}
+			{#if mark?.state === 'problem'}<p class="print-only"><strong>Problem</strong></p>{/if}
+			{#if mark?.note}<p class="print-only">{mark.note}</p>{/if}
+			{#if tasks.whole && marks.ready}
+				<div class="mark no-print">
+					<button
+						type="button"
+						class="chip"
+						aria-pressed={mark?.state === 'problem'}
+						aria-describedby="text-{task.id}"
+						onclick={() => problem(task)}>Problem</button
+					>
+					{#if mark?.note || noting[task.id]}
+						<textarea
+							class="field"
+							id="note-{task.id}"
+							rows="2"
+							maxlength={MAX_CHECK_NOTE}
+							aria-label="Note on: {task.text}"
+							placeholder={mark?.state === 'problem' ? 'What is wrong?' : 'Note'}
+							value={mark?.note ?? ''}
+							oninput={(event) => setMark(round, task.id, { note: event.currentTarget.value })}
+							{@attach focus}
+						></textarea>
+					{:else if mark}
+						<button type="button" class="quiet" onclick={() => (noting[task.id] = true)}>
+							Add a note<span class="sr-only"> on: {task.text}</span>
+						</button>
+					{/if}
+				</div>
+			{/if}
 		</div>
 		<div class="about">
 			<span class="mono printed" title="As the manual prints it">{task.printed}</span>
@@ -153,7 +247,7 @@
 	{:else}
 		<p class="muted no-print">
 			The maintenance tasks in this manual’s tables, by how often they are done.
-			{#if !tasks.whole}Choose an interval or equipment to tick tasks off or print them.{/if}
+			{#if !tasks.whole}Choose an interval or equipment to check tasks off, send them or print them.{/if}
 		</p>
 
 		<form
@@ -213,6 +307,8 @@
 			<noscript><button class="field">Show</button></noscript>
 		</form>
 
+		<OpenRounds manualId={id} except={href} />
+
 		<div class="toolbar status">
 			<p>
 				<strong aria-live="polite">
@@ -223,20 +319,18 @@
 				{#if about}<span class="muted">{about}</span>{/if}
 				{#if filtered}<a class="quiet no-print" href={scheduleHref(id)}>Clear the filters</a>{/if}
 			</p>
-			{#if ids.length > 0 && ticks.ready}
+			{#if all.length > 0 && marks.ready}
 				<div class="no-print">
-					<span class="small" aria-live="polite">{done} of {ids.length} done</span>
-					<button class="field" disabled={done === 0} onclick={() => setTicks(ids, false)}>
-						Clear ticks
-					</button>
+					<span class="small" aria-live="polite">{progressText(progress)}</span>
 					<button class="field" onclick={() => window.print()}>Print checklist</button>
 				</div>
 			{/if}
 		</div>
 
 		<p class="print-only small">
-			Revision {document.revision_label ?? document.revision}. Date ______________ Done by
-			____________________
+			Revision {document.revision_label ?? document.revision}. {round.machine
+				? `Machine: ${round.machine}.`
+				: ''} Date ______________ Done by {round.by || '____________________'}
 		</p>
 
 		{#each tasks.groups as { interval, count, tables } (interval.key)}
@@ -269,11 +363,56 @@
 				No task matches these filters. <a href={scheduleHref(id)}>Show every task</a>
 			</p>
 		{/each}
-		{#if tasks.whole && tasks.count > 0}
-			<p class="muted small kept no-print">
-				Ticks are kept in this browser, for this revision of the manual. The link to this page shares
-				the list, not the ticks.
-			</p>
+		{#if all.length > 0 && marks.ready}
+			<section class="send no-print" aria-labelledby="send">
+				<h2 id="send">Send this round</h2>
+				<p aria-live="polite">{progressText(progress)}.</p>
+				<div class="names">
+					<label>
+						<span class="eyebrow">Machine</span>
+						<input
+							class="field"
+							maxlength={MAX_NAME}
+							placeholder="Such as Generator 1"
+							value={round.machine}
+							oninput={(event) => saveRound({ ...round, machine: event.currentTarget.value })}
+						/>
+					</label>
+					<label>
+						<span class="eyebrow">Done by</span>
+						<input
+							class="field"
+							maxlength={MAX_NAME}
+							autocomplete="name"
+							value={round.by}
+							oninput={(event) => saveRound({ ...round, by: event.currentTarget.value })}
+						/>
+					</label>
+				</div>
+				<p class="actions">
+					{#if progress.checked > 0}
+						<CopyLink href={sent} label="Copy link with results" class="field primary" />
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+						<a href={sent}>See what they will see</a>
+					{/if}
+					{#if kept || progress.checked > 0}<button class="quiet" onclick={clear}>Start again</button>{/if}
+				</p>
+				{#if progress.checked > 0 && sent.length > LONG_LINK}
+					<p class="small">
+						This list has {plural(progress.total, 'check')}, so its link is very long, and some apps cut
+						long links short. Choose one kind of equipment above for a shorter one.
+					</p>
+				{/if}
+				<p class="muted small">
+					{#if rounds.unsaved}
+						<strong>This browser did not keep the last change.</strong> Copy the link before you close the
+						page.
+					{:else}
+						Marks and notes are kept in this browser, for this revision of the manual. The link holds a
+						copy of them as they are now, and anyone who has it can read them.
+					{/if}
+				</p>
+			</section>
 		{/if}
 	{/if}
 </div>
@@ -372,8 +511,59 @@
 		font-size: var(--fo-font-size-sm);
 	}
 
-	.done label {
+	.ok label {
 		color: var(--fo-color-muted);
+	}
+
+	.problem {
+		box-shadow: inset var(--fo-border-width-marker) 0 var(--fo-color-danger);
+	}
+
+	.mark {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--fo-space-2) var(--fo-space-3);
+		align-items: center;
+		margin-top: var(--fo-space-2);
+	}
+
+	.mark .chip {
+		min-height: 2rem;
+	}
+
+	.mark textarea {
+		flex: 1 1 14rem;
+		min-width: 0;
+		resize: vertical;
+	}
+
+	.send {
+		margin-top: var(--fo-space-7);
+		padding-top: var(--fo-space-2);
+		border-top: var(--fo-border-width-strong) solid var(--fo-color-edge);
+	}
+
+	.names {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+		gap: var(--fo-space-3) var(--fo-space-4);
+		max-width: 40rem;
+	}
+
+	.names .eyebrow {
+		display: block;
+	}
+
+	.names .field {
+		width: 100%;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--fo-space-3) var(--fo-space-4);
+		align-items: center;
+		margin: var(--fo-space-4) 0;
 	}
 
 	.about {
@@ -411,8 +601,7 @@
 		right: 0;
 	}
 
-	.rest,
-	.kept {
+	.rest {
 		margin: var(--fo-space-3) 0 0;
 	}
 

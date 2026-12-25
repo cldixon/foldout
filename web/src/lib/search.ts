@@ -1,6 +1,6 @@
 import { blockHref, blockName, typeLabel } from './blocks';
 import { figureHref, identifiers, manualHref, manualName, partHref } from './manual';
-import type { ManualSummary, SearchHit } from './types';
+import type { ClosePart, ManualSummary, SearchHit } from './types';
 
 export type ResultKind = 'manual' | 'part' | 'figure' | 'section' | 'text';
 
@@ -15,11 +15,24 @@ export interface Result {
 	where: string;
 	snippet: SearchHit['snippet'];
 	href: string;
+	/** The models that a part is for, when it does not fit all that its manual covers. */
+	only?: string[];
+	/** True when the query is this part's whole number, so that it is surely what was meant. */
+	exact?: boolean;
 	/** True when the title is a number, to be set in the fixed-width face. */
 	code?: boolean;
 	/** The block that a passage or heading is, and its manual, for finding its place. */
 	blockId?: string;
 	manualId?: string;
+}
+
+/** What a search found. */
+export interface Found {
+	results: Result[];
+	/** True when the query is a part or stock number that is not there. */
+	missing: boolean;
+	/** Then: the parts whose number is one character off. */
+	close: Result[];
 }
 
 export const KINDS: { kind: ResultKind; label: string; one: string }[] = [
@@ -31,6 +44,69 @@ export const KINDS: { kind: ResultKind; label: string; one: string }[] = [
 ];
 
 const squeeze = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * Whether a query reads as one part or stock number, dashes left out or not: "88 21962",
+ * "5930 01 376 2001" or "MS 24524-22", but not "table 4-2".
+ */
+export function isNumber(q: string): boolean {
+	const words = q.trim().split(/\s+/);
+	return (
+		(q.match(/\d/g) ?? []).length >= 5 &&
+		!q.includes('"') &&
+		words.every((word) => /\d/.test(word) || /^[a-z]{1,3}$/i.test(word))
+	);
+}
+
+const isPart = ({ annotation: { type } }: SearchHit) => type === 'part_row' || type === 'index_entry';
+
+function numbersOf({ annotation: { data } }: SearchHit): string[] {
+	const nsns = Array.isArray(data.nsns) ? data.nsns : [];
+	return [data.part_number, data.nsn, ...nsns].filter((n) => typeof n === 'string').map(squeeze);
+}
+
+/**
+ * Whether the query is a number that nothing in the library has. The API then still finds parts
+ * that share some of its digits, and any of those would be the wrong part.
+ */
+export function isMissing(hits: SearchHit[], q: string): boolean {
+	if (!isNumber(q) || hits.some((hit) => hit.matched !== 'text')) return false;
+	// Two numbers can be typed at once.
+	const words = q.split(/\s+/).map(squeeze).filter((word) => word.length >= 5);
+	return !hits.some((hit) => isPart(hit) && numbersOf(hit).some((n) => words.includes(n)));
+}
+
+export const withoutParts = (hits: SearchHit[]) => hits.filter((hit) => !isPart(hit));
+
+export function closeResult({ number, description }: ClosePart): Result {
+	return {
+		key: `close:${number}`,
+		kind: 'part',
+		title: number,
+		detail: description,
+		where: '',
+		snippet: [],
+		href: partHref(number),
+		code: true
+	};
+}
+
+/** The models a part is for, when its rows say so and leave out some that the manuals cover. */
+function onlyFor(listed: SearchHit['listed'], manuals: ManualSummary[]): string[] | undefined {
+	const codes = listed?.usable_on ?? [];
+	if (codes.length === 0) return undefined;
+	const equipment = manuals
+		.filter((manual) => codes.some((c) => c.manual === manual.id))
+		.flatMap((manual) =>
+			(manual.document.equipment ?? []).map((e) => ({
+				model: e.model,
+				fits: codes.some((c) => c.manual === manual.id && c.code === e.usable_on_code)
+			}))
+		);
+	const fitting = equipment.filter((e) => e.fits);
+	if (fitting.length === 0 || fitting.length === equipment.length) return undefined;
+	return [...new Set(fitting.map((e) => e.model))];
+}
 
 /** The manuals whose name, numbers or equipment hold every word of the query. */
 export function matchManuals(manuals: ManualSummary[], q: string): Result[] {
@@ -69,8 +145,8 @@ export function manualResult(manual: ManualSummary): Result {
  * Sorts what the API found into kinds, and folds together the hits that lead to the same place:
  * a part listed in three figures is one part.
  */
-export function toResults(hits: SearchHit[], q = ''): Result[] {
-	const results = new Map<string, Result & { places: number }>();
+export function toResults(hits: SearchHit[], q = '', manuals: ManualSummary[] = []): Result[] {
+	const results = new Map<string, Result>();
 	const asked = squeeze(q);
 	for (const hit of hits) {
 		const { annotation, content, manual_title } = hit;
@@ -88,7 +164,9 @@ export function toResults(hits: SearchHit[], q = ''): Result[] {
 				title: number,
 				detail: content?.fields?.description ?? '',
 				where: [
-					field('figure') && `Figure ${field('figure')}, item ${field('item')}`,
+					(hit.listed?.times ?? 1) > 1
+						? `Listed ${hit.listed?.times} times`
+						: field('figure') && `Figure ${field('figure')}, item ${field('item')}`,
 					type === 'part_row' && nsn && `NSN ${nsn}`,
 					manual_title
 				]
@@ -96,6 +174,8 @@ export function toResults(hits: SearchHit[], q = ''): Result[] {
 					.join(' · '),
 				snippet: [],
 				href: partHref(number),
+				only: onlyFor(hit.listed, manuals),
+				exact: !!asked && numbersOf(hit).includes(asked),
 				code: true
 			};
 		} else if (type === 'figure' || type === 'figure_sheet' || type === 'callout') {
@@ -155,19 +235,12 @@ export function toResults(hits: SearchHit[], q = ''): Result[] {
 		}
 		const same = results.get(result.key);
 		if (same) {
-			same.places++;
 			if (!same.detail && result.detail) same.detail = result.detail;
 		} else {
-			results.set(result.key, { ...result, places: 1 });
+			results.set(result.key, result);
 		}
 	}
-	return Array.from(results.values(), ({ places, ...result }) => ({
-		...result,
-		where:
-			result.kind === 'part' && places > 1
-				? result.where.replace(/^Figure [^·]+(?= ·)/, `Listed ${places} times`)
-				: result.where
-	}));
+	return [...results.values()];
 }
 
 /** The results in the order of `KINDS`, each kind with its own. */
