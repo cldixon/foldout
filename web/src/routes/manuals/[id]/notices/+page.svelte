@@ -28,8 +28,7 @@
 <div class="page narrow">
 	<h1>Warnings and notes</h1>
 	<p class="muted">
-		{plural(data.notices.length, 'notice')} in this manual, in the order they are printed. Each leads
-		to its place, where it stands before what it governs.
+		{plural(data.notices.length, 'notice')}, in printed order
 	</p>
 
 	{#if data.notices.length === 0}

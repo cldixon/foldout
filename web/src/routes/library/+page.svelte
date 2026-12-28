@@ -9,6 +9,8 @@
 		plural,
 		TRUST
 	} from '#lib/manual.ts';
+	import { fileHref } from '#lib/blocks.ts';
+	import Drawing from '#lib/components/Drawing.svelte';
 	import type { ManualSummary } from '#lib/types.ts';
 	import type { PageProps } from './$types';
 
@@ -117,12 +119,22 @@
 	{:else}
 		<ul class="list">
 			<li class="names" aria-hidden="true">
-				<span>Manual</span><span>Covers</span><span>Revision</span><span>Contents</span>
+				<span></span><span>Manual</span><span>Covers</span><span>Revision</span><span>Contents</span>
 			</li>
 			{#each shown as manual (manual.id)}
 				{const document = $derived(manual.document)}
 				<li>
 					<a href={manualHref(manual.id)}>
+						{const cover = $derived(data.covers[manual.id]?.[0])}
+						<span class="thumb" aria-hidden="true">
+							{#if cover}
+								<Drawing src={fileHref(manual.id, cover.image)} full={cover.viewBox} crop={cover.crop} />
+							{:else}
+								<svg viewBox="0 0 18 18" width="22" height="22">
+									<path d="M4 2.5h10v13H4zM7 6h4M7 9h4M7 12h2.5" />
+								</svg>
+							{/if}
+						</span>
 						<span class="name">
 							<span class="eyebrow">{familyLabel(manual)}</span>
 							<strong>{manualName(manual)}</strong>
@@ -197,15 +209,17 @@
 		margin: var(--fo-space-2) 0 0;
 		padding: 0;
 		list-style: none;
-		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
+		border-radius: var(--fo-radius-lg);
 		background: var(--fo-color-surface);
+		box-shadow: var(--lift);
 		overflow: hidden;
 	}
 
 	.names,
 	.list a {
 		display: grid;
-		grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 1.1fr);
+		grid-template-columns: 3.5rem minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 1.1fr);
 		gap: var(--fo-space-1) var(--fo-space-6);
 		padding: var(--fo-space-4) var(--fo-space-4);
 	}
@@ -243,6 +257,30 @@
 		margin: 0;
 	}
 
+	.list a > .thumb {
+		display: grid;
+		place-items: center;
+		width: 3.5rem;
+		height: 4.25rem;
+		overflow: hidden;
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
+		border-radius: var(--fo-radius-md);
+		background: var(--fo-color-paper);
+		color: var(--fo-color-muted);
+	}
+
+	.thumb:has(svg) {
+		background: var(--fo-color-sunken);
+	}
+
+	.thumb svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
 	.ids {
 		display: flex;
 		flex-flow: wrap;
@@ -257,11 +295,15 @@
 		}
 
 		.list a {
-			grid-template-columns: 1fr 1fr;
+			grid-template-columns: 3.5rem 1fr 1fr;
 		}
 
 		.name {
-			grid-column: 1 / -1;
+			grid-column: 2 / -1;
+		}
+
+		.list a > .thumb {
+			grid-row: span 2;
 		}
 
 		.counts {

@@ -66,10 +66,17 @@ export const space = {
 	16: '4rem'
 } as const;
 
-/** Corners are square. Only something small and round by nature, such as a key cap, is eased. */
+/** Corners are eased: a little on a control, more on a panel. */
 export const radius = {
 	none: '0',
-	sm: '2px'
+	/** A key cap, a mark in text. */
+	sm: '4px',
+	/** A button, a field, a tab. */
+	md: '8px',
+	/** A card, a panel, a table. */
+	lg: '10px',
+	/** A chip. */
+	pill: '999px'
 } as const;
 
 export const borderWidth = {
@@ -85,9 +92,9 @@ export const size = {
 	/** The height of a table row. */
 	row: '2.25rem',
 	/** The height of a button, a field and a tab. */
-	control: '2rem',
+	control: '2.25rem',
 	/** The height of the bar at the top of the site. */
-	bar: '3rem',
+	bar: '3.5rem',
 	/** The side of the page, and the gap between two panes. */
 	gutter: '1.75rem',
 	/** The widest that a page of text gets. */

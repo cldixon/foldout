@@ -23,7 +23,6 @@
 			[total('notice'), 'warning and note']
 		] as const
 	);
-	const withParts = $derived(data.manuals.filter((manual) => count(manual, 'part_row') > 0).length);
 	/** Things worth trying, each of which the library can answer. */
 	const tries = ['MS24524-22', '5930-01-376-2001', 'battery charging', 'control box', 'lockout'];
 </script>
@@ -31,7 +30,7 @@
 <svelte:head><title>Foldout</title></svelte:head>
 
 <div class="page">
-	<section class="find on-chrome masthead" aria-labelledby="find">
+	<section class="find on-feature" aria-labelledby="find">
 		<h1 id="find">Find it in your manuals</h1>
 		<form action={resolve('/search')} role="search">
 			<input
@@ -58,7 +57,7 @@
 	<OpenRounds />
 
 	<section aria-labelledby="recent">
-		<h2 id="recent">Pick up where you left off</h2>
+		<h2 id="recent">Recent</h2>
 		<Recents />
 	</section>
 
@@ -74,7 +73,7 @@
 		</div>
 		<ul class="cards manuals">
 			{#each data.manuals.slice(0, 6) as manual (manual.id)}
-				<li><ManualCard {manual} /></li>
+				<li><ManualCard {manual} covers={data.covers[manual.id]} /></li>
 			{/each}
 		</ul>
 		<p class="totals muted small">
@@ -97,17 +96,11 @@
 							<a href="{connectionsHref()}#shared">
 								{shared > 0 ? plural(shared, 'part') : 'No parts'} shared between manuals
 							</a>
-							{#if withParts < 2}
-								<span class="muted">
-									{withParts === 1 ? 'Only one manual has' : 'No manual has'} a parts list so far.
-								</span>
-							{/if}
 						</li>
 						<li>
 							<a href="{connectionsHref()}#within">
 								{common > 0 ? plural(common, 'part') : 'No parts'} used in more than one figure
 							</a>
-							<span class="muted">These may be worth keeping in stock.</span>
 						</li>
 						<li>
 							<a href="{connectionsHref()}#publications">
@@ -132,19 +125,16 @@
 		</section>
 
 		<section aria-labelledby="agents">
-			<h2 id="agents">Agents can read this library</h2>
+			<h2 id="agents">Agents</h2>
 			<div class="card small">
-				<p>
-					Claude and other agents search these manuals, read sections with their warnings, look at
-					figures and look up parts through the library's MCP server.
-				</p>
+				<p>Connect Claude or another MCP client to search and read this library.</p>
 				{#if data.mcpUrl}
 					<p class="endpoint">
 						<code class="mono">{data.mcpUrl}</code>
 						<CopyLink href={data.mcpUrl} label="Copy" />
 					</p>
 				{/if}
-				<p><a href={resolve('/agents')}>How to connect an agent</a></p>
+				<p><a href={resolve('/agents')}>Set up an agent</a></p>
 			</div>
 		</section>
 	</div>
@@ -152,23 +142,24 @@
 
 <style>
 	.find {
-		margin-top: calc(-1 * var(--fo-space-6));
-		padding: var(--fo-space-12) 0 var(--fo-space-10);
+		padding: var(--fo-space-10) clamp(var(--fo-space-5), 5vw, 3.5rem);
 	}
 
 	.find > * {
-		max-width: 46rem;
+		max-width: 45rem;
 	}
 
-	/* Each part of the page opens with a firm line. */
+	.find h1 {
+		font-size: clamp(1.625rem, 3.4vw, 2.375rem);
+	}
+
 	section:not(.find) {
 		margin-top: var(--fo-space-10);
-		border-top: var(--fo-border-width-strong) solid var(--fo-color-edge);
 	}
 
 	section > :global(h2),
 	.head h2 {
-		margin-top: var(--fo-space-3);
+		margin-top: 0;
 	}
 
 	form {
@@ -179,12 +170,22 @@
 
 	input {
 		flex: 1;
+		min-height: 3.5rem;
 		padding: var(--fo-space-3) var(--fo-space-4);
-		font-size: var(--fo-font-size-body);
+		border-color: transparent;
+		border-radius: var(--fo-radius-lg);
+		background: var(--fo-color-paper);
+		color: var(--fo-color-on-paper);
+		font-size: 1.0625rem;
 	}
 
-	form button {
-		padding-inline: var(--fo-space-6);
+	form button.primary {
+		padding-inline: var(--fo-space-7);
+		border-color: var(--fo-color-highlight);
+		border-radius: var(--fo-radius-lg);
+		background: var(--fo-color-highlight);
+		color: var(--fo-color-on-highlight);
+		font-size: var(--fo-font-size-body);
 	}
 
 	.tries {
@@ -200,9 +201,13 @@
 		text-decoration: none;
 	}
 
-	.tries a:hover {
-		border-color: var(--fo-color-frame);
+	.tries a {
+		border-radius: var(--fo-radius-md);
 		color: var(--fo-color-ink);
+	}
+
+	.tries a:hover {
+		border-color: var(--fo-color-feature-muted);
 	}
 
 	.head {

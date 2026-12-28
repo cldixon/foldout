@@ -46,7 +46,7 @@
 		<a href="#parse">Parse and trust</a>
 		<a href="#revisions">Revisions</a>
 		<a href="#access">Access and sharing</a>
-		<a href="#activity">Activity</a>
+		<a href="#activity">Recent</a>
 		<a href="#source">Source PDF</a>
 	</nav>
 
@@ -120,13 +120,6 @@
 					</dd>
 				{/if}
 			</dl>
-			<div class="planned small">
-				<p>
-					<strong>Checks and corrections are not shown here yet.</strong> The parser tests each manual
-					with rules (every callout has a part, references lead somewhere), and this is where the results
-					and any corrections made by people will be listed.
-				</p>
-			</div>
 		</section>
 
 		<section aria-labelledby="revisions">
@@ -140,53 +133,25 @@
 					</div>
 				</li>
 			</ol>
-			<div class="planned small">
-				<p>
-					<strong>The library holds one revision of each manual today.</strong> When a newer one is
-					added, this is where you will see what changed between them, and be told about it.
-				</p>
-			</div>
 		</section>
 
 		<section aria-labelledby="access">
 			<h2 id="access">Access and sharing</h2>
 			<p>
 				<span class="chip">Open library</span>
-				This manual is public. Anyone with a link can open it, and so can any agent connected to the
-				library.
+				Anyone with the link can open this manual, and so can connected agents.
 			</p>
 			<p class="share">
 				<code class="mono">{page.url.origin}{manualHref(id)}</code>
 				<CopyLink class="field" href={manualHref(id)} label="Copy link to this manual" />
 			</p>
-			<p class="muted small">
-				Every chapter, figure, part and paragraph has a link of its own. Use “Copy link” where you are.
-			</p>
-			<div class="planned small">
-				<p>
-					<strong>Accounts and teams are not built yet.</strong> Private manuals, sharing with named
-					people or a whole organisation, and who may edit will be managed here.
-				</p>
-			</div>
 		</section>
 
-		<section aria-labelledby="activity">
-			<h2 id="activity">Activity</h2>
-			<Recents manualId={id} limit={6} heading="Opened lately on this device" />
-			<div class="planned small">
-				<p>
-					<strong>Usage is not recorded yet.</strong> Who opened this manual, what was searched for in
-					it and what agents read from it will be shown here once there are accounts to attribute it to.
-				</p>
-			</div>
+		<section id="activity" aria-label="Recently opened"> <Recents manualId={id} limit={6} heading="Recently opened on this device" />
 		</section>
 
 		<section aria-labelledby="source">
 			<h2 id="source">Source PDF</h2>
-			<p>
-				Everything in this manual was read from one PDF, and each piece keeps the page and place it
-				came from. The PDF is there to check against, not to read from.
-			</p>
 			<dl class="facts">
 				<dt>Pages</dt>
 				<dd>
@@ -205,7 +170,7 @@
 				<dd class="mono">{id}</dd>
 			</dl>
 			<p class="muted small">
-				Agents cite this manual by its id. <a href={resolve('/agents')}>How agents connect</a>
+				<a href={resolve('/agents')}>Connect an agent</a>
 			</p>
 		</section>
 	</div>

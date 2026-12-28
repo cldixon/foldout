@@ -1,9 +1,14 @@
 <script lang="ts">
+	import { fileHref } from '#lib/blocks.ts';
+	import Drawing from '#lib/components/Drawing.svelte';
 	import { count, familyLabel, manualHref, manualName, plural } from '#lib/manual.ts';
-	import type { ManualSummary } from '#lib/types.ts';
+	import type { Cover, ManualSummary } from '#lib/types.ts';
 
-	/** A manual as the home page shows it: what it is, what it covers and what is in it. */
-	let { manual }: { manual: ManualSummary } = $props();
+	/**
+	 * A manual as the home page shows it: what it is, what it covers and what is in it. It leads
+	 * with a few of its drawings, or with its number when it has none to show.
+	 */
+	let { manual, covers = [] }: { manual: ManualSummary; covers?: Cover[] } = $props();
 
 	const document = $derived(manual.document);
 	const contents = $derived(
@@ -20,6 +25,18 @@
 </script>
 
 <a class="card" href={manualHref(manual.id)}>
+	{#if covers.length > 0}
+		<span class="lead drawings" aria-hidden="true">
+			{#each covers as { image, viewBox, crop } (image)}
+				<span><Drawing src={fileHref(manual.id, image)} full={viewBox} {crop} /></span>
+			{/each}
+		</span>
+	{:else if document.identifiers[0]}
+		<span class="lead number" aria-hidden="true">
+			<span>{document.identifiers[0].system}</span>
+			<strong>{document.identifiers[0].value}</strong>
+		</span>
+	{/if}
 	<p class="eyebrow">{familyLabel(manual)}</p>
 	<h3>{manualName(manual)}</h3>
 	{#if document.short_title}<p class="muted small full">{document.title}</p>{/if}
@@ -43,6 +60,49 @@
 	.card {
 		display: flex;
 		flex-direction: column;
+		overflow: hidden;
+	}
+
+	/* The band at the top of the card, from edge to edge. */
+	.lead {
+		height: 9.25rem;
+		margin: calc(-1 * var(--fo-space-4)) calc(-1 * var(--fo-space-4)) var(--fo-space-4);
+		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
+	}
+
+	.drawings {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--fo-space-2);
+		padding: var(--fo-space-2);
+		background: var(--fo-color-paper);
+	}
+
+	.drawings > span {
+		display: grid;
+		place-items: center;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.number {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding: var(--fo-space-4) var(--fo-space-5);
+		background: var(--fo-color-sunken);
+		color: var(--fo-color-muted);
+		font-family: var(--fo-font-mono);
+		font-size: var(--fo-font-size-sm);
+		text-transform: uppercase;
+	}
+
+	.number strong {
+		color: var(--fo-color-ink);
+		font-size: 2rem;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+		overflow-wrap: anywhere;
 	}
 
 	h3 {

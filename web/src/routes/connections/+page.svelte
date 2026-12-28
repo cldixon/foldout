@@ -42,15 +42,6 @@
 			</select>
 		</label>
 	</div>
-	<p class="lead">
-		{#if chosen}
-			The parts that <a href={manualHref(chosen.id)}>{manualName(chosen)}</a> shares with other manuals,
-			the parts it uses most, and the publications it cites.
-		{:else}
-			The parts that your manuals share, the parts that each one uses most, and the other
-			publications that they send you to.
-		{/if}
-	</p>
 
 	<section aria-labelledby="shared">
 		<h2 id="shared">Parts shared between manuals</h2>
@@ -66,16 +57,12 @@
 					<p><strong>This manual has no parts list</strong>, so it has no parts to share.</p>
 				{:else if catalogs.length < 2}
 					<p>
-						<strong>There is nothing to compare yet.</strong>
+						<strong>Nothing to compare yet.</strong>
 						{#if catalogs.length === 1}
 							Only one manual in the library, {manualName(catalogs[0])}, has a parts list.
 						{:else}
 							No manual in the library has a parts list.
 						{/if}
-					</p>
-					<p>
-						When there are two, the part numbers that both list will be here, with the figures that
-						use them in each.
 					</p>
 				{:else}
 					<p>
@@ -112,8 +99,7 @@
 		{/each}
 		{#if data.within.some(({ total }) => total > 0)}
 			<p class="muted small after">
-				Quantity adds up the numbers printed in the parts lists. An assembly can be fitted more than
-				once, so use it as a guide and not as a count for the whole machine.
+				Quantities are summed from the parts lists and are not a count for the whole machine.
 			</p>
 		{/if}
 	</section>
@@ -141,9 +127,7 @@
 			{/if}
 		{/if}
 		<p class="muted small after">
-			Citations are found by the numbers of US military publications, such as TM 5-693, and by the
-			numbers of the manuals in the library. Civilian standards, such as those of IEEE and NFPA, are
-			not listed yet.
+			Covers US military publication numbers, such as TM 5-693. Civilian standards are not included.
 		</p>
 	</section>
 </div>
@@ -198,10 +182,6 @@
 
 	.toolbar select {
 		max-width: 100%;
-	}
-
-	.lead {
-		max-width: 46rem;
 	}
 
 	section {

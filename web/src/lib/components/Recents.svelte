@@ -26,10 +26,7 @@
 {:else if list.length === 0 && heading}
 	<!-- Under a heading of its own, an empty list is left out altogether. -->
 {:else if list.length === 0}
-	<p class="planned small">
-		{manualId ? 'What you open in this manual' : 'Manuals, sections, figures and parts that you open'}
-		will be listed here, so you can get back to them. The list is kept in this browser only.
-	</p>
+	<p class="muted small">Nothing opened yet.</p>
 {:else}
 	{#if heading}<h2>{heading}</h2>{/if}
 	<ul class="cards">

@@ -165,7 +165,7 @@
 						{view.label ?? 'This content'} is on page
 						<button class="quiet" onclick={() => (turned = null)}>{view.page}</button>.
 					{:else}
-						The page of the PDF that this was read from.
+						Source page
 					{/if}
 				</p>
 				<p class="links">

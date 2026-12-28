@@ -19,13 +19,11 @@
 <svelte:head><title>Agents · Foldout</title></svelte:head>
 
 <div class="page narrow">
-	<p class="eyebrow">Agents</p>
-	<h1>Your agents can read this library</h1>
+	<h1>Agents</h1>
 	<p class="lead">
-		Foldout is an MCP server as well as a site. An agent such as Claude can search the same
-		{plural(data.manuals.length, 'manual')} you see here, read a section with the warnings that govern
-		it, look at a drawing and look up a part, and it cites the manual, revision and page for what it
-		tells you.
+		Connect Claude or another MCP client to search {plural(data.manuals.length, 'manual')}, read
+		sections with their warnings, view drawings and look up parts. Answers cite the manual, revision
+		and page.
 	</p>
 
 	<section aria-labelledby="connect">
@@ -38,15 +36,13 @@
 					<CopyLink class="field" href={url} label="Copy address" />
 				</p>
 				<p class="muted small">
-					Streamable HTTP. Read-only, with no sign-in: it serves what this open library shows, and
-					nothing else.
+					Streamable HTTP · Read-only · No sign-in
 				</p>
 			</div>
 
 			<h3>Claude</h3>
 			<p>
-				In Claude's settings, open Connectors, add a custom connector and paste the address above.
-				The library's tools are then there in any chat.
+				In Claude's settings, open Connectors, add a custom connector and paste the address.
 			</p>
 
 			<h3>Claude Code</h3>
@@ -55,22 +51,21 @@
 				<CopyLink class="field" href={command} label="Copy command" />
 			</p>
 
-			<h3>Anything else that speaks MCP</h3>
-			<p>Give it the address above as a remote server over HTTP. No key is needed.</p>
+			<h3>Other MCP clients</h3>
+			<p>Add the address as a remote HTTP server. No key is needed.</p>
 		{:else}
 			<p class="planned">
-				<strong>The server's public address is not set for this site.</strong> The MCP server runs
-				with the API at <span class="mono">/mcp</span>. Whoever runs this site can set
-				<span class="mono">API_PUBLIC_URL</span> so that the address shows here.
+				<strong>The server address is not set.</strong> Set
+				<span class="mono">API_PUBLIC_URL</span> to show it here.
 			</p>
 		{/if}
 	</section>
 
 	<section aria-labelledby="tools">
-		<h2 id="tools">What an agent can do</h2>
+		<h2 id="tools">Tools</h2>
 		{#if data.live}
 			<p class="muted small">
-				{plural(data.tools.length, 'tool')}, as the server lists them right now.
+				{plural(data.tools.length, 'tool')}
 			</p>
 			<dl class="tools">
 				{#each data.tools as tool (tool.name)}
@@ -85,44 +80,21 @@
 			</dl>
 		{:else}
 			<p class="planned">
-				The server could not be reached just now to list its tools. It offers search, reading a
-				section, seeing a figure, looking up a part and listing the manuals.
+				The tools could not be loaded. Try again in a moment.
 			</p>
 		{/if}
 	</section>
 
 	<section aria-labelledby="ask">
-		<h2 id="ask">Things to ask once connected</h2>
+		<h2 id="ask">Example questions</h2>
 		<ul class="asks">
 			{#each asks as ask (ask)}
 				<li>{ask}</li>
 			{/each}
 		</ul>
-		<p class="muted small">
-			Answers link back here. A citation opens the passage, the drawing or the part in this site, with
-			the page of the PDF one click away.
-		</p>
 	</section>
 
-	<section aria-labelledby="later">
-		<h2 id="later">Not built yet</h2>
-		<div class="planned small">
-			<p>
-				<strong>Keys and private manuals.</strong> Every agent sees the open library today. With accounts,
-				an agent will act for a person or a team and see what they may see.
-			</p>
-			<p>
-				<strong>What agents read.</strong> A record of the searches and sections that agents used, by
-				manual, will be shown on each manual's <em>Details</em>.
-			</p>
-			<p>
-				<strong>Writing back.</strong> Agents can read but not change anything. Suggested corrections
-				from an agent, for a person to accept, come later.
-			</p>
-		</div>
-	</section>
-
-	<p class="small"><a href={resolve('/library')}>See what is in the library</a></p>
+	<p class="small"><a href={resolve('/library')}>Browse the library</a></p>
 </div>
 
 <style>

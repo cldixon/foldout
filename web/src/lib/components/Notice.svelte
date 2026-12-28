@@ -13,7 +13,8 @@
 <style>
 	.notice {
 		padding: var(--fo-space-3) var(--fo-space-4);
-		border-left: var(--fo-border-width-marker) solid var(--fo-color-muted);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+		border-radius: var(--fo-radius-lg);
 		background: var(--fo-color-sunken);
 		text-align: left;
 		font-weight: var(--fo-font-weight-regular);
@@ -22,6 +23,7 @@
 	.label {
 		display: block;
 		font-size: var(--fo-font-size-label);
+		font-weight: var(--fo-font-weight-semibold);
 		letter-spacing: var(--fo-letter-spacing-label);
 		text-transform: uppercase;
 	}

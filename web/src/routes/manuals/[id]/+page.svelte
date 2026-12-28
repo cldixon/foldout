@@ -113,7 +113,6 @@
 				<a class="field primary" href={readHref(id, data.firstUnit)}>Start reading</a>
 			{/if}
 			<CopyLink class="field" label="Copy link to share" />
-			<span class="muted small">Anyone with the link can open this manual.</span>
 		</p>
 	</div>
 
@@ -134,8 +133,7 @@
 		<section aria-labelledby="schedule">
 			<h2 id="schedule">Schedule</h2>
 			<p>
-				This manual has <a href={scheduleHref(id)}>{plural(tasks, 'scheduled task')}</a>. Most are done
-				at these intervals:
+				<a href={scheduleHref(id)}>{plural(tasks, 'scheduled task')}</a>
 			</p>
 			<ul class="chips">
 				{#each common as { key, label, count } (key)}
@@ -187,7 +185,7 @@
 			</dl>
 			<p class="small">
 				<a href={resolve('/manuals/[id]/details', { id })}>
-					Details, revisions, access and activity
+					Details, revisions and access
 				</a>
 			</p>
 		</aside>

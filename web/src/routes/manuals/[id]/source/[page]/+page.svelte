@@ -63,9 +63,6 @@
 	<div class="toolbar">
 		<div>
 			<h1>Source pages</h1>
-			<span class="muted small">
-				The PDF that this manual was read from, with what was read from each page.
-			</span>
 		</div>
 		<nav aria-label="Pages">
 			{#if number > 1}<a href={sourcePageHref(id, number - 1)} rel="prev">Previous</a>{/if}
@@ -109,7 +106,6 @@
 
 		<section aria-labelledby="read" class="blocks">
 			<h2 id="read">Read from this page</h2>
-			<p class="muted small">Each leads to its place in the manual.</p>
 			<ul>
 				{#each blocks as block (block.annotation.block_id)}
 					<li
