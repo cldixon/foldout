@@ -11,8 +11,9 @@
 	import { page } from '$app/state';
 	import CommandPalette from '#lib/components/CommandPalette.svelte';
 	import JobToast from '#lib/components/JobToast.svelte';
+	import SettingsMenu from '#lib/components/SettingsMenu.svelte';
 	import SourceDrawer from '#lib/components/SourceDrawer.svelte';
-	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	
 	import { repeatEarlyTap } from '#lib/early.ts';
 	import { currentJob, loadJobs } from '#lib/state/jobs.svelte.ts';
 	import { openPalette, ui } from '#lib/state/ui.svelte.ts';
@@ -34,8 +35,7 @@
 			here: at.startsWith('/jobs'),
 			/** The parts in the current job, which is known once the page is in the browser. */
 			count: currentJob()?.parts.length
-		},
-		{ label: 'Agents', href: resolve('/agents'), here: at.startsWith('/agents') }
+		}
 	]);
 
 	$effect(loadJobs);
@@ -92,7 +92,7 @@
 		<kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
 	</a>
 	<a class="add field primary" href={resolve('/library/add')}>Add a manual</a>
-	<ThemeToggle />
+	<SettingsMenu />
 </header>
 
 <main id="main" class={{ beside: ui.source !== null }}>
@@ -284,10 +284,7 @@
 			clip-path: inset(50%);
 		}
 
-		header > :global(button) {
-			margin-left: calc(-1 * var(--fo-space-2));
-		}
-	}
+			}
 
 	@media (max-width: 24rem) {
 		header {

@@ -37,13 +37,12 @@
 		<p class="eyebrow">Shared job</p>
 		<h1>This link does not hold a job</h1>
 		<p>
-			It may have been cut short when it was sent. The whole job is in the link, so ask for it to be
-			copied and sent again.
+			It may have been cut short when it was sent. Ask for it to be copied and sent again.
 		</p>
 		<p><a href={resolve('/jobs')}>Go to your jobs</a></p>
 	{:else}
 		<p class="eyebrow">Shared job</p>
 		<p class="muted">Opening the job…</p>
-		<noscript><p>The job is read in the browser, so this page needs JavaScript.</p></noscript>
+		<noscript><p>This page needs JavaScript.</p></noscript>
 	{/if}
 </div>

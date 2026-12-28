@@ -147,7 +147,7 @@
 			</p>
 		</section>
 
-		<section id="activity" aria-label="Recently opened"> <Recents manualId={id} limit={6} heading="Recently opened on this device" />
+		<section id="activity" aria-label="Recently opened"> <Recents manualId={id} limit={6} heading="Recently opened" />
 		</section>
 
 		<section aria-labelledby="source">

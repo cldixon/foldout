@@ -43,8 +43,7 @@
 	</ul>
 	{#if !manualId}
 		<p class="note muted small">
-			Kept in this browser only.
-			<button class="quiet" onclick={forgetRecents}>Clear</button>
+			<button class="quiet" onclick={forgetRecents}>Clear recent</button>
 		</p>
 	{/if}
 {/if}

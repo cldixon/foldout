@@ -182,7 +182,7 @@
 	</div>
 	{#if id}
 		<p class="muted small hint">
-			The link is a snapshot. Later changes are not included.
+			Changes made after copying are not in the link.
 		</p>
 	{/if}
 
