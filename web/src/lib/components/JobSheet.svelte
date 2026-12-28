@@ -182,7 +182,7 @@
 	</div>
 	{#if id}
 		<p class="muted small hint">
-			The share link holds the job as it is now. Later changes do not reach people who have it.
+			The link is a snapshot. Later changes are not included.
 		</p>
 	{/if}
 
@@ -242,8 +242,7 @@
 		<h2 id="parts">Parts</h2>
 		{#if job.parts.length === 0}
 			<p class="planned">
-				No parts yet. Press “Add to job” beside a part on a figure, in a parts list or on the part’s own
-				page.
+				No parts yet. Use “Add to job” on any part.
 			</p>
 		{:else}
 			<div class="sheet-table">
@@ -363,8 +362,7 @@
 		<h2 id="refs">Pinned references</h2>
 		{#if job.refs.length === 0}
 			<p class="planned">
-				Nothing is pinned yet. Press “Pin to job” on a section, a table or a figure to keep it here,
-				with the warnings that apply to it.
+				Nothing pinned yet. Use “Pin to job” on a section, table or figure.
 			</p>
 		{:else}
 			<ul class="rows">

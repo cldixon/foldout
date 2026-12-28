@@ -246,7 +246,6 @@
 		<p class="planned">This manual has no tasks that say how often to do them.</p>
 	{:else}
 		<p class="muted no-print">
-			The maintenance tasks in this manual’s tables, by how often they are done.
 			{#if !tasks.whole}Choose an interval or equipment to check tasks off, send them or print them.{/if}
 		</p>
 
@@ -408,8 +407,7 @@
 						<strong>This browser did not keep the last change.</strong> Copy the link before you close the
 						page.
 					{:else}
-						Marks and notes are kept in this browser, for this revision of the manual. The link holds a
-						copy of them as they are now, and anyone who has it can read them.
+						Marks and notes are saved in this browser. The link is a snapshot that anyone with it can read.
 					{/if}
 				</p>
 			</section>

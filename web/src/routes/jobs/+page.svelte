@@ -28,8 +28,7 @@
 <div class="page">
 	<h1>Jobs</h1>
 	<p class="muted intro">
-		A job holds the parts to pull or order for a repair, and the pages that explain the work. Jobs are
-		kept in this browser only. To give one to someone else, copy its share link.
+		The parts and references for a repair. Saved in this browser.
 	</p>
 
 	<form onsubmit={create}>
@@ -47,8 +46,7 @@
 		<p class="muted small">Opening your jobs…</p>
 	{:else if jobs.list.length === 0}
 		<p class="planned">
-			<strong>There are no jobs yet.</strong> Create one here, or press “Add to job” on any part and one
-			is made for you.
+			<strong>No jobs yet.</strong> Create one above, or use “Add to job” on any part.
 		</p>
 	{:else}
 		<ul class="rows">

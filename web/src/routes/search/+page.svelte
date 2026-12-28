@@ -41,9 +41,8 @@
 
 	{#if !data.q}
 		<p class="planned">
-			Search for a part number, a stock number, a figure, a section or any words. Part numbers work
-			with or without dashes, <span class="mono">"a phrase"</span> must be there and
-			<span class="mono">-word</span> must not.
+			Part numbers work with or without dashes. Use <span class="mono">"a phrase"</span> to require
+			words and <span class="mono">-word</span> to leave them out.
 		</p>
 	{:else if data.missing}
 		<div class="planned" role="status">

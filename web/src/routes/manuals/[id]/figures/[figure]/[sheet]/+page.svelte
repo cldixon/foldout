@@ -564,8 +564,6 @@
 						{#if unmatched.length > 0}
 							Callouts with no matching part:
 							{unmatched.map((c) => c.content?.text).join(', ')}.
-						{:else}
-							Point at a callout or a row to see the other.
 						{/if}
 					</p>
 					<button onclick={openSource}>

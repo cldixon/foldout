@@ -83,7 +83,7 @@
 		<span class="words">Search <span class="long">manuals, parts, figures…</span></span>
 		<kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
 	</a>
-	<a class="add" href={resolve('/library/add')}>Add a manual</a>
+	<a class="add field primary" href={resolve('/library/add')}>Add a manual</a>
 	<ThemeToggle />
 </header>
 
@@ -202,13 +202,7 @@
 	}
 
 	.add {
-		font-weight: var(--fo-font-weight-semibold);
-		text-decoration: none;
 		white-space: nowrap;
-	}
-
-	.add:hover {
-		text-decoration: underline;
 	}
 
 	/* Pages lay themselves out by the width of this, which is narrower while the source drawer is open. */

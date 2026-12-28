@@ -23,7 +23,6 @@
 			[total('notice'), 'warning and note']
 		] as const
 	);
-	const withParts = $derived(data.manuals.filter((manual) => count(manual, 'part_row') > 0).length);
 	/** Things worth trying, each of which the library can answer. */
 	const tries = ['MS24524-22', '5930-01-376-2001', 'battery charging', 'control box', 'lockout'];
 </script>
@@ -58,7 +57,7 @@
 	<OpenRounds />
 
 	<section aria-labelledby="recent">
-		<h2 id="recent">Pick up where you left off</h2>
+		<h2 id="recent">Recent</h2>
 		<Recents />
 	</section>
 
@@ -97,17 +96,11 @@
 							<a href="{connectionsHref()}#shared">
 								{shared > 0 ? plural(shared, 'part') : 'No parts'} shared between manuals
 							</a>
-							{#if withParts < 2}
-								<span class="muted">
-									{withParts === 1 ? 'Only one manual has' : 'No manual has'} a parts list so far.
-								</span>
-							{/if}
 						</li>
 						<li>
 							<a href="{connectionsHref()}#within">
 								{common > 0 ? plural(common, 'part') : 'No parts'} used in more than one figure
 							</a>
-							<span class="muted">These may be worth keeping in stock.</span>
 						</li>
 						<li>
 							<a href="{connectionsHref()}#publications">
@@ -132,19 +125,16 @@
 		</section>
 
 		<section aria-labelledby="agents">
-			<h2 id="agents">Agents can read this library</h2>
+			<h2 id="agents">Agents</h2>
 			<div class="card small">
-				<p>
-					Claude and other agents search these manuals, read sections with their warnings, look at
-					figures and look up parts through the library's MCP server.
-				</p>
+				<p>Connect Claude or another MCP client to search and read this library.</p>
 				{#if data.mcpUrl}
 					<p class="endpoint">
 						<code class="mono">{data.mcpUrl}</code>
 						<CopyLink href={data.mcpUrl} label="Copy" />
 					</p>
 				{/if}
-				<p><a href={resolve('/agents')}>How to connect an agent</a></p>
+				<p><a href={resolve('/agents')}>Set up an agent</a></p>
 			</div>
 		</section>
 	</div>

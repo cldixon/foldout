@@ -274,8 +274,7 @@
 			{:else if node.kind === 'form'}
 				<div class="card form">
 					<p>
-						<strong>Form.</strong> A form printed in the manual for filling in by hand. It is kept as a
-						page.
+						<strong>Form.</strong> Shown as its original page.
 					</p>
 					<button class="field" onclick={() => source(node, 'This form')}>
 						View page {node.source[0]?.page}

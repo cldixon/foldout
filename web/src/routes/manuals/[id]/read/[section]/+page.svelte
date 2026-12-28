@@ -95,7 +95,7 @@
 		<ReaderNodes manualId={id} unit={data.unit} nodes={data.nodes} {pinned} />
 
 		{#if data.nodes.length <= 1}
-			<p class="muted">Nothing else was read from this part of the manual.</p>
+			<p class="muted">This section has no other content.</p>
 		{/if}
 
 		<nav class="turn" aria-label="Next and previous">

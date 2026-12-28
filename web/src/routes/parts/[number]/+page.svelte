@@ -228,21 +228,11 @@
 							<li><strong>{model.model}</strong> <span class="muted">{model.description}</span></li>
 						{/each}
 					</ul>
-					<p class="muted small">The equipment that the manuals listing this part cover.</p>
 				{/if}
-				<p class="planned small">
-					{#if manuals.length < 2}
-						No other manual in the library lists this part. When one does, it will show here, so you
-						can see what two machines share.
-					{:else}
-						More than one manual lists this part.
-					{/if}
-				</p>
 
 				<p class="small"><CopyLink class="field" label="Copy link to this part" /></p>
 				<p class="muted small">
-					Foldout does not place orders or know what is in stock. The numbers above are what a
-					supplier asks for.
+					Foldout does not place orders or track stock.
 				</p>
 			</aside>
 		</div>
@@ -367,10 +357,6 @@
 		margin: 0 0 var(--fo-space-3);
 		padding: 0;
 		list-style: none;
-	}
-
-	aside .planned {
-		margin: var(--fo-space-3) 0;
 	}
 
 	@media (max-width: 56rem) {

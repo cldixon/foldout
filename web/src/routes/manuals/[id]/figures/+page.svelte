@@ -12,7 +12,6 @@
 			`figure ${f.figure} ${f.title}`.toLowerCase().includes(filter.trim().toLowerCase())
 		)
 	);
-	const linked = $derived((data.shown.callout ?? 0) > 0);
 </script>
 
 <svelte:head><title>Figures · {manualName(data.manual)}</title></svelte:head>
@@ -24,9 +23,7 @@
 			<span class="muted small" aria-live="polite">
 				{shown.length === data.figures.length
 					? plural(shown.length, 'figure')
-					: `${shown.length} of ${data.figures.length}`}{linked
-					? ', each with its callouts linked to the parts list'
-					: ''}
+					: `${shown.length} of ${data.figures.length}`}
 			</span>
 		</div>
 		{#if data.figures.length > 8}
