@@ -5,7 +5,9 @@
 	import '@fontsource/inter/600.css';
 	import '@fontsource/ibm-plex-mono/400.css';
 	import '@fontsource/ibm-plex-mono/500.css';
+	import '../tailwind.css';
 	import '../app.css';
+	import Search from '@lucide/svelte/icons/search';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -84,15 +86,12 @@
 			openPalette();
 		}}
 	>
-		<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-			<circle cx="7" cy="7" r="4.75" />
-			<path d="M10.5 10.5 14 14" />
-		</svg>
+		<Search size={16} aria-hidden="true" />
 		<span class="words">Search <span class="long">manuals, parts, figures…</span></span>
 		<kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
 	</a>
 	<a class="add field primary" href={resolve('/library/add')}>Add a manual</a>
-	<SettingsMenu />
+	<SettingsMenu mcpUrl={data.mcpUrl} />
 </header>
 
 <main id="main" class={{ beside: ui.source !== null }}>
@@ -211,11 +210,8 @@
 		overflow: hidden;
 	}
 
-	.search svg {
+	.search :global(svg) {
 		flex: none;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.5;
 	}
 
 	.search .words {
@@ -272,10 +268,6 @@
 			width: var(--fo-size-control);
 			padding: 0;
 			color: var(--fo-color-ink);
-		}
-
-		.search svg {
-			display: block;
 		}
 
 		.search .words {

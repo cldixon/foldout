@@ -7,9 +7,10 @@
 	"sideEffects": ["*.css"],
 	"exports": {
 		".": "./src/index.ts",
-		"./tokens.css": "./tokens.css"
+		"./tokens.css": "./tokens.css",
+		"./theme.css": "./theme.css"
 	},
-	"files": ["src", "tokens.css"],
+	"files": ["src", "tokens.css", "theme.css"],
 	"scripts": {
 		"build": "bun scripts/build.ts",
 		"test": "bun test",

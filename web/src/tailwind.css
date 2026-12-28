@@ -1,0 +1,63 @@
+/*
+ * Tailwind, for the components in src/lib/components/ui. Its colors, corners and type come from the
+ * design system. Its reset is left out: app.css sets the plain elements for the whole site.
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import 'tw-animate-css';
+@import 'shadcn-svelte/tailwind.css';
+@import '@foldout/design-system/theme.css';
+
+/* Only these files are written with Tailwind classes. The rest of the site has its own, and some share a name with one of Tailwind's. */
+@source './lib/components/ui';
+@source './lib/components/SettingsMenu.svelte';
+
+/* Dark is a theme that was chosen, or what the device asks for while none has been. */
+@custom-variant dark {
+	&:where([data-theme='dark'], [data-theme='dark'] *) {
+		@slot;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		&:where(:not([data-theme='light'], [data-theme='light'] *)) {
+			@slot;
+		}
+	}
+}
+
+/* The few colors that the library's components name directly. */
+:root {
+	--foreground: var(--fo-color-ink);
+	--secondary: var(--fo-color-sunken);
+}
+
+/* What the reset would have given the library's own elements, which all carry data-slot. */
+@layer base {
+	[data-slot],
+	[data-slot]::before,
+	[data-slot]::after {
+		border: 0 solid var(--fo-color-rule-soft);
+	}
+
+	[data-slot]:where(h1, h2, h3, h4, p, hr, ul, ol) {
+		margin: 0;
+		font-size: inherit;
+		font-weight: inherit;
+		line-height: inherit;
+		letter-spacing: inherit;
+	}
+
+	:where(button, a)[data-slot] {
+		padding: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		text-decoration: none;
+	}
+
+	[data-slot]:focus-visible {
+		outline: 0;
+	}
+}
