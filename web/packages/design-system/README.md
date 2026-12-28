@@ -10,20 +10,21 @@ be published, when something else needs it.
 
 ## The look
 
-A technical manual, on screen. The light theme is a drafting sheet and the dark
-theme is an instrument panel. They are the same layout with different colors.
+A calm workbench for technical manuals. The light theme is white panels on a pale
+grey ground and the dark theme is an instrument panel. They are the same layout with
+different colors.
 
-- **A housing around the content.** The site bar, a manual's plate, and the top of the
-  home and cover pages are graphite in both themes, so the light theme is a white sheet
-  in a dark frame. Table heads are a lighter graphite.
-- **Ground, then surface.** The page is steel grey (charcoal in the dark theme), and
-  content sits on it in white (a lighter charcoal). Nothing floats, so there are no shadows.
-- **Square corners and thin lines.** Panels, fields, buttons and tabs have no radius.
-  Structure comes from 1px rules, not from fills.
-- **One highlight color.** Yellow in the light theme, amber in the dark one. It marks
-  the item the reader chose: the selected row and that part's callouts on the drawing.
-  It also marks the open place in the housing and, in the light theme, the one main
-  button of a page. It is not decoration, and it is not for links or other buttons.
+- **A quiet bar.** The site bar and a manual's plate are white in the light theme and
+  charcoal in the dark one, with a soft line under them.
+- **Ground, then surface.** The page is pale grey (charcoal in the dark theme), and
+  content sits on it in white (a lighter charcoal), lifted by a faint shadow.
+- **Eased corners and soft lines.** Buttons and fields have an 8px radius, panels and
+  tables 10px, and chips are pills. Lines are light grey, never ink.
+- **One dark panel.** A page may lead with one feature panel, such as the search on
+  the home page. It is dark in both themes.
+- **One highlight color.** Amber. It marks the item the reader chose: the selected row,
+  that part's callouts on the drawing and the open tab. The one main button of a page
+  is ink. Amber is not decoration, and it is not for links or other buttons.
 - **What is switched on is filled.** The open sheet or a pressed filter is filled with
   the focus color, which is ink in the light theme and amber in the dark one.
 - **Drawings lie on paper.** A figure or a source page is black line work, so its
