@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { ago, forgetRecents, loadRecents, recents } from '#lib/state/recents.svelte.ts';
 
@@ -34,11 +35,11 @@
 		{#each list as item (item.href)}
 			<li>
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a class="card" href={item.href}>
+				<Card.Root class="card" href={item.href}>
 					<span class="eyebrow">{KIND[item.kind]} · {ago(item.at)}</span>
 					<strong>{item.title}</strong>
 					<span class="muted small">{item.detail}</span>
-				</a>
+				</Card.Root>
 			</li>
 		{/each}
 	</ul>
@@ -54,7 +55,7 @@
 		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
 	}
 
-	.card {
+	li > :global(.card) {
 		display: grid;
 		align-content: start;
 		gap: 0.125rem;

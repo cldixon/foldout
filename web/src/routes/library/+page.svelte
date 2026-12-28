@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.ts';
@@ -86,14 +87,14 @@
 			placeholder="Filter by name, number, model or publisher"
 			bind:value={filter}
 		/>
-		<label class="small">
+		<Label class="small">
 			<span class="muted">Sort</span>
 			<NativeSelect bind:value={order}>
 				<NativeSelectOption value="name">Name</NativeSelectOption>
 				<NativeSelectOption value="revision">Newest revision</NativeSelectOption>
 				<NativeSelectOption value="added">Recently added</NativeSelectOption>
 			</NativeSelect>
-		</label>
+		</Label>
 	</div>
 	<div class="facets" role="group" aria-label="Narrow the list">
 		<Button variant="outline" size="sm" class="chip" aria-pressed={kind === ''} onclick={() => (kind = '')}>All kinds</Button>
@@ -189,7 +190,7 @@
 		max-width: 32rem;
 	}
 
-	.controls label {
+	.controls :global(label) {
 		display: flex;
 		align-items: center;
 		gap: var(--fo-space-2);

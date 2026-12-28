@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -164,7 +165,7 @@
 		{/if}
 		<div class="what">
 			{#if tasks.whole}
-				<label for="tick-{task.id}" id="text-{task.id}">{task.text}</label>
+				<Label for="tick-{task.id}" id="text-{task.id}">{task.text}</Label>
 			{:else}
 				{task.text}
 			{/if}
@@ -259,7 +260,7 @@
 				apply();
 			}}
 		>
-			<label>
+			<Label>
 				<span class="eyebrow">How often</span>
 				<NativeSelect name="every" value={filter.every} onchange={() => apply()}>
 					<NativeSelectOption value="">Any interval</NativeSelectOption>
@@ -267,8 +268,8 @@
 						<NativeSelectOption value={key}>{label} ({count})</NativeSelectOption>
 					{/each}
 				</NativeSelect>
-			</label>
-			<label>
+			</Label>
+			<Label>
 				<span class="eyebrow">Equipment</span>
 				<NativeSelect name="equipment" value={filter.equipment} onchange={() => apply()}>
 					<NativeSelectOption value="">All equipment</NativeSelectOption>
@@ -280,9 +281,9 @@
 						</optgroup>
 					{/each}
 				</NativeSelect>
-			</label>
+			</Label>
 			{#if tasks.parts.length > 0}
-				<label>
+				<Label>
 					<span class="eyebrow">Part of it</span>
 					<NativeSelect name="part" value={filter.part} onchange={() => apply()}>
 						<NativeSelectOption value="">All of it</NativeSelectOption>
@@ -290,9 +291,9 @@
 							<NativeSelectOption value={key}>{label} ({count})</NativeSelectOption>
 						{/each}
 					</NativeSelect>
-				</label>
+				</Label>
 			{/if}
-			<label>
+			<Label>
 				<span class="eyebrow">Words</span>
 				<Input
 				
@@ -303,7 +304,7 @@
 					oninput={typed}
 					{@attach words}
 				/>
-			</label>
+			</Label>
 			<noscript><Button variant="outline" size="lg" type="submit">Show</Button></noscript>
 		</form>
 
@@ -368,7 +369,7 @@
 				<h2 id="send">Send this round</h2>
 				<p aria-live="polite">{progressText(progress)}.</p>
 				<div class="names">
-					<label>
+					<Label>
 						<span class="eyebrow">Machine</span>
 						<Input
 						
@@ -377,8 +378,8 @@
 							value={round.machine}
 							oninput={(event) => saveRound({ ...round, machine: event.currentTarget.value })}
 						/>
-					</label>
-					<label>
+					</Label>
+					<Label>
 						<span class="eyebrow">Done by</span>
 						<Input
 						
@@ -387,7 +388,7 @@
 							value={round.by}
 							oninput={(event) => saveRound({ ...round, by: event.currentTarget.value })}
 						/>
-					</label>
+					</Label>
 				</div>
 				<p class="actions">
 					{#if progress.checked > 0}
@@ -422,7 +423,7 @@
 		margin: var(--fo-space-5) 0;
 	}
 
-	.filters label {
+	.filters :global(label) {
 		display: block;
 		min-width: 0;
 	}
@@ -497,7 +498,7 @@
 		overflow-wrap: anywhere;
 	}
 
-	.what label {
+	.what :global(label) {
 		display: block;
 		cursor: pointer;
 	}
@@ -507,7 +508,7 @@
 		font-size: var(--fo-font-size-sm);
 	}
 
-	.ok label {
+	.ok :global(label) {
 		color: var(--fo-color-muted);
 	}
 

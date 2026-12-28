@@ -16,6 +16,7 @@
 @source './lib/components/AddToJob.svelte';
 @source './lib/components/Notice.svelte';
 @source './lib/components/JobToast.svelte';
+@source './lib/components/CommandPalette.svelte';
 
 /* Dark is a theme that was chosen, or what the device asks for while none has been. */
 @custom-variant dark {

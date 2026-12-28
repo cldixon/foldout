@@ -1,4 +1,6 @@
 <script lang="ts">
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Kbd } from '#lib/components/ui/kbd/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { goto } from '$app/navigation';
@@ -16,7 +18,6 @@
 	 */
 	let { manuals }: { manuals: ManualSummary[] } = $props();
 
-	let dialog = $state<HTMLDialogElement>();
 	let q = $state('');
 	const NOTHING: Found = { results: [], missing: false, close: [] };
 	let found = $state.raw<Found>(NOTHING);
@@ -69,14 +70,9 @@
 	const one = (kind: string) => KINDS.find((k) => k.kind === kind)?.one ?? '';
 
 	$effect(() => {
-		if (!dialog) return;
-		if (ui.palette && !dialog.open) {
-			loadRecents();
-			everywhere = false;
-			dialog.showModal();
-		} else if (!ui.palette && dialog.open) {
-			dialog.close();
-		}
+		if (!ui.palette) return;
+		loadRecents();
+		everywhere = false;
 	});
 
 	$effect(() => {
@@ -153,17 +149,15 @@
 
 <svelte:window onkeydown={shortcut} />
 
-<dialog
-	bind:this={dialog}
-	aria-label="Search"
-	onclose={() => (ui.palette = false)}
-	onclick={(event) => {
-		if (event.target === dialog) ui.palette = false;
-	}}
->
-	<div class="box">
+<Dialog.Root bind:open={ui.palette}>
+	<Dialog.Content
+		aria-label="Search"
+		showCloseButton={false}
+		class="top-[10vh] flex max-h-[min(40rem,calc(100dvh-4rem))] w-[min(44rem,calc(100%-1.5rem))] max-w-none translate-y-0 flex-col gap-0 overflow-hidden p-0 text-base max-sm:top-3 max-sm:max-h-[calc(100dvh-1.5rem)] sm:max-w-none"
+	>
 		<div class="ask">
-			<input
+			<Input
+				class="h-auto min-h-0 flex-1 border-0 bg-transparent px-0 py-2 text-lg shadow-none focus-visible:ring-0 md:text-lg dark:bg-transparent [&::-webkit-search-cancel-button]:appearance-none"
 				type="search"
 				aria-label="Search manuals, parts, figures and sections"
 				placeholder="Part number, stock number, figure, section or words"
@@ -260,49 +254,16 @@
 				<span aria-live="polite">{busy ? 'Searching…' : ''}</span>
 			{/if}
 		</footer>
-	</div>
-</dialog>
+	</Dialog.Content>
+</Dialog.Root>
 
 <style>
-	dialog {
-		width: min(44rem, calc(100% - 1.5rem));
-		max-height: min(40rem, calc(100dvh - 4rem));
-		margin: 10vh auto auto;
-		padding: 0;
-		border: var(--fo-border-width-hairline) solid var(--fo-color-frame);
-		background: var(--fo-color-surface);
-		color: var(--fo-color-ink);
-		overflow: hidden;
-	}
-
-	dialog::backdrop {
-		background: rgb(0 0 0 / 0.5);
-	}
-
-	.box {
-		display: flex;
-		flex-direction: column;
-		max-height: inherit;
-	}
-
 	.ask {
 		display: flex;
 		align-items: center;
 		gap: var(--fo-space-2);
 		padding: var(--fo-space-2) var(--fo-space-3) var(--fo-space-2) var(--fo-space-4);
 		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-rule);
-	}
-
-	input {
-		flex: 1;
-		min-width: 0;
-		padding: var(--fo-space-2) 0;
-		border: 0;
-		background: none;
-		color: inherit;
-		font: inherit;
-		font-size: var(--fo-font-size-lg);
-		outline: none;
 	}
 
 	.scope {
@@ -423,11 +384,6 @@
 	}
 
 	@media (max-width: 40rem) {
-		dialog {
-			margin-top: var(--fo-space-3);
-			max-height: calc(100dvh - 1.5rem);
-		}
-
 		footer span {
 			display: none;
 		}

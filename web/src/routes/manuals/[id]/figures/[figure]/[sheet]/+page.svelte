@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -320,7 +321,7 @@
 								find();
 							}}
 						>
-							<label>
+							<Label>
 								Find item
 								<Input
 								 class="mono"
@@ -333,7 +334,7 @@
 										if (!wanted) find();
 									}}
 								/>
-							</label>
+							</Label>
 						</form>
 						<p class="said" role="status">
 							{#if sought && found.length === 0}
@@ -491,10 +492,10 @@
 						{sheet.sheets > 1 ? (showAll ? 'on every sheet' : 'on this sheet') : 'on this figure'}
 					</h2>
 					{#if sheet.sheets > 1}
-						<label>
+						<Label>
 							<Checkbox bind:checked={showAll} />
 							Every sheet
-						</label>
+						</Label>
 					{/if}
 				</header>
 				{#if chosen}
@@ -987,7 +988,7 @@
 		font-size: var(--fo-font-size-md);
 	}
 
-	label {
+	:is(.tools, .parts) :global(label) {
 		display: flex;
 		align-items: center;
 		gap: var(--fo-space-2);

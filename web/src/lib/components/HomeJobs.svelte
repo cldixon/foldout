@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import { resolve } from '$app/paths';
 	import { plural } from '#lib/manual.ts';
 	import { ago } from '#lib/state/recents.svelte.ts';
@@ -14,13 +15,13 @@
 		<ul class="cards">
 			{#each list as job (job.id)}
 				<li>
-					<a class="card" href={resolve('/jobs/[id]', { id: job.id })}>
+					<Card.Root class="card" href={resolve('/jobs/[id]', { id: job.id })}>
 						<p class="eyebrow">{job.id === jobs.current ? 'Current job · ' : ''}{ago(job.at)}</p>
 						<strong>{job.title}</strong>
 						<span class="muted small">
 							{plural(job.parts.length, 'part')} · {job.refs.length} pinned
 						</span>
-					</a>
+					</Card.Root>
 				</li>
 			{/each}
 		</ul>
@@ -36,7 +37,7 @@
 		text-decoration: underline;
 	}
 
-	.card {
+	li > :global(.card) {
 		display: grid;
 		align-content: start;
 		gap: 0.125rem;

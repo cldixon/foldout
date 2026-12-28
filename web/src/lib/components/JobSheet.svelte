@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import * as Table from '#lib/components/ui/table/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -193,7 +194,7 @@
 
 	{#if id}
 		<div class="edit">
-			<label>
+			<Label>
 				<span class="eyebrow">Name</span>
 				<Input
 				
@@ -205,8 +206,8 @@
 						else event.currentTarget.value = job.title;
 					}}
 				/>
-			</label>
-			<label>
+			</Label>
+			<Label>
 				<span class="eyebrow">For model</span>
 				<NativeSelect
 				
@@ -216,8 +217,8 @@
 					<NativeSelectOption value="">Not said</NativeSelectOption>
 					{#each models as model (model)}<NativeSelectOption>{model}</NativeSelectOption>{/each}
 				</NativeSelect>
-			</label>
-			<label class="note">
+			</Label>
+			<Label class="note">
 				<span class="eyebrow">Note</span>
 				<Textarea
 					rows={2}
@@ -225,7 +226,7 @@
 					value={job.note}
 					onchange={(event) => updateJob(id, { note: event.currentTarget.value })}
 				></Textarea>
-			</label>
+			</Label>
 		</div>
 	{/if}
 	<!-- The same as plain text, for a job that cannot be changed and for paper. -->
@@ -420,15 +421,15 @@
 		margin-top: var(--fo-space-5);
 	}
 
-	.edit label {
+	.edit :global(label) {
 		display: grid;
 	}
 
-	.note {
+	.edit :global(.note) {
 		grid-column: 1 / -1;
 	}
 
-	.note :global(textarea) {
+	.edit :global(.note textarea) {
 		resize: vertical;
 	}
 

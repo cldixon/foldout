@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { goto } from '$app/navigation';
 	import { page as currentPage } from '$app/state';
@@ -68,10 +69,10 @@
 		<nav aria-label="Pages">
 			{#if number > 1}<a href={sourcePageHref(id, number - 1)} rel="prev">Previous</a>{/if}
 			<form onsubmit={openPage}>
-				<label>
+				<Label>
 					Page
 					<Input type="number" name="page" min="1" max={count} value={number} />
-				</label>
+				</Label>
 				of {count}
 			</form>
 			{#if number < count}<a href={sourcePageHref(id, number + 1)} rel="next">Next</a>{/if}

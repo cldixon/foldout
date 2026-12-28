@@ -236,11 +236,15 @@ button.chip[aria-pressed='true'] {
 	margin-bottom: var(--fo-space-4);
 }
 
-.toolbar > * {
+.toolbar > :not([data-slot='button']) {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: baseline;
 	gap: var(--fo-space-2) var(--fo-space-3);
+	margin: 0;
+}
+
+.toolbar > [data-slot='button'] {
 	margin: 0;
 }
 
