@@ -1,8 +1,6 @@
 :root {
 	/* The side of the page, which gives way on a phone. */
 	--gutter: var(--fo-size-gutter);
-	/* The lift of a panel off the ground. */
-	--lift: 0 1px 2px rgb(22 24 29 / 0.05), 0 4px 14px rgb(22 24 29 / 0.05);
 }
 
 /* The plain elements, in the base layer so that a component's own classes always win over them. */
@@ -159,7 +157,7 @@
 	border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 	border-radius: var(--fo-radius-lg);
 	background: var(--fo-color-surface);
-	box-shadow: var(--lift);
+	box-shadow: var(--fo-shadow-panel);
 }
 
 a.card {
@@ -264,7 +262,7 @@ a.field {
 	justify-content: center;
 	gap: var(--fo-space-2);
 	font-weight: var(--fo-font-weight-semibold);
-	box-shadow: 0 1px 1px rgb(22 24 29 / 0.04);
+	box-shadow: var(--fo-shadow-control);
 	cursor: pointer;
 	text-decoration: none;
 	white-space: nowrap;
@@ -414,7 +412,7 @@ button.field:disabled {
 	border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 	border-radius: var(--fo-radius-lg);
 	background: var(--fo-color-surface);
-	box-shadow: var(--lift);
+	box-shadow: var(--fo-shadow-panel);
 }
 
 .sheet-table tbody tr:last-child > td {

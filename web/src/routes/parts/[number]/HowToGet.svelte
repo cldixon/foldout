@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import { byService, readSmr, WAY, type SmrCodes, type Way } from '#lib/smr.ts';
 	import type { PageData } from './$types';
 
@@ -115,7 +116,7 @@
 <section aria-labelledby="get">
 	<h2 id="get">How to get it</h2>
 	{#each groups as group (group.key)}
-		<div class="card">
+		<Card.Root class="card">
 			{#if groups.length > 1}<p class="eyebrow">{label(group)}</p>{/if}
 			{#each group.ways as { services: names, value: way } (way)}
 				<h3>{names ? `${names}: ` : ''}{WAY[way]}</h3>
@@ -155,12 +156,12 @@
 					{/if}
 				</div>
 			{/if}
-		</div>
+		</Card.Root>
 	{/each}
 </section>
 
 <style>
-	.card + .card {
+	section :global(.card + .card) {
 		margin-top: -1px;
 	}
 
@@ -173,12 +174,12 @@
 		overflow-wrap: anywhere;
 	}
 
-	.card,
+	section :global(.card),
 	dl {
 		font-size: var(--fo-font-size-md);
 	}
 
-	.card .eyebrow {
+	section :global(.card .eyebrow) {
 		font-size: var(--fo-font-size-label);
 	}
 

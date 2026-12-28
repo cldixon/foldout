@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Kbd } from '#lib/components/ui/kbd/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { resolve } from '$app/paths';
@@ -37,7 +38,7 @@
 			In {manualName(data.manual)}.
 			<a href={data.q ? searchHref(data.q) : resolve('/search')}>Search all manuals</a>
 		{:else}
-			In all manuals. Press <kbd>Ctrl K</kbd> or <kbd>/</kbd> anywhere for results as you type.
+			In all manuals. Press <Kbd>Ctrl K</Kbd> or <Kbd>/</Kbd> anywhere for results as you type.
 		{/if}
 	</p>
 

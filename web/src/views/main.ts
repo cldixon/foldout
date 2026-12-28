@@ -1,5 +1,6 @@
 import '@foldout/design-system/tokens.css';
 import { mount } from 'svelte';
+import '../tailwind.css';
 import '../app.css';
 import inter400 from '@fontsource/inter/files/inter-latin-400-normal.woff2?inline';
 import inter500 from '@fontsource/inter/files/inter-latin-500-normal.woff2?inline';

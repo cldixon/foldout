@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Kbd } from '#lib/components/ui/kbd/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -243,8 +244,8 @@
 		</div>
 
 		<footer>
-			<span><kbd>↑</kbd> <kbd>↓</kbd> to move</span>
-			<span><kbd>Enter</kbd> {active < 0 && query ? 'for all results' : 'to open'}</span>
+			<span><Kbd>↑</Kbd> <Kbd>↓</Kbd> to move</span>
+			<span><Kbd>Enter</Kbd> {active < 0 && query ? 'for all results' : 'to open'}</span>
 			{#if query}
 				<a
 					href={searchHref(query, scope?.id)}

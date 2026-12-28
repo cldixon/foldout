@@ -1,4 +1,6 @@
 <script lang="ts">
+	import * as Card from '#lib/components/ui/card/index.ts';
+	import * as Table from '#lib/components/ui/table/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { fileHref } from '#lib/blocks.ts';
 	import type { JobRef } from '#lib/jobs.ts';
@@ -119,15 +121,15 @@
 						<p><strong>{node.term}</strong>{node.text ? ' — ' : ''}{node.text}</p>
 					{:else if node.grid}
 						<div class="scroll-x">
-							<table class="layout">
-								<tbody>
+							<Table.Root class="layout">
+								<Table.Body>
 									{#each node.grid as row, r (r)}
-										<tr>
-											{#each row as cell, c (c)}<td>{cell}</td>{/each}
-										</tr>
+										<Table.Row>
+											{#each row as cell, c (c)}<Table.Cell>{cell}</Table.Cell>{/each}
+										</Table.Row>
 									{/each}
-								</tbody>
-							</table>
+								</Table.Body>
+							</Table.Root>
 						</div>
 					{:else}
 						<p class={{ emphasis: node.emphasis }}>
@@ -154,37 +156,37 @@
 						{node.title}
 					</figcaption>
 					<div class="scroll-x sheet-table">
-						<table class="grid">
-							<tbody>
+						<Table.Root class="grid">
+							<Table.Body>
 								{#each node.rows as row (row.id)}
-									<tr id={row.id} class={row.kind}>
+									<Table.Row id={row.id} class={row.kind}>
 										{#if row.kind === 'notice'}
-											<td colspan={width} class="warn">
+											<Table.Cell colspan={width} class="warn">
 												<Notice severity={row.severity ?? 'note'} text={row.cells[0]} />
-											</td>
+											</Table.Cell>
 										{:else if row.kind === 'heading'}
-											<th colspan={width} scope="colgroup">{row.cells.join(' ')}</th>
+											<Table.Head colspan={width} scope="colgroup">{row.cells.join(' ')}</Table.Head>
 										{:else}
 											{#each row.cells as cell, c (c)}
 												{const span = $derived(
 													c === row.cells.length - 1 ? width - row.cells.length + 1 : 1
 												)}
 												{#if row.kind === 'header'}
-													<th scope="col" colspan={span}>{cell}</th>
+													<Table.Head scope="col" colspan={span}>{cell}</Table.Head>
 												{:else}
-													<td
+													<Table.Cell
 														colspan={span}
-														style:padding-left={c === 0 && row.depth
-															? `${0.75 + row.depth}rem`
-															: undefined}>{cell}</td
+														style={c === 0 && row.depth
+															? `padding-left: ${0.75 + row.depth}rem`
+															: undefined}>{cell}</Table.Cell
 													>
 												{/if}
 											{/each}
 										{/if}
-									</tr>
+									</Table.Row>
 								{/each}
-							</tbody>
-						</table>
+							</Table.Body>
+						</Table.Root>
 					</div>
 				</figure>
 			{:else if node.kind === 'figure'}
@@ -273,14 +275,14 @@
 					{/each}
 				</ul>
 			{:else if node.kind === 'form'}
-				<div class="card form">
+				<Card.Root class="card form">
 					<p>
 						<strong>Form.</strong> Shown as its original page.
 					</p>
 					<Button variant="outline" size="lg" onclick={() => source(node, 'This form')}>
 						View page {node.source[0]?.page}
 					</Button>
-				</div>
+				</Card.Root>
 			{/if}
 			{@render tools(node)}
 		</div>
@@ -396,7 +398,7 @@
 		font-size: var(--fo-font-size-md);
 	}
 
-	.layout td {
+	:global(table.layout td) {
 		padding: 0.125rem var(--fo-space-4) 0.125rem 0;
 		vertical-align: top;
 	}
@@ -414,11 +416,11 @@
 		margin-bottom: var(--fo-space-2);
 	}
 
-	.table .grid {
+	.table :global(.grid) {
 		line-height: var(--fo-line-height-body);
 	}
 
-	.table tr.heading th {
+	.table :global(tr.heading th) {
 		color: var(--fo-color-ink);
 	}
 

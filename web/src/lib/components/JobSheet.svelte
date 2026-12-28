@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import * as Table from '#lib/components/ui/table/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.ts';
@@ -217,13 +219,12 @@
 			</label>
 			<label class="note">
 				<span class="eyebrow">Note</span>
-				<textarea
-					class="field"
-					rows="2"
+				<Textarea
+					rows={2}
 					maxlength={MAX_NOTE}
 					value={job.note}
 					onchange={(event) => updateJob(id, { note: event.currentTarget.value })}
-				></textarea>
+				></Textarea>
 			</label>
 		</div>
 	{/if}
@@ -249,38 +250,38 @@
 			</p>
 		{:else}
 			<div class="sheet-table">
-				<table class="grid">
-					<thead>
-						<tr>
-							<th>Part number</th>
-							<th>Description</th>
-							<th>Stock number</th>
-							<th class="qty">Quantity</th>
-							<th>From</th>
-							{#if id}<th class="end"><span class="sr-only">Remove</span></th>{/if}
-						</tr>
-					</thead>
-					<tbody>
+				<Table.Root class="grid job-parts">
+					<Table.Header>
+						<Table.Row>
+							<Table.Head>Part number</Table.Head>
+							<Table.Head>Description</Table.Head>
+							<Table.Head>Stock number</Table.Head>
+							<Table.Head class="qty">Quantity</Table.Head>
+							<Table.Head>From</Table.Head>
+							{#if id}<Table.Head class="end"><span class="sr-only">Remove</span></Table.Head>{/if}
+						</Table.Row>
+					</Table.Header>
+					<Table.Body>
 						{#each job.parts as part (part.id)}
-							<tr>
-								<td class="number">
+							<Table.Row>
+								<Table.Cell class="number">
 									<a class="mono" href={partHref(part.partNumber)}>{part.partNumber}</a>
 									{#if part.cagec}<div class="muted sub">CAGE {part.cagec}</div>{/if}
-								</td>
-								<td class="description">
+								</Table.Cell>
+								<Table.Cell class="description">
 									{part.description}
 									{#each partFlags(part, job.model, manuals) as flag (flag)}
 										<div class="flag">{flag}</div>
 									{/each}
-								</td>
-								<td class="stock mono">
+								</Table.Cell>
+								<Table.Cell class="stock mono">
 									{#each part.nsns as nsn (nsn)}
 										<div>{nsn}</div>
 									{:else}
 										<span class="muted">None</span>
 									{/each}
-								</td>
-								<td class="qty">
+								</Table.Cell>
+								<Table.Cell class="qty">
 									{#if id}
 										<Input
 										 class="mono"
@@ -297,24 +298,24 @@
 									{:else}
 										<span class="mono"><span class="times">× </span>{part.quantity}</span>
 									{/if}
-								</td>
-								<td class="from">
+								</Table.Cell>
+								<Table.Cell class="from">
 									<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 									<a href={part.href || blockHref(part.id)}>{placeLabel(part)}</a>
 									<div class="muted sub">{nameOf(part.manualId)}</div>
-								</td>
+								</Table.Cell>
 								{#if id}
-									<td class="end">
+									<Table.Cell class="end">
 										<Button variant="link" size="sm"
 										 class="quiet"
 											aria-label="Remove {part.partNumber}"
 											onclick={() => removeFromJob(id, part.id)}>Remove</Button>
-									</td>
+									</Table.Cell>
 								{/if}
-							</tr>
+							</Table.Row>
 						{/each}
-					</tbody>
-				</table>
+					</Table.Body>
+				</Table.Root>
 			</div>
 		{/if}
 	</section>
@@ -427,7 +428,7 @@
 		grid-column: 1 / -1;
 	}
 
-	textarea {
+	.note :global(textarea) {
 		resize: vertical;
 	}
 
@@ -443,13 +444,13 @@
 		display: none;
 	}
 
-	td {
+	:global(.job-parts td) {
 		overflow-wrap: anywhere;
 	}
 
-	.number,
-	.stock,
-	.from {
+	:global(.job-parts .number),
+	:global(.job-parts .stock),
+	:global(.job-parts .from) {
 		min-width: 9rem;
 	}
 
@@ -462,12 +463,12 @@
 		font-weight: var(--fo-font-weight-medium);
 	}
 
-	.qty {
+	:global(.job-parts .qty) {
 		width: 6.5rem;
 		text-align: right;
 	}
 
-	.qty :global(input) {
+	:global(.job-parts .qty input) {
 		width: 5rem;
 		text-align: right;
 	}
@@ -476,7 +477,7 @@
 		display: none;
 	}
 
-	.end {
+	:global(.job-parts .end) {
 		width: 5rem;
 		text-align: right;
 	}
@@ -518,11 +519,11 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 
-		thead {
+		:global(.job-parts thead) {
 			display: none;
 		}
 
-		tbody tr {
+		:global(.job-parts tbody tr) {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
 			gap: var(--fo-space-1) var(--fo-space-4);
@@ -530,34 +531,34 @@
 			border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-rule);
 		}
 
-		tbody tr:last-child {
+		:global(.job-parts tbody tr:last-child) {
 			border-bottom: 0;
 		}
 
-		tbody td {
+		:global(.job-parts tbody td) {
 			width: auto;
 			min-width: 0;
 			padding: 0;
 			border: 0;
 		}
 
-		.description {
+		:global(.job-parts .description) {
 			grid-area: 2 / 1;
 		}
 
-		.stock {
+		:global(.job-parts .stock) {
 			grid-area: 3 / 1;
 		}
 
-		.from {
+		:global(.job-parts .from) {
 			grid-area: 4 / 1;
 		}
 
-		tbody .qty {
+		:global(.job-parts tbody .qty) {
 			grid-area: 1 / 2 / 4 / 3;
 		}
 
-		tbody .end {
+		:global(.job-parts tbody .end) {
 			grid-area: 4 / 2;
 			place-self: end;
 		}
@@ -578,7 +579,7 @@
 		.actions,
 		.hint,
 		.edit,
-		.end,
+		:global(.job-parts .end),
 		.rows :global(button),
 		.planned {
 			display: none;
@@ -596,7 +597,7 @@
 			text-decoration: none;
 		}
 
-		.qty :global(input) {
+		:global(.job-parts .qty input) {
 			border: 0;
 			padding: 0;
 			appearance: textfield;
@@ -606,7 +607,7 @@
 			break-after: avoid;
 		}
 
-		tr,
+		:global(.job-parts tr),
 		.warnings li,
 		.rows li {
 			break-inside: avoid;

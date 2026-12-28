@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { page } from '$app/state';
 	import AddToJob from '#lib/components/AddToJob.svelte';
@@ -82,7 +83,7 @@
 			}}
 		/>
 		<label class="small muted">
-			<input type="checkbox" bind:checked={pinned} />
+			<Checkbox bind:checked={pinned} />
 			Show source pages and links
 		</label>
 	</div>

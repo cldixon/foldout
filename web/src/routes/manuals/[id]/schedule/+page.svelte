@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.ts';
@@ -154,12 +156,10 @@
 	{const mark = $derived(tasks.whole ? marks.of[task.id] : undefined)}
 	<li class={['task', mark?.state]}>
 		{#if tasks.whole}
-			<input
-				type="checkbox"
+			<Checkbox
 				id="tick-{task.id}"
 				checked={mark?.state === 'ok'}
-				onchange={(event) =>
-					setMark(round, task.id, { state: event.currentTarget.checked ? 'ok' : '' })}
+				onCheckedChange={(checked) => setMark(round, task.id, { state: checked ? 'ok' : '' })}
 			/>
 		{/if}
 		<div class="what">
@@ -181,17 +181,16 @@
 						aria-describedby="text-{task.id}"
 						onclick={() => problem(task)}>Problem</Button>
 					{#if mark?.note || noting[task.id]}
-						<textarea
-							class="field"
+						<Textarea
 							id="note-{task.id}"
-							rows="2"
+							rows={2}
 							maxlength={MAX_CHECK_NOTE}
 							aria-label="Note on: {task.text}"
 							placeholder={mark?.state === 'problem' ? 'What is wrong?' : 'Note'}
 							value={mark?.note ?? ''}
 							oninput={(event) => setMark(round, task.id, { note: event.currentTarget.value })}
 							{@attach focus}
-						></textarea>
+						></Textarea>
 					{:else if mark}
 						<Button variant="link" size="sm" type="button" class="quiet" onclick={() => (noting[task.id] = true)}>
 							Add a note<span class="sr-only"> on: {task.text}</span>
@@ -484,7 +483,7 @@
 		border-top: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 	}
 
-	.task input {
+	.task :global([data-slot='checkbox']) {
 		flex: none;
 		width: 1.125rem;
 		height: 1.125rem;
@@ -528,7 +527,7 @@
 		min-height: 2rem;
 	}
 
-	.mark textarea {
+	.mark :global(textarea) {
 		flex: 1 1 14rem;
 		min-width: 0;
 		resize: vertical;
@@ -619,7 +618,7 @@
 			flex-basis: 100%;
 		}
 
-		input ~ .about {
+		:global([data-slot='checkbox']) ~ .about {
 			padding-left: calc(1.125rem + var(--fo-space-3));
 		}
 	}

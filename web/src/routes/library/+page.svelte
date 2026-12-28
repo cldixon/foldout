@@ -214,7 +214,7 @@
 		border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 		border-radius: var(--fo-radius-lg);
 		background: var(--fo-color-surface);
-		box-shadow: var(--lift);
+		box-shadow: var(--fo-shadow-panel);
 		overflow: hidden;
 	}
 

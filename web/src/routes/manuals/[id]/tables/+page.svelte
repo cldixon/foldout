@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Table from '#lib/components/ui/table/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { manualName, plural } from '#lib/manual.ts';
 	import type { PageProps } from './$types';
@@ -38,24 +39,24 @@
 		<p class="planned">No tables were found in this manual.</p>
 	{:else}
 		<div class="scroll-x sheet-table">
-			<table class="grid">
-				<thead>
-					<tr><th>Table</th><th>Title</th><th>In</th><th class="n">Rows</th></tr>
-				</thead>
-				<tbody>
+			<Table.Root class="grid tables-list">
+				<Table.Header>
+					<Table.Row><Table.Head>Table</Table.Head><Table.Head>Title</Table.Head><Table.Head>In</Table.Head><Table.Head class="n">Rows</Table.Head></Table.Row>
+				</Table.Header>
+				<Table.Body>
 					{#each shown as table (table.id)}
-						<tr>
-							<td class="mono">{table.number}</td>
+						<Table.Row>
+							<Table.Cell class="mono">{table.number}</Table.Cell>
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-							<td><a href={table.href}>{table.title || `Table ${table.number}`}</a></td>
-							<td class="muted">{table.unit}</td>
-							<td class="n mono">{table.rows}</td>
-						</tr>
+							<Table.Cell><a href={table.href}>{table.title || `Table ${table.number}`}</a></Table.Cell>
+							<Table.Cell class="muted">{table.unit}</Table.Cell>
+							<Table.Cell class="n mono">{table.rows}</Table.Cell>
+						</Table.Row>
 					{:else}
-						<tr><td colspan="4" class="muted">No table matches that.</td></tr>
+						<Table.Row><Table.Cell colspan={4} class="muted">No table matches that.</Table.Cell></Table.Row>
 					{/each}
-				</tbody>
-			</table>
+				</Table.Body>
+			</Table.Root>
 		</div>
 	{/if}
 </div>
@@ -70,7 +71,7 @@
 		max-width: 100%;
 	}
 
-	.n {
+	:global(.tables-list .n) {
 		text-align: right;
 	}
 </style>

@@ -1,6 +1,7 @@
 // Builds src/views into the one file that the MCP server sends to a chat. The API is built from its
 // own folder, so the file is committed there: bun run build:views
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { build, type Rolldown } from 'vite';
 
@@ -10,7 +11,7 @@ const { output } = (await build({
 	configFile: false,
 	root: at('..'),
 	logLevel: 'warn',
-	plugins: [svelte({ configFile: false, compilerOptions: { runes: true } })],
+	plugins: [tailwindcss(), svelte({ configFile: false, compilerOptions: { runes: true } })],
 	build: {
 		write: false,
 		cssCodeSplit: false,

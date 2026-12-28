@@ -20,6 +20,7 @@ export {
 	opacity,
 	radius,
 	scale,
+	shadow,
 	size,
 	space,
 	type ScaleGroup

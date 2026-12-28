@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { fileHref } from '#lib/blocks.ts';
 	import AddToJob from '#lib/components/AddToJob.svelte';
@@ -86,7 +87,7 @@
 				<ul class="cards places">
 					{#each places as place (place.id)}
 						<li>
-							<div class="card">
+							<Card.Root class="card">
 								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 								<a class="picture" href={place.href} aria-label="Open figure {place.figure}">
 									{#if place.picture}
@@ -187,7 +188,7 @@
 										</Button>
 									</p>
 								</div>
-							</div>
+							</Card.Root>
 						</li>
 					{/each}
 				</ul>
@@ -279,7 +280,7 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.places .card {
+	.places :global(.card) {
 		display: grid;
 		grid-template-columns: 15rem minmax(0, 1fr);
 		gap: var(--fo-space-5);
@@ -366,7 +367,7 @@
 	}
 
 	@media (max-width: 36rem) {
-		.places .card {
+		.places :global(.card) {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
