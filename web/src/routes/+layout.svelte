@@ -58,9 +58,10 @@
 <header class="on-chrome">
 	<a class="brand" href={resolve('/')}>
 		<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-			<path class="sheet" d="M4 3h10l6 6v12H4z" />
-			<path class="fold" d="M14 3l6 6h-6z" />
-			<path class="lines" d="M8 13h8M8 17h5" />
+			<rect class="tile" width="24" height="24" rx="6" />
+			<path class="handle" d="M12.8 11.2L6.9 17.1" />
+			<circle class="head" cx="15.3" cy="8.7" r="4.6" />
+			<rect class="jaw" x="15.3" y="7" width="7" height="3.4" rx="0.6" transform="rotate(-45 15.3 8.7)" />
 		</svg>
 		Foldout
 	</a>
@@ -136,18 +137,19 @@
 		text-decoration: none;
 	}
 
-	.brand .sheet {
-		fill: var(--fo-color-ink);
+	.brand .tile,
+	.brand .jaw {
+		fill: var(--fo-color-feature);
 	}
 
-	.brand .fold {
+	.brand .head {
 		fill: var(--fo-color-highlight);
 	}
 
-	.brand .lines {
+	.brand .handle {
 		fill: none;
-		stroke: var(--fo-color-chrome);
-		stroke-width: 1.75;
+		stroke: var(--fo-color-highlight);
+		stroke-width: 3.4;
 		stroke-linecap: round;
 	}
 
