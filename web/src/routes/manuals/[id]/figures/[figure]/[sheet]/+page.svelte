@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import { tick, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { assemblyPlaces, awayFromAssembly } from '#lib/assembly.ts';
@@ -314,8 +316,8 @@
 						>
 							<label>
 								Find item
-								<input
-									class="field mono"
+								<Input
+								 class="mono"
 									type="text"
 									inputmode="numeric"
 									enterkeyhint="search"
@@ -349,48 +351,43 @@
 						<nav class="buttons" aria-label="Sheets">
 							<span class="mono">Sheet {sheet.sheet}/{sheet.sheets}</span>
 							{#if sheet.sheet > 1}
-								<a
-									class="field"
+								<Button variant="outline" size="lg"
+								
 									href={figureHref(params.id, params.figure, sheet.sheet - 1)}
-									aria-label="Previous sheet">‹</a
-								>
+									aria-label="Previous sheet">‹</Button>
 							{/if}
 							{#if sheet.sheet < sheet.sheets}
-								<a
-									class="field"
+								<Button variant="outline" size="lg"
+								
 									href={figureHref(params.id, params.figure, sheet.sheet + 1)}
-									aria-label="Next sheet">›</a
-								>
+									aria-label="Next sheet">›</Button>
 							{/if}
 						</nav>
 					{/if}
 					<div class="buttons">
-						<button
-							class="field"
+						<Button variant="outline" size="lg" type="submit"
+						
 							disabled={view.zoom <= 1}
 							onclick={() => zoomer?.zoomBy(1 / 1.5)}
-							aria-label="Zoom out">−</button
-						>
-						<button
-							class="field"
+							aria-label="Zoom out">−</Button>
+						<Button variant="outline" size="lg" type="submit"
+						
 							disabled={view.zoom >= MAX_ZOOM}
 							onclick={() => zoomer?.zoomBy(1.5)}
-							aria-label="Zoom in">+</button
-						>
-						<button
-							class="field"
+							aria-label="Zoom in">+</Button>
+						<Button variant="outline" size="lg" type="submit"
+						
 							disabled={view.zoom <= 1}
 							onclick={() => zoomer?.reset()}
-							aria-label="Fit the whole drawing">Fit</button
-						>
+							aria-label="Fit the whole drawing">Fit</Button>
 						{#if full && data.part_rows.length > 0}
-							<button class="field" aria-pressed={beside} onclick={() => (beside = !beside)}>
+							<Button variant="outline" size="lg" type="submit" aria-pressed={beside} onclick={() => (beside = !beside)}>
 								Parts
-							</button>
+							</Button>
 						{/if}
-						<button class="field" onclick={() => (full ? closeFull() : openFull())}>
+						<Button variant="outline" size="lg" type="submit" onclick={() => (full ? closeFull() : openFull())}>
 							{full ? 'Close' : 'Full screen'}
-						</button>
+						</Button>
 					</div>
 				</div>
 			{/if}
@@ -530,7 +527,7 @@
 										: ''
 								)}
 							/>
-							<a class="field" href={partHref(part.part_number)}>Part details</a>
+							<Button variant="outline" size="lg" href={partHref(part.part_number)}>Part details</Button>
 						</div>
 					</div>
 				{/if}
@@ -773,7 +770,7 @@
 		}
 	}
 
-	.tools input {
+	.tools :global(input) {
 		width: 4rem;
 	}
 
@@ -795,7 +792,7 @@
 		gap: var(--fo-space-2);
 	}
 
-	.buttons .field {
+	.buttons :global(button) {
 		display: grid;
 		place-items: center;
 		min-width: var(--fo-size-control);
@@ -803,7 +800,7 @@
 		color: var(--fo-color-ink);
 	}
 
-	.buttons [aria-pressed='true'] {
+	.buttons :global([aria-pressed='true']) {
 		border-color: var(--fo-color-focus);
 		background: var(--fo-color-focus);
 		color: var(--fo-color-ground);
@@ -1089,7 +1086,7 @@
 			gap: var(--fo-space-2);
 		}
 
-		.tools input {
+		.tools :global(input) {
 			width: 3rem;
 			padding-inline: var(--fo-space-2);
 		}

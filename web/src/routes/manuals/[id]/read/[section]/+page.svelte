@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { page } from '$app/state';
 	import AddToJob from '#lib/components/AddToJob.svelte';
 	import Contents from '#lib/components/Contents.svelte';
@@ -61,14 +62,14 @@
 
 <div class="reader">
 	<div class="bar">
-		<button
-			class="field toggle"
+		<Button variant="outline" size="lg"
+		 class="toggle"
 			aria-expanded={contentsOpen}
 			aria-controls="contents"
 			onclick={() => (contentsOpen = !contentsOpen)}
 		>
 			Contents
-		</button>
+		</Button>
 		<AddToJob
 			class="field"
 			pin={{
@@ -146,7 +147,7 @@
 		cursor: pointer;
 	}
 
-	.toggle {
+	.bar :global(.toggle) {
 		display: none;
 	}
 
@@ -215,7 +216,7 @@
 			justify-content: space-between;
 		}
 
-		.toggle {
+		.bar :global(.toggle) {
 			display: block;
 		}
 

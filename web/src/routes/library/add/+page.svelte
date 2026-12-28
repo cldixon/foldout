@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { resolve } from '$app/paths';
 </script>
 
@@ -12,7 +13,7 @@
 		<p><strong>Uploading is not available yet</strong></p>
 		<p class="muted small">Manuals are added by the people who run this library.</p>
 	</div>
-	<p><a class="field" href={resolve('/library')}>Back to the library</a></p>
+	<p><Button variant="outline" size="lg" href={resolve('/library')}>Back to the library</Button></p>
 </div>
 
 <style>

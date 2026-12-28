@@ -187,6 +187,7 @@ a.card:hover {
 /* A fact about something, as a small label. As a button, it is a filter that can be on. */
 .chip {
 	display: inline-flex;
+	height: auto;
 	align-items: center;
 	gap: var(--fo-space-1);
 	padding: 0.125rem var(--fo-space-3);
@@ -294,6 +295,7 @@ button.field:disabled {
 
 /* A button that reads as a link, for the small actions beside content. */
 .quiet {
+	height: auto;
 	padding: 0.125rem var(--fo-space-1);
 	border: 0;
 	background: none;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -174,16 +175,16 @@
 				bind:value={q}
 				onkeydown={move}
 			/>
-			<button class="quiet" onclick={() => (ui.palette = false)}>Esc</button>
+			<Button variant="link" size="sm" class="quiet" onclick={() => (ui.palette = false)}>Esc</Button>
 		</div>
 		{#if manual}
 			<div class="scope" role="group" aria-label="Where to search">
-				<button class="chip" aria-pressed={!everywhere} onclick={() => (everywhere = false)}>
+				<Button variant="outline" size="sm" class="chip" aria-pressed={!everywhere} onclick={() => (everywhere = false)}>
 					In {manualName(manual)}
-				</button>
-				<button class="chip" aria-pressed={everywhere} onclick={() => (everywhere = true)}>
+				</Button>
+				<Button variant="outline" size="sm" class="chip" aria-pressed={everywhere} onclick={() => (everywhere = true)}>
 					All manuals
-				</button>
+				</Button>
 			</div>
 		{/if}
 
@@ -309,7 +310,7 @@
 		padding: var(--fo-space-2) var(--fo-space-4) 0;
 	}
 
-	.scope .chip {
+	.scope :global(.chip) {
 		display: block;
 		max-width: 60%;
 		overflow: hidden;

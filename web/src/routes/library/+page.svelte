@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.ts';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import { resolve } from '$app/paths';
 	import {
@@ -72,12 +75,12 @@
 <div class="page">
 	<div class="toolbar">
 		<h1>Library</h1>
-		<a class="field primary" href={resolve('/library/add')}>Add a manual</a>
+		<Button size="lg" href={resolve('/library/add')}>Add a manual</Button>
 	</div>
 
 	<div class="controls">
-		<input
-			class="field"
+		<Input
+		
 			type="search"
 			aria-label="Filter manuals"
 			placeholder="Filter by name, number, model or publisher"
@@ -85,25 +88,25 @@
 		/>
 		<label class="small">
 			<span class="muted">Sort</span>
-			<select class="field" bind:value={order}>
-				<option value="name">Name</option>
-				<option value="revision">Newest revision</option>
-				<option value="added">Recently added</option>
-			</select>
+			<NativeSelect bind:value={order}>
+				<NativeSelectOption value="name">Name</NativeSelectOption>
+				<NativeSelectOption value="revision">Newest revision</NativeSelectOption>
+				<NativeSelectOption value="added">Recently added</NativeSelectOption>
+			</NativeSelect>
 		</label>
 	</div>
 	<div class="facets" role="group" aria-label="Narrow the list">
-		<button class="chip" aria-pressed={kind === ''} onclick={() => (kind = '')}>All kinds</button>
+		<Button variant="outline" size="sm" class="chip" aria-pressed={kind === ''} onclick={() => (kind = '')}>All kinds</Button>
 		{#each kinds as k (k)}
-			<button class="chip" aria-pressed={kind === k} onclick={() => (kind = kind === k ? '' : k)}>
+			<Button variant="outline" size="sm" class="chip" aria-pressed={kind === k} onclick={() => (kind = kind === k ? '' : k)}>
 				{k}
-			</button>
+			</Button>
 		{/each}
 		<span class="gap" aria-hidden="true"></span>
 		{#each NEEDS as { type, label } (type)}
-			<button class="chip" aria-pressed={need.includes(type)} onclick={() => toggle(type)}>
+			<Button variant="outline" size="sm" class="chip" aria-pressed={need.includes(type)} onclick={() => toggle(type)}>
 				{label}
-			</button>
+			</Button>
 		{/each}
 	</div>
 
@@ -181,7 +184,7 @@
 		align-items: center;
 	}
 
-	.controls input {
+	.controls :global(input) {
 		flex: 1 1 18rem;
 		max-width: 32rem;
 	}

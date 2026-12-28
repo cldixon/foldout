@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { fileHref } from '#lib/blocks.ts';
 	import type { JobRef } from '#lib/jobs.ts';
 	import { plural, readHref } from '#lib/manual.ts';
@@ -84,14 +85,14 @@
 {#snippet tools(node: ReaderNode)}
 	{#if node.source.length > 0}
 		<span class="tools">
-			<button
-				class="quiet"
+			<Button variant="link" size="sm"
+			 class="quiet"
 				title="View on the source page"
 				onclick={() => source(node, label(node))}
 			>
 				<span class="sr-only">View on source page,</span>
 				{pages(node.source)}
-			</button>
+			</Button>
 			<CopyLink href={readHref(manualId, unit, node.id)} label="Link" />
 			<AddToJob pin={pin(node)} />
 		</span>
@@ -276,9 +277,9 @@
 					<p>
 						<strong>Form.</strong> Shown as its original page.
 					</p>
-					<button class="field" onclick={() => source(node, 'This form')}>
+					<Button variant="outline" size="lg" onclick={() => source(node, 'This form')}>
 						View page {node.source[0]?.page}
-					</button>
+					</Button>
 				</div>
 			{/if}
 			{@render tools(node)}

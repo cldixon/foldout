@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import CommonParts from '#lib/components/CommonParts.svelte';
@@ -30,16 +31,16 @@
 		<h1>Connections</h1>
 		<label class="small">
 			<span class="muted">Show</span>
-			<select
-				class="field"
+			<NativeSelect
+			
 				value={chosen?.id ?? ''}
 				onchange={(event) => goto(connectionsHref(event.currentTarget.value))}
 			>
-				<option value="">All manuals</option>
+				<NativeSelectOption value="">All manuals</NativeSelectOption>
 				{#each data.manuals as manual (manual.id)}
-					<option value={manual.id}>{manualName(manual)}</option>
+					<NativeSelectOption value={manual.id}>{manualName(manual)}</NativeSelectOption>
 				{/each}
-			</select>
+			</NativeSelect>
 		</label>
 	</div>
 
@@ -180,7 +181,7 @@
 		align-items: center;
 	}
 
-	.toolbar select {
+	.toolbar :global([data-slot='native-select-wrapper']) {
 		max-width: 100%;
 	}
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import { goto } from '$app/navigation';
 	import { page as currentPage } from '$app/state';
 	import { blockHref, blockName, fileHref, typeLabel } from '#lib/blocks.ts';
@@ -69,7 +70,7 @@
 			<form onsubmit={openPage}>
 				<label>
 					Page
-					<input class="field" type="number" name="page" min="1" max={count} value={number} />
+					<Input type="number" name="page" min="1" max={count} value={number} />
 				</label>
 				of {count}
 			</form>
@@ -144,7 +145,7 @@
 		gap: var(--fo-space-2);
 	}
 
-	input {
+	.page :global(input) {
 		width: 5rem;
 	}
 

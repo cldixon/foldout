@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.ts';
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -158,11 +161,11 @@
 	</header>
 
 	<div class="actions">
-		<button class="field" onclick={download} disabled={job.parts.length === 0}>
+		<Button variant="outline" size="lg" onclick={download} disabled={job.parts.length === 0}>
 			Download order sheet (CSV)
-		</button>
-		<button class="field" onclick={() => print()}>Print</button>
-		<button class="field" onclick={copyBrief} disabled={warnings === 'loading'}>
+		</Button>
+		<Button variant="outline" size="lg" onclick={() => print()}>Print</Button>
+		<Button variant="outline" size="lg" onclick={copyBrief} disabled={warnings === 'loading'}>
 			<span aria-live="polite">
 				{brief === 'copied'
 					? 'Brief copied'
@@ -170,7 +173,7 @@
 						? 'Could not copy'
 						: 'Copy brief for an agent'}
 			</span>
-		</button>
+		</Button>
 		{#if id}
 			<CopyLink
 				class="field"
@@ -190,8 +193,8 @@
 		<div class="edit">
 			<label>
 				<span class="eyebrow">Name</span>
-				<input
-					class="field"
+				<Input
+				
 					maxlength={MAX_TITLE}
 					value={job.title}
 					onchange={(event) => {
@@ -203,14 +206,14 @@
 			</label>
 			<label>
 				<span class="eyebrow">For model</span>
-				<select
-					class="field"
+				<NativeSelect
+				
 					value={job.model}
 					onchange={(event) => updateJob(id, { model: event.currentTarget.value })}
 				>
-					<option value="">Not said</option>
-					{#each models as model (model)}<option>{model}</option>{/each}
-				</select>
+					<NativeSelectOption value="">Not said</NativeSelectOption>
+					{#each models as model (model)}<NativeSelectOption>{model}</NativeSelectOption>{/each}
+				</NativeSelect>
 			</label>
 			<label class="note">
 				<span class="eyebrow">Note</span>
@@ -279,8 +282,8 @@
 								</td>
 								<td class="qty">
 									{#if id}
-										<input
-											class="field mono"
+										<Input
+										 class="mono"
 											type="number"
 											inputmode="numeric"
 											min="1"
@@ -302,11 +305,10 @@
 								</td>
 								{#if id}
 									<td class="end">
-										<button
-											class="quiet"
+										<Button variant="link" size="sm"
+										 class="quiet"
 											aria-label="Remove {part.partNumber}"
-											onclick={() => removeFromJob(id, part.id)}>Remove</button
-										>
+											onclick={() => removeFromJob(id, part.id)}>Remove</Button>
 									</td>
 								{/if}
 							</tr>
@@ -325,7 +327,7 @@
 				<div class="unknown">
 					<strong>The warnings for this job could not be loaded.</strong> Read the pinned references for
 					theirs before any work.
-					<button class="field" onclick={() => attempt++}>Try again</button>
+					<Button variant="outline" size="lg" onclick={() => attempt++}>Try again</Button>
 				</div>
 			{:else}
 				{#if touches}
@@ -378,11 +380,10 @@
 							</div>
 						</div>
 						{#if id}
-							<button
-								class="quiet"
+							<Button variant="link" size="sm"
+							 class="quiet"
 								aria-label="Remove {ref.title}"
-								onclick={() => removeFromJob(id, ref.id)}>Remove</button
-							>
+								onclick={() => removeFromJob(id, ref.id)}>Remove</Button>
 						{/if}
 					</li>
 				{/each}
@@ -466,7 +467,7 @@
 		text-align: right;
 	}
 
-	.qty input {
+	.qty :global(input) {
 		width: 5rem;
 		text-align: right;
 	}
@@ -578,7 +579,7 @@
 		.hint,
 		.edit,
 		.end,
-		.rows button,
+		.rows :global(button),
 		.planned {
 			display: none;
 		}
@@ -595,7 +596,7 @@
 			text-decoration: none;
 		}
 
-		.qty input {
+		.qty :global(input) {
 			border: 0;
 			padding: 0;
 			appearance: textfield;

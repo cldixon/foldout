@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { MAX_TITLE } from '#lib/jobs.ts';
@@ -29,14 +31,14 @@
 	<h1>Jobs</h1>
 
 	<form onsubmit={create}>
-		<input
-			class="field"
+		<Input
+		
 			aria-label="Name of a new job"
 			placeholder="Name of a new job"
 			maxlength={MAX_TITLE}
 			bind:value={title}
 		/>
-		<button class="field primary">Create job</button>
+		<Button size="lg" type="submit">Create job</Button>
 	</form>
 
 	{#if !jobs.ready}
@@ -54,8 +56,8 @@
 							<form class="rename" onsubmit={(event) => rename(event, job.id)}>
 								<!-- The person has just asked to type here. -->
 								<!-- svelte-ignore a11y_autofocus -->
-								<input
-									class="field"
+								<Input
+								
 									name="title"
 									aria-label="Name"
 									maxlength={MAX_TITLE}
@@ -65,7 +67,7 @@
 										if (event.key === 'Escape') renaming = null;
 									}}
 								/>
-								<button class="field">Save</button>
+								<Button variant="outline" size="lg" type="submit">Save</Button>
 							</form>
 						{:else}
 							<a href={resolve('/jobs/[id]', { id: job.id })}>{job.title}</a>
@@ -77,21 +79,20 @@
 						</span>
 					</div>
 					<div class="ways">
-						<button
-							class="chip"
+						<Button variant="outline" size="sm"
+						 class="chip"
 							aria-pressed={job.id === jobs.current}
 							title="What you add goes to the current job"
 							onclick={() => chooseJob(job.id)}
 						>
 							{job.id === jobs.current ? 'Current job' : 'Make current'}
-						</button>
-						<button class="quiet" onclick={() => (renaming = job.id)}>Rename</button>
-						<button
-							class="quiet"
+						</Button>
+						<Button variant="link" size="sm" type="submit" class="quiet" onclick={() => (renaming = job.id)}>Rename</Button>
+						<Button variant="link" size="sm" type="submit"
+						 class="quiet"
 							onclick={() => {
 								if (confirm(`Delete the job “${job.title}”? This cannot be undone.`)) deleteJob(job.id);
-							}}>Delete</button
-						>
+							}}>Delete</Button>
 					</div>
 				</li>
 			{/each}
@@ -107,7 +108,7 @@
 		margin: var(--fo-space-4) 0 var(--fo-space-6);
 	}
 
-	form input {
+	form :global(input) {
 		flex: 1;
 	}
 

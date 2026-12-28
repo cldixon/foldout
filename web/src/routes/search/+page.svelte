@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import { resolve } from '$app/paths';
 	import { manualName, searchHref } from '#lib/manual.ts';
 	import { grouped, type ResultKind } from '#lib/search.ts';
@@ -18,8 +20,8 @@
 	<h1 class="sr-only">Search</h1>
 	<form action={resolve('/search')} role="search">
 		<!-- svelte-ignore a11y_autofocus -->
-		<input
-			class="field"
+		<Input
+		
 			type="search"
 			name="q"
 			aria-label="Search manuals, parts, figures and sections"
@@ -28,7 +30,7 @@
 			autofocus={!data.q}
 		/>
 		{#if data.manual}<input type="hidden" name="manual" value={data.manual.id} />{/if}
-		<button class="field primary">Search</button>
+		<Button size="lg" type="submit">Search</Button>
 	</form>
 	<p class="muted small scope">
 		{#if data.manual}
@@ -69,14 +71,14 @@
 	{#if data.results.length > 0}
 		{#if groups.length > 1}
 			<div class="chips" role="group" aria-label="Show">
-				<button class="chip" aria-pressed={kind === null} onclick={() => (only = null)}>
+				<Button variant="outline" size="sm" class="chip" aria-pressed={kind === null} onclick={() => (only = null)}>
 					All {data.results.length}
-				</button>
+				</Button>
 				{#each groups as g (g.kind)}
-					<button class="chip" aria-pressed={kind === g.kind} onclick={() => (only = g.kind)}>
+					<Button variant="outline" size="sm" class="chip" aria-pressed={kind === g.kind} onclick={() => (only = g.kind)}>
 						{g.label}
 						{g.results.length}
-					</button>
+					</Button>
 				{/each}
 			</div>
 		{/if}
@@ -120,7 +122,7 @@
 		gap: var(--fo-space-2);
 	}
 
-	input[type='search'] {
+	form :global(input[type='search']) {
 		flex: 1;
 		padding: var(--fo-space-2) var(--fo-space-4);
 		font-size: var(--fo-font-size-body);

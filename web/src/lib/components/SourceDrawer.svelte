@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { resolve } from '$app/paths';
 	import { fileHref } from '#lib/blocks.ts';
 	import { sourcePageHref } from '#lib/manual.ts';
@@ -94,31 +95,27 @@
 					</p>
 				</div>
 				<div class="turn">
-					<button
-						class="field"
+					<Button variant="outline" size="lg"
+					
 						disabled={number <= 1}
 						onclick={() => (turned = number - 1)}
-						aria-label="Previous page">‹</button
-					>
-					<button
-						class="field"
+						aria-label="Previous page">‹</Button>
+					<Button variant="outline" size="lg"
+					
 						disabled={number >= source.pages.length}
 						onclick={() => (turned = number + 1)}
-						aria-label="Next page">›</button
-					>
-					<button
-						class="field"
+						aria-label="Next page">›</Button>
+					<Button variant="outline" size="lg"
+					
 						disabled={zoom <= STEPS[0]}
 						onclick={() => (zoom = STEPS[STEPS.indexOf(zoom) - 1] ?? 1)}
-						aria-label="Smaller">−</button
-					>
-					<button
-						class="field"
+						aria-label="Smaller">−</Button>
+					<Button variant="outline" size="lg"
+					
 						disabled={zoom >= STEPS[STEPS.length - 1]}
 						onclick={() => (zoom = STEPS[STEPS.indexOf(zoom) + 1] ?? 3)}
-						aria-label="Larger">+</button
-					>
-					<button class="field" onclick={close}>Close</button>
+						aria-label="Larger">+</Button>
+					<Button variant="outline" size="lg" onclick={close}>Close</Button>
 				</div>
 			</header>
 
@@ -163,20 +160,20 @@
 						{view.label ?? 'This content'} was read from the outlined area.
 					{:else if view.regions.length > 0}
 						{view.label ?? 'This content'} is on page
-						<button class="quiet" onclick={() => (turned = null)}>{view.page}</button>.
+						<Button variant="link" size="sm" class="quiet" onclick={() => (turned = null)}>{view.page}</Button>.
 					{:else}
 						Source page
 					{/if}
 				</p>
 				<p class="links">
-					<a class="quiet" href={sourcePageHref(view.manualId, number)}>Open in source pages</a>
+					<Button variant="link" size="sm" class="quiet" href={sourcePageHref(view.manualId, number)}>Open in source pages</Button>
 					{#if view.link}<CopyLink href={view.link} label="Copy link to this content" />{/if}
 				</p>
 			</footer>
 		{:catch}
 			<header>
 				<p class="eyebrow">Source page</p>
-				<button class="field" onclick={close}>Close</button>
+				<Button variant="outline" size="lg" onclick={close}>Close</Button>
 			</header>
 			<p class="state">The page could not be loaded.</p>
 		{/await}

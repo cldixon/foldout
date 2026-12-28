@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import { resolve } from '$app/paths';
 	import CopyLink from '#lib/components/CopyLink.svelte';
 	import HomeJobs from '#lib/components/HomeJobs.svelte';
@@ -33,8 +36,8 @@
 	<section class="find on-feature" aria-labelledby="find">
 		<h1 id="find">Find it in your manuals</h1>
 		<form action={resolve('/search')} role="search">
-			<input
-				class="field"
+			<Input
+			
 				type="search"
 				name="q"
 				aria-label="Search manuals, parts, figures and sections"
@@ -44,12 +47,12 @@
 					openPalette();
 				}}
 			/>
-			<button class="field primary">Search</button>
+			<Button size="lg" type="submit">Search</Button>
 		</form>
 		<p class="tries small">
 			<span class="muted">Try</span>
 			{#each tries as q (q)}
-				<a class="chip" href={searchHref(q)}>{q}</a>
+				<Badge variant="secondary" class="chip" href={searchHref(q)}>{q}</Badge>
 			{/each}
 		</p>
 	</section>
@@ -168,7 +171,7 @@
 		margin: var(--fo-space-4) 0 var(--fo-space-3);
 	}
 
-	input {
+	form :global(input) {
 		flex: 1;
 		min-height: 3.5rem;
 		padding: var(--fo-space-3) var(--fo-space-4);
@@ -179,7 +182,7 @@
 		font-size: 1.0625rem;
 	}
 
-	form button.primary {
+	form :global(button) {
 		padding-inline: var(--fo-space-7);
 		border-color: var(--fo-color-highlight);
 		border-radius: var(--fo-radius-lg);
@@ -195,18 +198,18 @@
 		gap: var(--fo-space-2);
 	}
 
-	.tries a {
+	.tries :global(a) {
 		font-family: var(--fo-font-mono);
 		font-size: var(--fo-font-size-xs);
 		text-decoration: none;
 	}
 
-	.tries a {
+	.tries :global(a) {
 		border-radius: var(--fo-radius-md);
 		color: var(--fo-color-ink);
 	}
 
-	.tries a:hover {
+	.tries :global(a:hover) {
 		border-color: var(--fo-color-feature-muted);
 	}
 
@@ -272,7 +275,7 @@
 			padding-block: var(--fo-space-8) var(--fo-space-6);
 		}
 
-		form button {
+		form :global(button) {
 			padding-inline: var(--fo-space-4);
 		}
 	}
