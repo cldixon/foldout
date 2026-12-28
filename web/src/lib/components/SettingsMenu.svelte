@@ -126,8 +126,8 @@
 			</Button>
 		{/snippet}
 	</Dialog.Trigger>
-	<Dialog.Content class="h-[min(31rem,calc(100dvh-2rem))] gap-0 overflow-hidden p-0 sm:max-w-2xl">
-		<Tabs.Root bind:value={section} orientation="vertical" class="flex h-full min-h-0 gap-0 max-sm:flex-col">
+	<Dialog.Content class="h-[min(31rem,calc(100dvh-2rem))] grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-2xl">
+		<Tabs.Root bind:value={section} orientation="vertical" class="flex min-h-0 gap-0 self-stretch max-sm:flex-col">
 			<div class="flex shrink-0 flex-col border-border bg-sidebar p-3 max-sm:border-b sm:w-48 sm:border-r">
 				<Dialog.Title class="px-2 pt-1 pb-3 text-base font-semibold max-sm:pb-2">Settings</Dialog.Title>
 				<Tabs.List
