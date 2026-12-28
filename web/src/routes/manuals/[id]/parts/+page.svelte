@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import PartsTable from '#lib/components/PartsTable.svelte';
 	import { figureHref, manualName } from '#lib/manual.ts';
 	import type { PageProps } from './$types';
@@ -46,8 +47,8 @@
 				{matching.length.toLocaleString('en')} of {data.parts.length.toLocaleString('en')} rows
 			</span>
 		</div>
-		<input
-			class="field"
+		<Input
+		
 			type="search"
 			aria-label="Filter parts"
 			placeholder="Part number, stock number or name"
@@ -81,7 +82,7 @@
 		margin: 0;
 	}
 
-	input {
+	.page :global(input) {
 		width: 22rem;
 		max-width: 100%;
 	}

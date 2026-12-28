@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import CopyLink from '#lib/components/CopyLink.svelte';
@@ -171,13 +174,12 @@
 			{#if mark?.note}<p class="print-only">{mark.note}</p>{/if}
 			{#if tasks.whole && marks.ready}
 				<div class="mark no-print">
-					<button
+					<Button variant="outline" size="sm"
 						type="button"
-						class="chip"
+					 class="chip"
 						aria-pressed={mark?.state === 'problem'}
 						aria-describedby="text-{task.id}"
-						onclick={() => problem(task)}>Problem</button
-					>
+						onclick={() => problem(task)}>Problem</Button>
 					{#if mark?.note || noting[task.id]}
 						<textarea
 							class="field"
@@ -191,9 +193,9 @@
 							{@attach focus}
 						></textarea>
 					{:else if mark}
-						<button type="button" class="quiet" onclick={() => (noting[task.id] = true)}>
+						<Button variant="link" size="sm" type="button" class="quiet" onclick={() => (noting[task.id] = true)}>
 							Add a note<span class="sr-only"> on: {task.text}</span>
-						</button>
+						</Button>
 					{/if}
 				</div>
 			{/if}
@@ -201,19 +203,19 @@
 		<div class="about">
 			<span class="mono printed" title="As the manual prints it">{task.printed}</span>
 			{#if task.source.length > 0}
-				<a
-					class="quiet"
+				<Button variant="link" size="sm"
+				 class="quiet"
 					href={sourcePageHref(id, task.source[0].page, task.id)}
 					title="View on source page {task.source[0].page}"
 					onclick={(event) => source(event, task)}
 				>
 					<span class="sr-only">View on source page,</span>
 					p. {task.source[0].page}
-				</a>
+				</Button>
 			{/if}
 			{#if task.href}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a class="quiet no-print" href={task.href}>Read in place</a>
+				<Button variant="link" size="sm" class="quiet no-print" href={task.href}>Read in place</Button>
 			{/if}
 		</div>
 	</li>
@@ -260,41 +262,41 @@
 		>
 			<label>
 				<span class="eyebrow">How often</span>
-				<select class="field" name="every" value={filter.every} onchange={() => apply()}>
-					<option value="">Any interval</option>
+				<NativeSelect name="every" value={filter.every} onchange={() => apply()}>
+					<NativeSelectOption value="">Any interval</NativeSelectOption>
 					{#each tasks.intervals as { key, label, count } (key)}
-						<option value={key}>{label} ({count})</option>
+						<NativeSelectOption value={key}>{label} ({count})</NativeSelectOption>
 					{/each}
-				</select>
+				</NativeSelect>
 			</label>
 			<label>
 				<span class="eyebrow">Equipment</span>
-				<select class="field" name="equipment" value={filter.equipment} onchange={() => apply()}>
-					<option value="">All equipment</option>
+				<NativeSelect name="equipment" value={filter.equipment} onchange={() => apply()}>
+					<NativeSelectOption value="">All equipment</NativeSelectOption>
 					{#each tasks.equipment as { unit, tables } (unit)}
 						<optgroup label={unit}>
 							{#each tables as { key, label, count } (key)}
-								<option value={key}>{label} ({count})</option>
+								<NativeSelectOption value={key}>{label} ({count})</NativeSelectOption>
 							{/each}
 						</optgroup>
 					{/each}
-				</select>
+				</NativeSelect>
 			</label>
 			{#if tasks.parts.length > 0}
 				<label>
 					<span class="eyebrow">Part of it</span>
-					<select class="field" name="part" value={filter.part} onchange={() => apply()}>
-						<option value="">All of it</option>
+					<NativeSelect name="part" value={filter.part} onchange={() => apply()}>
+						<NativeSelectOption value="">All of it</NativeSelectOption>
 						{#each tasks.parts as { key, label, count } (key)}
-							<option value={key}>{label} ({count})</option>
+							<NativeSelectOption value={key}>{label} ({count})</NativeSelectOption>
 						{/each}
-					</select>
+					</NativeSelect>
 				</label>
 			{/if}
 			<label>
 				<span class="eyebrow">Words</span>
-				<input
-					class="field"
+				<Input
+				
 					type="search"
 					name="q"
 					placeholder="Such as filter or lubricate"
@@ -303,7 +305,7 @@
 					{@attach words}
 				/>
 			</label>
-			<noscript><button class="field">Show</button></noscript>
+			<noscript><Button variant="outline" size="lg" type="submit">Show</Button></noscript>
 		</form>
 
 		<OpenRounds manualId={id} except={href} />
@@ -316,12 +318,12 @@
 						: `${tasks.count.toLocaleString('en')} of ${plural(tasks.total, 'task')}`}
 				</strong>
 				{#if about}<span class="muted">{about}</span>{/if}
-				{#if filtered}<a class="quiet no-print" href={scheduleHref(id)}>Clear the filters</a>{/if}
+				{#if filtered}<Button variant="link" size="sm" class="quiet no-print" href={scheduleHref(id)}>Clear the filters</Button>{/if}
 			</p>
 			{#if all.length > 0 && marks.ready}
 				<div class="no-print">
 					<span class="small" aria-live="polite">{progressText(progress)}</span>
-					<button class="field" onclick={() => window.print()}>Print checklist</button>
+					<Button variant="outline" size="lg" type="submit" onclick={() => window.print()}>Print checklist</Button>
 				</div>
 			{/if}
 		</div>
@@ -369,8 +371,8 @@
 				<div class="names">
 					<label>
 						<span class="eyebrow">Machine</span>
-						<input
-							class="field"
+						<Input
+						
 							maxlength={MAX_NAME}
 							placeholder="Such as Generator 1"
 							value={round.machine}
@@ -379,8 +381,8 @@
 					</label>
 					<label>
 						<span class="eyebrow">Done by</span>
-						<input
-							class="field"
+						<Input
+						
 							maxlength={MAX_NAME}
 							autocomplete="name"
 							value={round.by}
@@ -394,7 +396,7 @@
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 						<a href={sent}>See what they will see</a>
 					{/if}
-					{#if kept || progress.checked > 0}<button class="quiet" onclick={clear}>Start again</button>{/if}
+					{#if kept || progress.checked > 0}<Button variant="link" size="sm" type="submit" class="quiet" onclick={clear}>Start again</Button>{/if}
 				</p>
 				{#if progress.checked > 0 && sent.length > LONG_LINK}
 					<p class="small">
@@ -430,7 +432,7 @@
 		display: block;
 	}
 
-	.filters .field {
+	.filters :global(:is(input, textarea, [data-slot='native-select-wrapper'])) {
 		width: 100%;
 	}
 
@@ -522,7 +524,7 @@
 		margin-top: var(--fo-space-2);
 	}
 
-	.mark .chip {
+	.mark :global(.chip) {
 		min-height: 2rem;
 	}
 
@@ -549,7 +551,7 @@
 		display: block;
 	}
 
-	.names .field {
+	.names :global(:is(input, textarea, [data-slot='native-select-wrapper'])) {
 		width: 100%;
 	}
 
@@ -635,7 +637,7 @@
 			break-inside: avoid;
 		}
 
-		.about .quiet {
+		.about :global(.quiet) {
 			color: inherit;
 		}
 	}

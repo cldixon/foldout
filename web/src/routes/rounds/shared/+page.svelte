@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { blockHref } from '#lib/blocks.ts';
@@ -54,7 +55,7 @@
 		<div class="toolbar">
 			<p><strong>{progressText(progress)}</strong></p>
 			<div class="no-print">
-				<button class="field" onclick={() => window.print()}>Print</button>
+				<Button variant="outline" size="lg" onclick={() => window.print()}>Print</Button>
 			</div>
 		</div>
 		<p class="muted">
@@ -83,9 +84,9 @@
 								{#if check.note}<p class="note">{check.note}</p>{/if}
 							</div>
 							{#if known}
-								<a class="quiet no-print" href={blockHref(check.id)}>
+								<Button variant="link" size="sm" class="quiet no-print" href={blockHref(check.id)}>
 									In the manual<span class="sr-only">: {check.text}</span>
-								</a>
+								</Button>
 							{/if}
 						</li>
 					{/each}
@@ -141,7 +142,7 @@
 		border-top: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 	}
 
-	li a {
+	li :global(a) {
 		flex: none;
 	}
 

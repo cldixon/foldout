@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import { manualName, plural } from '#lib/manual.ts';
 	import type { PageProps } from './$types';
 
@@ -24,8 +25,8 @@
 					: `${shown.length} of ${data.tables.length}`}
 			</span>
 		</div>
-		<input
-			class="field"
+		<Input
+		
 			type="search"
 			aria-label="Filter tables"
 			placeholder="Filter by number, title or chapter"
@@ -64,7 +65,7 @@
 		margin: 0;
 	}
 
-	input {
+	.page :global(input) {
 		width: 20rem;
 		max-width: 100%;
 	}

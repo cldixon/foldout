@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -30,7 +31,7 @@
 		<JobSheet {job} manuals={data.manuals}>
 			{#snippet eyebrow()}Shared job · read only{/snippet}
 			{#snippet actions()}
-				<button class="field primary" onclick={save}>Save a copy to my jobs</button>
+				<Button size="lg" onclick={save}>Save a copy to my jobs</Button>
 			{/snippet}
 		</JobSheet>
 	{:else if job === null}

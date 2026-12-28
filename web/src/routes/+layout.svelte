@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import '@foldout/design-system/tokens.css';
 	import '@fontsource/inter/400.css';
 	import '@fontsource/inter/500.css';
@@ -90,7 +91,7 @@
 		<span class="words">Search <span class="long">manuals, parts, figures…</span></span>
 		<kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
 	</a>
-	<a class="add field primary" href={resolve('/library/add')}>Add a manual</a>
+	<Button size="lg" class="add" href={resolve('/library/add')}>Add a manual</Button>
 	<SettingsMenu mcpUrl={data.mcpUrl} />
 </header>
 
@@ -225,7 +226,7 @@
 		color: var(--fo-color-ink);
 	}
 
-	.add {
+	header :global(.add) {
 		white-space: nowrap;
 	}
 
@@ -258,7 +259,7 @@
 		nav a:first-child,
 		.long,
 		.search kbd,
-		.add {
+		header :global(.add) {
 			display: none;
 		}
 

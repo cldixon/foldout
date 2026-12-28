@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import CopyLink from '#lib/components/CopyLink.svelte';
@@ -97,7 +98,7 @@
 		<section aria-labelledby="parse">
 			<h2 id="parse">Parse and trust</h2>
 			<p>
-				<span class="chip">{trust.label}</span>
+				<Badge variant="secondary">{trust.label}</Badge>
 				{trust.meaning}
 			</p>
 			<dl class="facts">
@@ -127,7 +128,7 @@
 			<ol class="timeline">
 				<li>
 					<strong>{document.revision_label ?? document.revision}</strong>
-					<span class="chip">Current</span>
+					<Badge variant="secondary">Current</Badge>
 					<div class="muted small">
 						The only revision in the library{loaded ? `, loaded ${loaded}` : ''}.
 					</div>
@@ -138,7 +139,7 @@
 		<section aria-labelledby="access">
 			<h2 id="access">Access and sharing</h2>
 			<p>
-				<span class="chip">Open library</span>
+				<Badge variant="secondary">Open library</Badge>
 				Anyone with the link can open this manual, and so can connected agents.
 			</p>
 			<p class="share">

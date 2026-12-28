@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import Notice from '#lib/components/Notice.svelte';
 	import { manualName, plural } from '#lib/manual.ts';
 	import { SEVERITY } from '#lib/reader.ts';
@@ -36,12 +37,12 @@
 	{:else}
 		{#if kinds.length > 1}
 			<div class="chips" role="group" aria-label="Show">
-				<button class="chip" aria-pressed={only === ''} onclick={() => (only = '')}>All</button>
+				<Button variant="outline" size="sm" class="chip" aria-pressed={only === ''} onclick={() => (only = '')}>All</Button>
 				{#each kinds as { severity, count } (severity)}
-					<button class="chip" aria-pressed={only === severity} onclick={() => (only = severity)}>
+					<Button variant="outline" size="sm" class="chip" aria-pressed={only === severity} onclick={() => (only = severity)}>
 						{SEVERITY[severity] ?? severity}
 						{count}
-					</button>
+					</Button>
 				{/each}
 			</div>
 		{/if}

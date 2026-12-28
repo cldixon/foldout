@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import JobSheet from '#lib/components/JobSheet.svelte';
@@ -31,13 +32,12 @@
 			{/snippet}
 			{#snippet actions()}
 				{#if job.id !== jobs.current}
-					<button
-						class="field"
+					<Button variant="outline" size="lg"
+					
 						title="What you add goes to the current job"
-						onclick={() => chooseJob(job.id)}>Make this the current job</button
-					>
+						onclick={() => chooseJob(job.id)}>Make this the current job</Button>
 				{/if}
-				<button class="quiet" onclick={remove}>Delete job</button>
+				<Button variant="link" size="sm" class="quiet" onclick={remove}>Delete job</Button>
 			{/snippet}
 		</JobSheet>
 	{:else if jobs.ready}

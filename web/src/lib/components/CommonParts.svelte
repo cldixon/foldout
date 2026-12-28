@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { resolve } from '$app/paths';
 	import type { CommonPart } from '#lib/connections.ts';
 	import { partHref, plural } from '#lib/manual.ts';
@@ -91,9 +92,9 @@
 </div>
 {#if parts.length > FIRST}
 	<p class="more">
-		<button class="field" aria-expanded={all} onclick={() => (all = !all)}>
+		<Button variant="outline" size="lg" aria-expanded={all} onclick={() => (all = !all)}>
 			{all ? `Show the first ${FIRST}` : `Show all ${parts.length} parts`}
-		</button>
+		</Button>
 	</p>
 {/if}
 

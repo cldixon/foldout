@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { resolve } from '$app/paths';
 	import Contents from '#lib/components/Contents.svelte';
 	import CopyLink from '#lib/components/CopyLink.svelte';
@@ -110,7 +112,7 @@
 
 		<p class="actions">
 			{#if data.firstUnit}
-				<a class="field primary" href={readHref(id, data.firstUnit)}>Start reading</a>
+				<Button size="lg" href={readHref(id, data.firstUnit)}>Start reading</Button>
 			{/if}
 			<CopyLink class="field" label="Copy link to share" />
 		</p>
@@ -138,10 +140,10 @@
 			<ul class="chips">
 				{#each common as { key, label, count } (key)}
 					<li>
-						<a class="chip" href={scheduleHref(id, { every: key })}>
+						<Badge variant="secondary" class="chip" href={scheduleHref(id, { every: key })}>
 							{label}
 							<span class="mono">{count}</span>
-						</a>
+						</Badge>
 					</li>
 				{/each}
 			</ul>
@@ -211,12 +213,12 @@
 		font-weight: var(--fo-font-weight-semibold);
 	}
 
-	a.chip {
+	.chips :global(a.chip) {
 		color: var(--fo-color-ink);
 		text-decoration: none;
 	}
 
-	a.chip:hover {
+	.chips :global(a.chip:hover) {
 		border-color: var(--fo-color-frame);
 	}
 

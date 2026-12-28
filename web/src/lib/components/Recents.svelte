@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { ago, forgetRecents, loadRecents, recents } from '#lib/state/recents.svelte.ts';
 
 	/**
@@ -43,7 +44,7 @@
 	</ul>
 	{#if !manualId}
 		<p class="note muted small">
-			<button class="quiet" onclick={forgetRecents}>Clear recent</button>
+			<Button variant="link" size="sm" class="quiet" onclick={forgetRecents}>Clear recent</Button>
 		</p>
 	{/if}
 {/if}

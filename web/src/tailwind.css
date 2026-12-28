@@ -13,6 +13,7 @@
 /* Only these files are written with Tailwind classes. The rest of the site has its own, and some share a name with one of Tailwind's. */
 @source './lib/components/ui';
 @source './lib/components/SettingsMenu.svelte';
+@source './lib/components/AddToJob.svelte';
 
 /* Dark is a theme that was chosen, or what the device asks for while none has been. */
 @custom-variant dark {
@@ -55,6 +56,11 @@
 		color: inherit;
 		font: inherit;
 		text-decoration: none;
+	}
+
+	:where(input, select, textarea)[data-slot] {
+		color: inherit;
+		font-family: inherit;
 	}
 
 	[data-slot]:focus-visible {

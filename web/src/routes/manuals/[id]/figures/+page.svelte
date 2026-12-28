@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Input } from '#lib/components/ui/input/index.ts';
 	import { fileHref } from '#lib/blocks.ts';
 	import Drawing from '#lib/components/Drawing.svelte';
 	import { figureHref, manualName, plural } from '#lib/manual.ts';
@@ -27,8 +28,8 @@
 			</span>
 		</div>
 		{#if data.figures.length > 8}
-			<input
-				class="field"
+			<Input
+			
 				type="search"
 				aria-label="Filter figures"
 				placeholder="Filter by number or title"

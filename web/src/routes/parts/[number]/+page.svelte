@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { fileHref } from '#lib/blocks.ts';
 	import AddToJob from '#lib/components/AddToJob.svelte';
 	import CopyLink from '#lib/components/CopyLink.svelte';
@@ -171,8 +172,8 @@
 									<Breakdown breakdown={place.breakdown} />
 									<p class="tools">
 										<AddToJob class="field" part={partFrom(place)} />
-										<button
-											class="quiet"
+										<Button variant="link" size="sm"
+										 class="quiet"
 											onclick={() =>
 												showSource({
 													manualId: place.manualId,
@@ -183,7 +184,7 @@
 												})}
 										>
 											View row on source page {place.source[0].page}
-										</button>
+										</Button>
 									</p>
 								</div>
 							</div>
@@ -240,16 +241,15 @@
 </div>
 
 {#snippet copyText(text: string)}
-	<button
-		class="quiet"
+	<Button variant="link" size="sm"
+	 class="quiet"
 		onclick={(event) => {
 			const button = event.currentTarget;
 			navigator.clipboard.writeText(text).then(() => {
 				button.textContent = 'Copied';
 				setTimeout(() => (button.textContent = 'Copy'), 1500);
 			});
-		}}>Copy</button
-	>
+		}}>Copy</Button>
 {/snippet}
 
 <style>
