@@ -98,7 +98,7 @@
 	}
 
 	.tab[aria-current] {
-		border-color: var(--fo-color-focus);
+		border-color: var(--fo-color-highlight);
 		color: var(--fo-color-ink);
 		font-weight: var(--fo-font-weight-semibold);
 	}

@@ -93,7 +93,8 @@
 		aspect-ratio: 4 / 3;
 		margin-bottom: var(--fo-space-2);
 		padding: var(--fo-space-2);
-		border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
+		border-radius: var(--fo-radius-lg);
 		background: var(--fo-color-paper);
 		overflow: hidden;
 	}

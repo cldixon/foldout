@@ -197,8 +197,10 @@
 		margin: var(--fo-space-2) 0 0;
 		padding: 0;
 		list-style: none;
-		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
+		border-radius: var(--fo-radius-lg);
 		background: var(--fo-color-surface);
+		box-shadow: var(--lift);
 		overflow: hidden;
 	}
 

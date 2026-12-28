@@ -66,9 +66,10 @@
 		width: var(--fo-size-control);
 		height: var(--fo-size-control);
 		padding: 0;
-		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
-		background: var(--fo-color-surface);
-		color: var(--fo-color-ink);
+		border: var(--fo-border-width-hairline) solid transparent;
+		border-radius: var(--fo-radius-md);
+		background: none;
+		color: var(--fo-color-muted);
 		cursor: pointer;
 	}
 

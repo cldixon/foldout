@@ -2,34 +2,38 @@
 
 :root {
 	color-scheme: light dark;
-	--fo-color-ground: light-dark(#dfe2e2, #15171a);
+	--fo-color-ground: light-dark(#f4f5f7, #15171a);
 	--fo-color-surface: light-dark(#ffffff, #1e2125);
-	--fo-color-sunken: light-dark(#eff1f1, #191b1f);
+	--fo-color-sunken: light-dark(#f0f2f5, #191b1f);
 	--fo-color-paper: light-dark(#ffffff, #f3f1ea);
-	--fo-color-on-paper: light-dark(#1a1c1e, #1a1c1e);
-	--fo-color-ink: light-dark(#1a1c1e, #e8e6e0);
-	--fo-color-muted: light-dark(#50565b, #9aa0a6);
-	--fo-color-rule: light-dark(#a9afb1, #34383d);
-	--fo-color-rule-soft: light-dark(#d5d9d9, #2a2e33);
-	--fo-color-edge: light-dark(#1a1c1e, #34383d);
-	--fo-color-frame: light-dark(#1a1c1e, #5c626a);
-	--fo-color-highlight: light-dark(#f5c400, #f2a900);
-	--fo-color-on-highlight: light-dark(#1a1c1e, #15171a);
-	--fo-color-highlight-soft: light-dark(#fbe9a0, #5a4510);
-	--fo-color-focus: light-dark(#1a1c1e, #f2a900);
+	--fo-color-on-paper: light-dark(#16181d, #1a1c1e);
+	--fo-color-ink: light-dark(#16181d, #e8e6e0);
+	--fo-color-muted: light-dark(#5b6370, #9aa0a6);
+	--fo-color-rule: light-dark(#cdd2d9, #34383d);
+	--fo-color-rule-soft: light-dark(#e3e6eb, #2a2e33);
+	--fo-color-edge: light-dark(#cdd2d9, #34383d);
+	--fo-color-frame: light-dark(#5b6370, #5c626a);
+	--fo-color-highlight: light-dark(#f5b301, #f2a900);
+	--fo-color-on-highlight: light-dark(#16181d, #15171a);
+	--fo-color-highlight-soft: light-dark(#fff3c4, #5a4510);
+	--fo-color-focus: light-dark(#16181d, #f2a900);
 	--fo-color-danger: light-dark(#b42318, #f0877e);
 	--fo-color-danger-soft: light-dark(#fbecea, #3a1e1c);
 	--fo-color-caution: light-dark(#7a5200, #e6b84d);
 	--fo-color-caution-soft: light-dark(#fbf1d6, #33290f);
-	--fo-color-chrome: light-dark(#22262a, #15171a);
-	--fo-color-on-chrome: light-dark(#f1f2f1, #e8e6e0);
-	--fo-color-chrome-muted: light-dark(#a8afb5, #9aa0a6);
-	--fo-color-chrome-rule: light-dark(#4a5157, #34383d);
-	--fo-color-chrome-field: light-dark(#30353a, #1e2125);
-	--fo-color-band: light-dark(#3c434a, #191b1f);
-	--fo-color-on-band: light-dark(#eceeee, #9aa0a6);
-	--fo-color-action: light-dark(#f5c400, #e8e6e0);
-	--fo-color-on-action: light-dark(#1a1c1e, #15171a);
+	--fo-color-chrome: light-dark(#ffffff, #15171a);
+	--fo-color-on-chrome: light-dark(#16181d, #e8e6e0);
+	--fo-color-chrome-muted: light-dark(#5b6370, #9aa0a6);
+	--fo-color-chrome-rule: light-dark(#e3e6eb, #34383d);
+	--fo-color-chrome-field: light-dark(#f4f5f7, #1e2125);
+	--fo-color-band: light-dark(#fafbfc, #191b1f);
+	--fo-color-on-band: light-dark(#5b6370, #9aa0a6);
+	--fo-color-action: light-dark(#16181d, #e8e6e0);
+	--fo-color-on-action: light-dark(#ffffff, #15171a);
+	--fo-color-feature: light-dark(#16181d, #1e2125);
+	--fo-color-on-feature: light-dark(#ffffff, #e8e6e0);
+	--fo-color-feature-muted: light-dark(#a9b0bb, #9aa0a6);
+	--fo-color-feature-field: light-dark(#2b2f37, #2a2e33);
 
 	--fo-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--fo-font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -63,13 +67,16 @@
 	--fo-space-12: 3rem;
 	--fo-space-16: 4rem;
 	--fo-radius-none: 0;
-	--fo-radius-sm: 2px;
+	--fo-radius-sm: 4px;
+	--fo-radius-md: 8px;
+	--fo-radius-lg: 10px;
+	--fo-radius-pill: 999px;
 	--fo-border-width-hairline: 1px;
 	--fo-border-width-strong: 2px;
 	--fo-border-width-marker: 4px;
 	--fo-size-row: 2.25rem;
-	--fo-size-control: 2rem;
-	--fo-size-bar: 3rem;
+	--fo-size-control: 2.25rem;
+	--fo-size-bar: 3.5rem;
 	--fo-size-gutter: 1.75rem;
 	--fo-size-measure: 68rem;
 	--fo-size-wide: 96rem;
@@ -82,34 +89,38 @@
 /* For a browser without light-dark(): the light theme, then the dark one if the system asks. */
 @supports not (color: light-dark(#000, #fff)) {
 	:root {
-		--fo-color-ground: #dfe2e2;
+		--fo-color-ground: #f4f5f7;
 		--fo-color-surface: #ffffff;
-		--fo-color-sunken: #eff1f1;
+		--fo-color-sunken: #f0f2f5;
 		--fo-color-paper: #ffffff;
-		--fo-color-on-paper: #1a1c1e;
-		--fo-color-ink: #1a1c1e;
-		--fo-color-muted: #50565b;
-		--fo-color-rule: #a9afb1;
-		--fo-color-rule-soft: #d5d9d9;
-		--fo-color-edge: #1a1c1e;
-		--fo-color-frame: #1a1c1e;
-		--fo-color-highlight: #f5c400;
-		--fo-color-on-highlight: #1a1c1e;
-		--fo-color-highlight-soft: #fbe9a0;
-		--fo-color-focus: #1a1c1e;
+		--fo-color-on-paper: #16181d;
+		--fo-color-ink: #16181d;
+		--fo-color-muted: #5b6370;
+		--fo-color-rule: #cdd2d9;
+		--fo-color-rule-soft: #e3e6eb;
+		--fo-color-edge: #cdd2d9;
+		--fo-color-frame: #5b6370;
+		--fo-color-highlight: #f5b301;
+		--fo-color-on-highlight: #16181d;
+		--fo-color-highlight-soft: #fff3c4;
+		--fo-color-focus: #16181d;
 		--fo-color-danger: #b42318;
 		--fo-color-danger-soft: #fbecea;
 		--fo-color-caution: #7a5200;
 		--fo-color-caution-soft: #fbf1d6;
-		--fo-color-chrome: #22262a;
-		--fo-color-on-chrome: #f1f2f1;
-		--fo-color-chrome-muted: #a8afb5;
-		--fo-color-chrome-rule: #4a5157;
-		--fo-color-chrome-field: #30353a;
-		--fo-color-band: #3c434a;
-		--fo-color-on-band: #eceeee;
-		--fo-color-action: #f5c400;
-		--fo-color-on-action: #1a1c1e;
+		--fo-color-chrome: #ffffff;
+		--fo-color-on-chrome: #16181d;
+		--fo-color-chrome-muted: #5b6370;
+		--fo-color-chrome-rule: #e3e6eb;
+		--fo-color-chrome-field: #f4f5f7;
+		--fo-color-band: #fafbfc;
+		--fo-color-on-band: #5b6370;
+		--fo-color-action: #16181d;
+		--fo-color-on-action: #ffffff;
+		--fo-color-feature: #16181d;
+		--fo-color-on-feature: #ffffff;
+		--fo-color-feature-muted: #a9b0bb;
+		--fo-color-feature-field: #2b2f37;
 	}
 
 	@media (prefers-color-scheme: dark) {
@@ -142,40 +153,48 @@
 			--fo-color-on-band: #9aa0a6;
 			--fo-color-action: #e8e6e0;
 			--fo-color-on-action: #15171a;
+			--fo-color-feature: #1e2125;
+			--fo-color-on-feature: #e8e6e0;
+			--fo-color-feature-muted: #9aa0a6;
+			--fo-color-feature-field: #2a2e33;
 		}
 	}
 }
 
 [data-theme='light'] {
 	color-scheme: light;
-	--fo-color-ground: #dfe2e2;
+	--fo-color-ground: #f4f5f7;
 	--fo-color-surface: #ffffff;
-	--fo-color-sunken: #eff1f1;
+	--fo-color-sunken: #f0f2f5;
 	--fo-color-paper: #ffffff;
-	--fo-color-on-paper: #1a1c1e;
-	--fo-color-ink: #1a1c1e;
-	--fo-color-muted: #50565b;
-	--fo-color-rule: #a9afb1;
-	--fo-color-rule-soft: #d5d9d9;
-	--fo-color-edge: #1a1c1e;
-	--fo-color-frame: #1a1c1e;
-	--fo-color-highlight: #f5c400;
-	--fo-color-on-highlight: #1a1c1e;
-	--fo-color-highlight-soft: #fbe9a0;
-	--fo-color-focus: #1a1c1e;
+	--fo-color-on-paper: #16181d;
+	--fo-color-ink: #16181d;
+	--fo-color-muted: #5b6370;
+	--fo-color-rule: #cdd2d9;
+	--fo-color-rule-soft: #e3e6eb;
+	--fo-color-edge: #cdd2d9;
+	--fo-color-frame: #5b6370;
+	--fo-color-highlight: #f5b301;
+	--fo-color-on-highlight: #16181d;
+	--fo-color-highlight-soft: #fff3c4;
+	--fo-color-focus: #16181d;
 	--fo-color-danger: #b42318;
 	--fo-color-danger-soft: #fbecea;
 	--fo-color-caution: #7a5200;
 	--fo-color-caution-soft: #fbf1d6;
-	--fo-color-chrome: #22262a;
-	--fo-color-on-chrome: #f1f2f1;
-	--fo-color-chrome-muted: #a8afb5;
-	--fo-color-chrome-rule: #4a5157;
-	--fo-color-chrome-field: #30353a;
-	--fo-color-band: #3c434a;
-	--fo-color-on-band: #eceeee;
-	--fo-color-action: #f5c400;
-	--fo-color-on-action: #1a1c1e;
+	--fo-color-chrome: #ffffff;
+	--fo-color-on-chrome: #16181d;
+	--fo-color-chrome-muted: #5b6370;
+	--fo-color-chrome-rule: #e3e6eb;
+	--fo-color-chrome-field: #f4f5f7;
+	--fo-color-band: #fafbfc;
+	--fo-color-on-band: #5b6370;
+	--fo-color-action: #16181d;
+	--fo-color-on-action: #ffffff;
+	--fo-color-feature: #16181d;
+	--fo-color-on-feature: #ffffff;
+	--fo-color-feature-muted: #a9b0bb;
+	--fo-color-feature-field: #2b2f37;
 }
 
 [data-theme='dark'] {
@@ -208,4 +227,8 @@
 	--fo-color-on-band: #9aa0a6;
 	--fo-color-action: #e8e6e0;
 	--fo-color-on-action: #15171a;
+	--fo-color-feature: #1e2125;
+	--fo-color-on-feature: #e8e6e0;
+	--fo-color-feature-muted: #9aa0a6;
+	--fo-color-feature-field: #2a2e33;
 }

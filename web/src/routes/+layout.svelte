@@ -56,7 +56,14 @@
 <a class="skip" href="#main">Skip to the page</a>
 
 <header class="on-chrome">
-	<a class="brand" href={resolve('/')}>Foldout</a>
+	<a class="brand" href={resolve('/')}>
+		<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+			<path class="sheet" d="M4 3h10l6 6v12H4z" />
+			<path class="fold" d="M14 3l6 6h-6z" />
+			<path class="lines" d="M8 13h8M8 17h5" />
+		</svg>
+		Foldout
+	</a>
 	<nav aria-label="Site">
 		{#each places as { label, href, here, count } (label)}
 			<a {href} aria-current={here ? 'page' : undefined}
@@ -112,69 +119,89 @@
 	header {
 		display: flex;
 		align-items: center;
-		gap: var(--fo-space-7);
+		gap: var(--fo-space-5);
 		height: var(--fo-size-bar);
 		padding: 0 var(--gutter);
-		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 		font-size: var(--fo-font-size-md);
 	}
 
 	.brand {
-		font-size: var(--fo-font-size-body);
-		font-weight: var(--fo-font-weight-semibold);
-		letter-spacing: 0.02em;
-		text-transform: uppercase;
+		display: flex;
+		align-items: center;
+		gap: var(--fo-space-2);
+		font-size: 1.0625rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
 		text-decoration: none;
+	}
+
+	.brand .sheet {
+		fill: var(--fo-color-ink);
+	}
+
+	.brand .fold {
+		fill: var(--fo-color-highlight);
+	}
+
+	.brand .lines {
+		fill: none;
+		stroke: var(--fo-color-chrome);
+		stroke-width: 1.75;
+		stroke-linecap: round;
 	}
 
 	nav {
 		display: flex;
-		align-self: stretch;
-		gap: var(--fo-space-6);
+		gap: 0.125rem;
 	}
 
 	nav a {
-		display: grid;
-		grid-auto-flow: column;
+		display: flex;
 		align-items: center;
-		height: 100%;
-		border-block: var(--fo-border-width-marker) solid transparent;
+		gap: var(--fo-space-2);
+		min-height: var(--fo-size-control);
+		padding: 0 var(--fo-space-3);
+		border-radius: var(--fo-radius-md);
 		white-space: nowrap;
 		color: var(--fo-color-muted);
+		font-weight: var(--fo-font-weight-medium);
 		text-decoration: none;
 	}
 
-	nav a:hover {
+	nav a:hover,
+	nav a[aria-current] {
+		background: var(--fo-color-surface);
 		color: var(--fo-color-ink);
 	}
 
-	/* The place that is open is marked at the foot of the bar. */
 	nav a[aria-current] {
-		border-bottom-color: var(--fo-color-highlight);
-		color: var(--fo-color-ink);
 		font-weight: var(--fo-font-weight-semibold);
 	}
 
 	.count {
-		margin-left: var(--fo-space-1);
-		padding: 0 var(--fo-space-1);
-		border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
-		background: var(--fo-color-surface);
-		color: var(--fo-color-ink);
-		font: var(--fo-font-size-xs) var(--fo-font-mono);
+		min-width: 1.25rem;
+		padding: 0 0.375rem;
+		border-radius: var(--fo-radius-pill);
+		background: var(--fo-color-highlight);
+		color: var(--fo-color-on-highlight);
+		font-size: var(--fo-font-size-xs);
+		font-weight: var(--fo-font-weight-semibold);
+		line-height: 1.25rem;
+		text-align: center;
 	}
 
 	.search {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
 		gap: var(--fo-space-3);
-		flex: 0 1 23.75rem;
+		flex: 0 1 26rem;
 		min-width: 0;
 		height: var(--fo-size-control);
 		margin-left: auto;
 		padding: 0 var(--fo-space-3);
 		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		border-radius: var(--fo-radius-md);
 		background: var(--fo-color-surface);
 		color: var(--fo-color-muted);
 		text-decoration: none;
@@ -182,18 +209,17 @@
 		overflow: hidden;
 	}
 
-	/* A phone has room for the sign and not for the words. */
 	.search svg {
-		display: none;
+		flex: none;
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 1.5;
 	}
 
-	.search kbd {
-		padding: 0;
-		border: 0;
-		background: none;
+	.search .words {
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.search:hover {
@@ -223,7 +249,11 @@
 		}
 
 		nav {
-			gap: var(--fo-space-3);
+			gap: 0;
+		}
+
+		nav a {
+			padding: 0 var(--fo-space-2);
 		}
 
 		/* The name of the site leads home too. */
@@ -246,8 +276,9 @@
 			display: block;
 		}
 
-		.words {
+		.search .words {
 			position: absolute;
+			flex: none;
 			clip-path: inset(50%);
 		}
 
@@ -257,9 +288,12 @@
 	}
 
 	@media (max-width: 24rem) {
-		header,
-		nav {
-			gap: var(--fo-space-3);
+		header {
+			gap: var(--fo-space-1);
+		}
+
+		nav a {
+			padding: 0 0.375rem;
 		}
 	}
 </style>

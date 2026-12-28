@@ -30,7 +30,7 @@
 <svelte:head><title>Foldout</title></svelte:head>
 
 <div class="page">
-	<section class="find on-chrome masthead" aria-labelledby="find">
+	<section class="find on-feature" aria-labelledby="find">
 		<h1 id="find">Find it in your manuals</h1>
 		<form action={resolve('/search')} role="search">
 			<input
@@ -142,23 +142,24 @@
 
 <style>
 	.find {
-		margin-top: calc(-1 * var(--fo-space-6));
-		padding: var(--fo-space-12) 0 var(--fo-space-10);
+		padding: var(--fo-space-10) clamp(var(--fo-space-5), 5vw, 3.5rem);
 	}
 
 	.find > * {
-		max-width: 46rem;
+		max-width: 45rem;
 	}
 
-	/* Each part of the page opens with a firm line. */
+	.find h1 {
+		font-size: clamp(1.625rem, 3.4vw, 2.375rem);
+	}
+
 	section:not(.find) {
 		margin-top: var(--fo-space-10);
-		border-top: var(--fo-border-width-strong) solid var(--fo-color-edge);
 	}
 
 	section > :global(h2),
 	.head h2 {
-		margin-top: var(--fo-space-3);
+		margin-top: 0;
 	}
 
 	form {
@@ -169,12 +170,22 @@
 
 	input {
 		flex: 1;
+		min-height: 3.5rem;
 		padding: var(--fo-space-3) var(--fo-space-4);
-		font-size: var(--fo-font-size-body);
+		border-color: transparent;
+		border-radius: var(--fo-radius-lg);
+		background: var(--fo-color-paper);
+		color: var(--fo-color-on-paper);
+		font-size: 1.0625rem;
 	}
 
-	form button {
-		padding-inline: var(--fo-space-6);
+	form button.primary {
+		padding-inline: var(--fo-space-7);
+		border-color: var(--fo-color-highlight);
+		border-radius: var(--fo-radius-lg);
+		background: var(--fo-color-highlight);
+		color: var(--fo-color-on-highlight);
+		font-size: var(--fo-font-size-body);
 	}
 
 	.tries {
@@ -190,9 +201,13 @@
 		text-decoration: none;
 	}
 
-	.tries a:hover {
-		border-color: var(--fo-color-frame);
+	.tries a {
+		border-radius: var(--fo-radius-md);
 		color: var(--fo-color-ink);
+	}
+
+	.tries a:hover {
+		border-color: var(--fo-color-feature-muted);
 	}
 
 	.head {

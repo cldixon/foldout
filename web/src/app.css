@@ -1,6 +1,8 @@
 :root {
 	/* The side of the page, which gives way on a phone. */
 	--gutter: var(--fo-size-gutter);
+	/* The lift of a panel off the ground. */
+	--lift: 0 1px 2px rgb(22 24 29 / 0.05), 0 4px 14px rgb(22 24 29 / 0.05);
 }
 
 * {
@@ -16,6 +18,7 @@ body {
 	background: var(--fo-color-ground);
 	color: var(--fo-color-ink);
 	font: var(--fo-font-size-body) / var(--fo-line-height-body) var(--fo-font-sans);
+	-webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -33,7 +36,7 @@ h1 {
 	font-size: var(--fo-font-size-title);
 	font-weight: var(--fo-font-weight-semibold);
 	line-height: var(--fo-line-height-tight);
-	letter-spacing: var(--fo-letter-spacing-title);
+	letter-spacing: -0.02em;
 	text-wrap: balance;
 }
 
@@ -60,6 +63,8 @@ p {
 }
 
 mark {
+	padding: 0 0.125em;
+	border-radius: var(--fo-radius-sm);
 	background: var(--fo-color-highlight-soft);
 	color: inherit;
 }
@@ -148,8 +153,10 @@ input[type='checkbox'] {
 .card {
 	display: block;
 	padding: var(--fo-space-4);
-	border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+	border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
+	border-radius: var(--fo-radius-lg);
 	background: var(--fo-color-surface);
+	box-shadow: var(--lift);
 }
 
 a.card {
@@ -158,29 +165,20 @@ a.card {
 }
 
 a.card:hover {
-	border-color: var(--fo-color-frame);
+	border-color: var(--fo-color-rule);
 }
 
-/* Cards side by side share their lines, like the cells of a title block. */
 .cards {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+	gap: var(--fo-space-3);
 	margin: 0;
-	padding: 0 1px 1px 0;
+	padding: 0;
 	list-style: none;
 }
 
-.cards > li {
-	margin: 0 -1px -1px 0;
-}
-
 .cards > li > .card {
-	position: relative;
 	height: 100%;
-}
-
-.cards > li > .card:is(:hover, :focus-visible) {
-	z-index: 1;
 }
 
 /* A fact about something, as a small label. As a button, it is a filter that can be on. */
@@ -188,15 +186,20 @@ a.card:hover {
 	display: inline-flex;
 	align-items: center;
 	gap: var(--fo-space-1);
-	padding: 0.125rem var(--fo-space-2);
-	border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
-	background: var(--fo-color-surface);
+	padding: 0.125rem var(--fo-space-3);
+	border: var(--fo-border-width-hairline) solid transparent;
+	border-radius: var(--fo-radius-pill);
+	background: var(--fo-color-sunken);
 	color: var(--fo-color-muted);
-	font: var(--fo-font-size-sm) / var(--fo-line-height-body) var(--fo-font-sans);
+	font: var(--fo-font-weight-medium) var(--fo-font-size-sm) / var(--fo-line-height-body)
+		var(--fo-font-sans);
 	white-space: nowrap;
 }
 
 button.chip {
+	min-height: 2rem;
+	border-color: var(--fo-color-rule);
+	background: var(--fo-color-surface);
 	color: var(--fo-color-ink);
 	cursor: pointer;
 }
@@ -244,7 +247,7 @@ button.chip[aria-pressed='true'] {
 	min-height: var(--fo-size-control);
 	padding: var(--fo-space-1) var(--fo-space-3);
 	border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
-	border-radius: 0;
+	border-radius: var(--fo-radius-md);
 	background: var(--fo-color-surface);
 	color: inherit;
 	font: var(--fo-font-size-md) / var(--fo-line-height-body) var(--fo-font-sans);
@@ -252,7 +255,12 @@ button.chip[aria-pressed='true'] {
 
 button.field,
 a.field {
-	font-weight: var(--fo-font-weight-medium);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--fo-space-2);
+	font-weight: var(--fo-font-weight-semibold);
+	box-shadow: 0 1px 1px rgb(22 24 29 / 0.04);
 	cursor: pointer;
 	text-decoration: none;
 	white-space: nowrap;
@@ -278,7 +286,7 @@ button.field:disabled {
 }
 
 .field.primary:hover {
-	text-decoration: underline;
+	opacity: 0.88;
 }
 
 /* A button that reads as a link, for the small actions beside content. */
@@ -323,7 +331,7 @@ button.field:disabled {
 
 .rows > li {
 	padding: var(--fo-space-3) 0;
-	border-top: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+	border-top: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 }
 
 /* A table of the manual or of the site, as ruled rows. */
@@ -348,7 +356,7 @@ button.field:disabled {
 	background: var(--fo-color-band);
 	color: var(--fo-color-on-band);
 	font-size: var(--fo-font-size-label);
-	font-weight: var(--fo-font-weight-medium);
+	font-weight: var(--fo-font-weight-semibold);
 	letter-spacing: var(--fo-letter-spacing-label);
 	text-transform: uppercase;
 	white-space: nowrap;
@@ -362,13 +370,13 @@ button.field:disabled {
 }
 
 .grid thead th {
-	border-bottom-color: var(--fo-color-rule);
+	border-bottom-color: var(--fo-color-rule-soft);
 }
 
-/* The one row that was chosen, with a bar at its left in the light theme. */
+/* The one row that was chosen, with an amber bar at its left. */
 .grid tr:is(.active, :target, [data-tapped]) > td {
-	background: var(--fo-color-highlight);
-	color: var(--fo-color-on-highlight);
+	background: var(--fo-color-highlight-soft);
+	color: var(--fo-color-ink);
 	font-weight: var(--fo-font-weight-medium);
 }
 
@@ -377,7 +385,7 @@ button.field:disabled {
 }
 
 .grid tr:is(.active, :target, [data-tapped]) > td:first-child {
-	box-shadow: inset var(--fo-border-width-marker) 0 var(--fo-color-focus);
+	box-shadow: inset var(--fo-border-width-marker) 0 var(--fo-color-highlight);
 }
 
 /* The control that puts a row in a job. It stays in reach when the table is wider than the screen. */
@@ -395,8 +403,11 @@ button.field:disabled {
 
 /* A panel around a table that may be wider than the screen. */
 .sheet-table {
-	border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+	overflow: clip;
+	border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
+	border-radius: var(--fo-radius-lg);
 	background: var(--fo-color-surface);
+	box-shadow: var(--lift);
 }
 
 .sheet-table tbody tr:last-child > td {
@@ -407,10 +418,11 @@ button.field:disabled {
 	overflow-x: auto;
 }
 
-/* Says plainly that something has a place here and is not built yet. */
+/* An empty state: nothing to show here yet. */
 .planned {
-	padding: var(--fo-space-4);
+	padding: var(--fo-space-5);
 	border: var(--fo-border-width-hairline) dashed var(--fo-color-rule);
+	border-radius: var(--fo-radius-lg);
 	color: var(--fo-color-muted);
 }
 
@@ -508,4 +520,15 @@ button.field:disabled {
 		margin: 0;
 		padding: 0;
 	}
+}
+
+/* The one dark panel that leads a page. What is inside keeps its styles, in colors that suit it. */
+.on-feature {
+	border-radius: 1rem;
+	background: var(--fo-color-feature);
+	color: var(--fo-color-on-feature);
+	--fo-color-ink: var(--fo-color-on-feature);
+	--fo-color-muted: var(--fo-color-feature-muted);
+	--fo-color-sunken: var(--fo-color-feature-field);
+	--fo-color-focus: var(--fo-color-highlight);
 }
