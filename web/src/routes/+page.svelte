@@ -73,7 +73,7 @@
 		</div>
 		<ul class="cards manuals">
 			{#each data.manuals.slice(0, 6) as manual (manual.id)}
-				<li><ManualCard {manual} /></li>
+				<li><ManualCard {manual} covers={data.covers[manual.id]} /></li>
 			{/each}
 		</ul>
 		<p class="totals muted small">

@@ -290,6 +290,7 @@
 	@media (max-width: 24rem) {
 		header {
 			gap: var(--fo-space-1);
+			padding: 0 var(--fo-space-2);
 		}
 
 		nav a {

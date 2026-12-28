@@ -147,6 +147,13 @@ export interface Section {
 	page: number;
 }
 
+/** A drawing that stands for a manual in a list: its picture and the part of it to show. */
+export interface Cover {
+	image: string;
+	viewBox: Bbox;
+	crop: Bbox;
+}
+
 export interface FigureSummary {
 	id: string;
 	figure: string;

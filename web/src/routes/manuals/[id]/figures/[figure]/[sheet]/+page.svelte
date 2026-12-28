@@ -494,6 +494,46 @@
 						</label>
 					{/if}
 				</header>
+				{#if chosen}
+					{const part = $derived(chosen.annotation.data)}
+					<div class="chosen" aria-live="polite">
+						<div>
+							<p class="eyebrow">
+								Item {part.item}{part.quantity ? ` · Qty ${part.quantity}` : ''}
+							</p>
+							<p class="mono number">{part.part_number}</p>
+							<p>{chosen.content?.fields?.description ?? chosen.content?.text ?? ''}</p>
+						</div>
+						{#if part.nsns.length > 0 || part.cagec}
+							<dl>
+								{#if part.nsns.length > 0}
+									<div>
+										<dt class="sr-only">Stock number</dt>
+										<dd>NSN <span class="mono">{part.nsns.join(', ')}</span></dd>
+									</div>
+								{/if}
+								{#if part.cagec}
+									<div>
+										<dt class="sr-only">Maker code</dt>
+										<dd>CAGE <span class="mono">{part.cagec}</span></dd>
+									</div>
+								{/if}
+							</dl>
+						{/if}
+						<div class="do">
+							<AddToJob
+								class="field primary"
+								part={partFromBlock(
+									chosen,
+									onSheet.has(chosen.annotation.block_id)
+										? `${figureHref(params.id, figure.figure, sheet.sheet)}?part=${chosen.annotation.block_id}`
+										: ''
+								)}
+							/>
+							<a class="field" href={partHref(part.part_number)}>Part details</a>
+						</div>
+					</div>
+				{/if}
 				<div class="scroll" bind:this={list}>
 					<table class="grid">
 						<thead>
@@ -654,9 +694,6 @@
 		list-style: none;
 	}
 
-	.sheets li {
-		margin: 0 -1px -1px 0;
-	}
 
 	.sheets li a {
 		display: grid;
@@ -665,6 +702,7 @@
 		height: 1.75rem;
 		padding: 0 var(--fo-space-2);
 		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		border-radius: var(--fo-radius-md);
 		background: var(--fo-color-surface);
 		font: var(--fo-font-size-sm) var(--fo-font-mono);
 		text-decoration: none;
@@ -676,6 +714,7 @@
 	}
 
 	.sheets li a[aria-current] {
+		border-color: var(--fo-color-focus);
 		background: var(--fo-color-focus);
 		color: var(--fo-color-ground);
 		font-weight: var(--fo-font-weight-medium);
@@ -702,8 +741,11 @@
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
-		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		overflow: hidden;
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
+		border-radius: var(--fo-radius-lg);
 		background: var(--fo-color-paper);
+		box-shadow: var(--lift);
 		color: var(--fo-color-on-paper);
 	}
 
@@ -847,8 +889,54 @@
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
-		border: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		overflow: hidden;
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
+		border-radius: var(--fo-radius-lg);
 		background: var(--fo-color-surface);
+		box-shadow: var(--lift);
+	}
+
+	/* The part that is chosen, with what is needed to order it. */
+	.chosen {
+		display: grid;
+		gap: var(--fo-space-2);
+		padding: var(--fo-space-3) var(--fo-space-4);
+		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
+		background: var(--fo-color-highlight-soft);
+		box-shadow: inset var(--fo-border-width-marker) 0 var(--fo-color-highlight);
+	}
+
+	.chosen .eyebrow {
+		margin: 0;
+		color: inherit;
+	}
+
+	.chosen .number {
+		font-size: var(--fo-font-size-lg);
+		font-weight: var(--fo-font-weight-semibold);
+		overflow-wrap: anywhere;
+	}
+
+	.chosen p {
+		margin: 0;
+	}
+
+	.chosen dl {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--fo-space-1) var(--fo-space-6);
+		margin: 0;
+		font-size: var(--fo-font-size-sm);
+	}
+
+	.chosen dd {
+		margin: 0;
+	}
+
+	.chosen .do {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--fo-space-2);
 	}
 
 	.parts header,
@@ -864,7 +952,7 @@
 	}
 
 	.parts header {
-		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-edge);
+		border-bottom: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 	}
 
 	.parts footer {
