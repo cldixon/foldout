@@ -1,4 +1,11 @@
 <script lang="ts">
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Minus from '@lucide/svelte/icons/minus';
+	import Plus from '@lucide/svelte/icons/plus';
+	import * as Table from '#lib/components/ui/table/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { tick, untrack } from 'svelte';
@@ -289,10 +296,10 @@
 			{#if previous || next}
 				<nav class="turn" aria-label="Figures">
 					{#if previous}
-						<a href={figureHref(params.id, previous.figure)} rel="prev">‹ Figure {previous.figure}</a>
+						<a href={figureHref(params.id, previous.figure)} rel="prev"><ChevronLeft size={14} aria-hidden="true" />Figure {previous.figure}</a>
 					{/if}
 					{#if next}
-						<a href={figureHref(params.id, next.figure)} rel="next">Figure {next.figure} ›</a>
+						<a href={figureHref(params.id, next.figure)} rel="next">Figure {next.figure}<ChevronRight size={14} aria-hidden="true" /></a>
 					{/if}
 				</nav>
 			{/if}
@@ -314,7 +321,7 @@
 								find();
 							}}
 						>
-							<label>
+							<Label>
 								Find item
 								<Input
 								 class="mono"
@@ -327,7 +334,7 @@
 										if (!wanted) find();
 									}}
 								/>
-							</label>
+							</Label>
 						</form>
 						<p class="said" role="status">
 							{#if sought && found.length === 0}
@@ -354,13 +361,13 @@
 								<Button variant="outline" size="lg"
 								
 									href={figureHref(params.id, params.figure, sheet.sheet - 1)}
-									aria-label="Previous sheet">‹</Button>
+									aria-label="Previous sheet"><ChevronLeft /></Button>
 							{/if}
 							{#if sheet.sheet < sheet.sheets}
 								<Button variant="outline" size="lg"
 								
 									href={figureHref(params.id, params.figure, sheet.sheet + 1)}
-									aria-label="Next sheet">›</Button>
+									aria-label="Next sheet"><ChevronRight /></Button>
 							{/if}
 						</nav>
 					{/if}
@@ -369,12 +376,12 @@
 						
 							disabled={view.zoom <= 1}
 							onclick={() => zoomer?.zoomBy(1 / 1.5)}
-							aria-label="Zoom out">−</Button>
+							aria-label="Zoom out"><Minus /></Button>
 						<Button variant="outline" size="lg" type="submit"
 						
 							disabled={view.zoom >= MAX_ZOOM}
 							onclick={() => zoomer?.zoomBy(1.5)}
-							aria-label="Zoom in">+</Button>
+							aria-label="Zoom in"><Plus /></Button>
 						<Button variant="outline" size="lg" type="submit"
 						
 							disabled={view.zoom <= 1}
@@ -485,10 +492,10 @@
 						{sheet.sheets > 1 ? (showAll ? 'on every sheet' : 'on this sheet') : 'on this figure'}
 					</h2>
 					{#if sheet.sheets > 1}
-						<label>
-							<input type="checkbox" bind:checked={showAll} />
+						<Label>
+							<Checkbox bind:checked={showAll} />
 							Every sheet
-						</label>
+						</Label>
 					{/if}
 				</header>
 				{#if chosen}
@@ -532,21 +539,21 @@
 					</div>
 				{/if}
 				<div class="scroll" bind:this={list}>
-					<table class="grid">
-						<thead>
-							<tr>
-								<th class="item">Item</th>
-								<th>Part number</th>
-								<th>Description</th>
-								<th class="qty">Qty</th>
-								<th class="job">Job</th>
-							</tr>
-						</thead>
-						<tbody>
+					<Table.Root class="grid sheet-parts">
+						<Table.Header>
+							<Table.Row>
+								<Table.Head class="item">Item</Table.Head>
+								<Table.Head>Part number</Table.Head>
+								<Table.Head>Description</Table.Head>
+								<Table.Head class="qty">Qty</Table.Head>
+								<Table.Head class="job">Job</Table.Head>
+							</Table.Row>
+						</Table.Header>
+						<Table.Body>
 							{#each rows as row (row.annotation.block_id)}
 								{const { annotation, content } = $derived(row)}
 								{const id = $derived(annotation.block_id)}
-								<tr
+								<Table.Row
 									{id}
 									data-early
 									{@attach (row) => {
@@ -557,16 +564,16 @@
 									onpointerleave={() => (hovered = [])}
 									onclick={() => pick([id])}
 								>
-									<td class="mono">{annotation.data.item}</td>
-									<td class="mono">
+									<Table.Cell class="mono">{annotation.data.item}</Table.Cell>
+									<Table.Cell class="mono">
 										<a
 											href={partHref(annotation.data.part_number)}
 											onclick={(e) => e.stopPropagation()}
 										>
 											{annotation.data.part_number}
 										</a>
-									</td>
-									<td>
+									</Table.Cell>
+									<Table.Cell>
 										<PartName
 											description={content?.fields?.description ?? content?.text ?? ''}
 											indent={annotation.data.indent}
@@ -575,9 +582,9 @@
 											{...assembled.get(id)}
 											away={away.has(id)}
 										/>
-									</td>
-									<td class="mono qty">{annotation.data.quantity ?? ''}</td>
-									<td class="job">
+									</Table.Cell>
+									<Table.Cell class="mono qty">{annotation.data.quantity ?? ''}</Table.Cell>
+									<Table.Cell class="job">
 										<AddToJob
 											compact
 											part={partFromBlock(
@@ -588,13 +595,13 @@
 													: ''
 											)}
 										/>
-									</td>
-								</tr>
+									</Table.Cell>
+								</Table.Row>
 							{:else}
-								<tr><td colspan="5">No parts are linked to this sheet.</td></tr>
+								<Table.Row><Table.Cell colspan={5}>No parts are linked to this sheet.</Table.Cell></Table.Row>
 							{/each}
-						</tbody>
-					</table>
+						</Table.Body>
+					</Table.Root>
 				</div>
 				<footer>
 					<p>
@@ -742,7 +749,7 @@
 		border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 		border-radius: var(--fo-radius-lg);
 		background: var(--fo-color-paper);
-		box-shadow: var(--lift);
+		box-shadow: var(--fo-shadow-panel);
 		color: var(--fo-color-on-paper);
 	}
 
@@ -890,7 +897,7 @@
 		border: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 		border-radius: var(--fo-radius-lg);
 		background: var(--fo-color-surface);
-		box-shadow: var(--lift);
+		box-shadow: var(--fo-shadow-panel);
 	}
 
 	/* The part that is chosen, with what is needed to order it. */
@@ -981,7 +988,7 @@
 		font-size: var(--fo-font-size-md);
 	}
 
-	label {
+	:is(.tools, .parts) :global(label) {
 		display: flex;
 		align-items: center;
 		gap: var(--fo-space-2);
@@ -994,31 +1001,31 @@
 		overflow: auto;
 	}
 
-	.grid :is(th, td) {
+	:global(.sheet-parts :is(th, td)) {
 		padding-block: 0.5625rem;
 	}
 
-	.grid :is(th, td):first-child {
+	:global(.sheet-parts :is(th, td):first-child) {
 		padding-left: var(--fo-space-4);
 	}
 
-	.grid :is(th, td):last-child {
+	:global(.sheet-parts :is(th, td):last-child) {
 		padding-right: var(--fo-space-4);
 	}
 
-	.item {
+	:global(.sheet-parts .item) {
 		width: 3.5rem;
 	}
 
-	.qty {
+	:global(.sheet-parts .qty) {
 		text-align: right;
 	}
 
-	td.mono {
+	:global(.sheet-parts td.mono) {
 		white-space: nowrap;
 	}
 
-	tbody tr {
+	:global(.sheet-parts tbody tr) {
 		cursor: pointer;
 	}
 
@@ -1095,27 +1102,27 @@
 			gap: var(--fo-space-1);
 		}
 
-		.grid :is(th, td) {
+		:global(.sheet-parts :is(th, td)) {
 			padding-inline: var(--fo-space-1);
 		}
 
-		.grid :is(th, td):first-child {
+		:global(.sheet-parts :is(th, td):first-child) {
 			padding-left: var(--fo-space-3);
 		}
 
-		.grid :is(th, td):last-child {
+		:global(.sheet-parts :is(th, td):last-child) {
 			padding-right: var(--fo-space-3);
 		}
 
-		.item {
+		:global(.sheet-parts .item) {
 			width: 2.5rem;
 		}
 
-		.grid td:nth-child(3) {
+		:global(.sheet-parts td:nth-child(3)) {
 			overflow-wrap: anywhere;
 		}
 
-		.grid :is(th, td).job {
+		:global(.sheet-parts :is(th, td).job) {
 			width: 2.5rem;
 		}
 	}

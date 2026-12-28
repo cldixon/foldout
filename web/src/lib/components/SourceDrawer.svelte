@@ -1,4 +1,8 @@
 <script lang="ts">
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Minus from '@lucide/svelte/icons/minus';
+	import Plus from '@lucide/svelte/icons/plus';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { resolve } from '$app/paths';
 	import { fileHref } from '#lib/blocks.ts';
@@ -99,22 +103,22 @@
 					
 						disabled={number <= 1}
 						onclick={() => (turned = number - 1)}
-						aria-label="Previous page">‹</Button>
+						aria-label="Previous page"><ChevronLeft /></Button>
 					<Button variant="outline" size="lg"
 					
 						disabled={number >= source.pages.length}
 						onclick={() => (turned = number + 1)}
-						aria-label="Next page">›</Button>
+						aria-label="Next page"><ChevronRight /></Button>
 					<Button variant="outline" size="lg"
 					
 						disabled={zoom <= STEPS[0]}
 						onclick={() => (zoom = STEPS[STEPS.indexOf(zoom) - 1] ?? 1)}
-						aria-label="Smaller">−</Button>
+						aria-label="Smaller"><Minus /></Button>
 					<Button variant="outline" size="lg"
 					
 						disabled={zoom >= STEPS[STEPS.length - 1]}
 						onclick={() => (zoom = STEPS[STEPS.indexOf(zoom) + 1] ?? 3)}
-						aria-label="Larger">+</Button>
+						aria-label="Larger"><Plus /></Button>
 					<Button variant="outline" size="lg" onclick={close}>Close</Button>
 				</div>
 			</header>

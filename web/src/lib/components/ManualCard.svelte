@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import { fileHref } from '#lib/blocks.ts';
 	import Drawing from '#lib/components/Drawing.svelte';
 	import { count, familyLabel, manualHref, manualName, plural } from '#lib/manual.ts';
@@ -24,7 +25,7 @@
 	);
 </script>
 
-<a class="card" href={manualHref(manual.id)}>
+<Card.Root class="card manual-card" href={manualHref(manual.id)}>
 	{#if covers.length > 0}
 		<span class="lead drawings" aria-hidden="true">
 			{#each covers as { image, viewBox, crop } (image)}
@@ -54,10 +55,10 @@
 	<p class="muted small foot">
 		{document.revision_label ?? document.revision} · {contents.join(' · ')}
 	</p>
-</a>
+</Card.Root>
 
 <style>
-	.card {
+	:global(.card.manual-card) {
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;

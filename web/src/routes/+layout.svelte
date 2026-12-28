@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Kbd } from '#lib/components/ui/kbd/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import '@foldout/design-system/tokens.css';
 	import '@fontsource/inter/400.css';
@@ -89,7 +90,7 @@
 	>
 		<Search size={16} aria-hidden="true" />
 		<span class="words">Search <span class="long">manuals, parts, figures…</span></span>
-		<kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
+		<Kbd>{mac ? '⌘K' : 'Ctrl K'}</Kbd>
 	</a>
 	<Button size="lg" class="add" href={resolve('/library/add')}>Add a manual</Button>
 	<SettingsMenu mcpUrl={data.mcpUrl} />
@@ -258,7 +259,7 @@
 		/* The name of the site leads home too. */
 		nav a:first-child,
 		.long,
-		.search kbd,
+		.search :global(kbd),
 		header :global(.add) {
 			display: none;
 		}

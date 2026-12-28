@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Table from '#lib/components/ui/table/index.ts';
 	import { awayFromAssembly } from '#lib/assembly.ts';
 	import type { PartLine } from '#lib/types.ts';
 	import PartName from './PartName.svelte';
@@ -15,68 +16,68 @@
 </script>
 
 <div class="scroll-x sheet-table">
-	<table class="grid">
-		<thead>
-			<tr>
-				<th class="item">Item</th>
-				<th class="number">Part number</th>
-				<th>Description</th>
-				<th class="number">Stock number</th>
-				<th class="qty">Qty</th>
-				<th class="job">Job</th>
-			</tr>
-		</thead>
-		<tbody>
+	<Table.Root class="grid parts-table">
+		<Table.Header>
+			<Table.Row>
+				<Table.Head class="item">Item</Table.Head>
+				<Table.Head class="number">Part number</Table.Head>
+				<Table.Head>Description</Table.Head>
+				<Table.Head class="number">Stock number</Table.Head>
+				<Table.Head class="qty">Qty</Table.Head>
+				<Table.Head class="job">Job</Table.Head>
+			</Table.Row>
+		</Table.Header>
+		<Table.Body>
 			{#each rows as part (part.id)}
-				<tr id={part.id}>
-					<td class="mono">
+				<Table.Row id={part.id}>
+					<Table.Cell class="mono">
 						{#if part.inFigure}
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 							<a href={part.inFigure} title="Show on the drawing">{part.item}</a>
 						{:else}
 							{part.item}
 						{/if}
-					</td>
-					<td class="mono">
+					</Table.Cell>
+					<Table.Cell class="mono">
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 						<a href={part.href}>{part.partNumber}</a>
-					</td>
-					<td>
+					</Table.Cell>
+					<Table.Cell>
 						<PartName {...part} away={away.has(part.id)}>
 							{#each part.notes.filter((note) => !note.startsWith('UOC:')) as note, i (i)}
 								<div class="muted note">{note}</div>
 							{/each}
 						</PartName>
-					</td>
-					<td class="mono">{part.nsns.join(', ')}</td>
-					<td class="mono qty">{part.quantity ?? ''}</td>
-					<td class="job"><AddToJob compact part={partFrom({ ...part, href: part.inFigure })} /></td>
-				</tr>
+					</Table.Cell>
+					<Table.Cell class="mono">{part.nsns.join(', ')}</Table.Cell>
+					<Table.Cell class="mono qty">{part.quantity ?? ''}</Table.Cell>
+					<Table.Cell class="job"><AddToJob compact part={partFrom({ ...part, href: part.inFigure })} /></Table.Cell>
+				</Table.Row>
 			{/each}
-		</tbody>
-	</table>
+		</Table.Body>
+	</Table.Root>
 </div>
 
 <style>
-	table {
+	:global(.parts-table) {
 		min-width: 48rem;
 		table-layout: fixed;
 	}
 
-	.item {
+	:global(.parts-table .item) {
 		width: 4rem;
 	}
 
-	.qty {
+	:global(.parts-table .qty) {
 		width: 4rem;
 		text-align: right;
 	}
 
-	.number {
+	:global(.parts-table .number) {
 		width: 11rem;
 	}
 
-	td {
+	:global(.parts-table td) {
 		overflow-wrap: anywhere;
 	}
 

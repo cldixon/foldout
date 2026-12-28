@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Card from '#lib/components/ui/card/index.ts';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { page } from '$app/state';
 	import AddToJob from '#lib/components/AddToJob.svelte';
@@ -81,10 +84,10 @@
 				href: readHref(id, data.unit)
 			}}
 		/>
-		<label class="small muted">
-			<input type="checkbox" bind:checked={pinned} />
+		<Label class="small muted">
+			<Checkbox bind:checked={pinned} />
 			Show source pages and links
-		</label>
+		</Label>
 	</div>
 
 	<nav id="contents" aria-label="Contents" class={{ open: contentsOpen }}>
@@ -102,17 +105,17 @@
 		<nav class="turn" aria-label="Next and previous">
 			{#if data.previous}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a class="card" href={data.previous.href} rel="prev">
+				<Card.Root class="card" href={data.previous.href} rel="prev">
 					<span class="eyebrow">Previous</span>
 					{data.previous.label}
-				</a>
+				</Card.Root>
 			{:else}<span></span>{/if}
 			{#if data.next}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a class="card next" href={data.next.href} rel="next">
+				<Card.Root class="card next" href={data.next.href} rel="next">
 					<span class="eyebrow">Next</span>
 					{data.next.label}
-				</a>
+				</Card.Root>
 			{/if}
 		</nav>
 	</article>
@@ -140,7 +143,7 @@
 		margin-bottom: var(--fo-space-2);
 	}
 
-	.bar label {
+	.bar :global(label) {
 		display: none;
 		align-items: center;
 		gap: var(--fo-space-2);
@@ -189,18 +192,18 @@
 		display: block;
 	}
 
-	.next {
+	.turn :global(.next) {
 		text-align: right;
 	}
 
 	@media (hover: none) {
-		.bar label {
+		.bar :global(label) {
 			display: flex;
 		}
 	}
 
 	@container main (max-width: 78rem) {
-		.bar label {
+		.bar :global(label) {
 			display: flex;
 		}
 	}

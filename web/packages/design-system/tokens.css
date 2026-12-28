@@ -82,6 +82,9 @@
 	--fo-size-wide: 96rem;
 	--fo-opacity-callout: 0.45;
 	--fo-opacity-disabled: 0.5;
+	--fo-shadow-control: 0 1px 1px rgb(22 24 29 / 0.04);
+	--fo-shadow-panel: 0 1px 2px rgb(22 24 29 / 0.05), 0 4px 14px rgb(22 24 29 / 0.05);
+	--fo-shadow-overlay: 0 8px 16px rgb(22 24 29 / 0.08), 0 24px 64px rgb(22 24 29 / 0.2);
 	--fo-duration-fast: 100ms;
 	--fo-duration-base: 180ms;
 }

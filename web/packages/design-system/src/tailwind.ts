@@ -59,6 +59,10 @@ export function toTailwindTheme(): string {
 		['--radius-md', token('radius', 'md')],
 		['--radius-lg', token('radius', 'lg')],
 		['--radius-xl', token('radius', 'lg')],
+		['--shadow-xs', token('shadow', 'control')],
+		['--shadow-sm', token('shadow', 'control')],
+		['--shadow-md', token('shadow', 'panel')],
+		['--shadow-lg', token('shadow', 'overlay')],
 		['--font-sans', token('font', 'sans')],
 		['--font-mono', token('font', 'mono')]
 	];

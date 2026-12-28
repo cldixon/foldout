@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import { resolve } from '$app/paths';
 	import CopyLink from '#lib/components/CopyLink.svelte';
 	import { plural } from '#lib/manual.ts';
@@ -29,7 +30,7 @@
 	<section aria-labelledby="connect">
 		<h2 id="connect">Connect</h2>
 		{#if url}
-			<div class="card">
+			<Card.Root class="card">
 				<p class="eyebrow">MCP server address</p>
 				<p class="copy">
 					<code class="mono">{url}</code>
@@ -38,7 +39,7 @@
 				<p class="muted small">
 					Streamable HTTP · Read-only · No sign-in
 				</p>
-			</div>
+			</Card.Root>
 
 			<h3>Claude</h3>
 			<p>
@@ -120,7 +121,7 @@
 		overflow-wrap: anywhere;
 	}
 
-	.card p:last-child {
+	section :global(.card p:last-child) {
 		margin-bottom: 0;
 	}
 

@@ -62,6 +62,10 @@
 	--radius-md: var(--fo-radius-md);
 	--radius-lg: var(--fo-radius-lg);
 	--radius-xl: var(--fo-radius-lg);
+	--shadow-xs: var(--fo-shadow-control);
+	--shadow-sm: var(--fo-shadow-control);
+	--shadow-md: var(--fo-shadow-panel);
+	--shadow-lg: var(--fo-shadow-overlay);
 	--font-sans: var(--fo-font-sans);
 	--font-mono: var(--fo-font-mono);
 }

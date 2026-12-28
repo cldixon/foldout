@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import { progressText } from '#lib/rounds.ts';
 	import { ago } from '#lib/state/recents.svelte.ts';
 	import { loadRounds, rounds, roundsChanged } from '#lib/state/rounds.svelte.ts';
@@ -27,11 +28,11 @@
 			{#each list as round (round.href)}
 				<li>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-					<a class="card" href={round.href}>
+					<Card.Root class="card" href={round.href}>
 						<p class="eyebrow">{progressText(round.progress)} · {ago(round.at)}</p>
 						<strong>{[round.machine, round.about].filter(Boolean).join(' · ') || 'Schedule'}</strong>
 						{#if !manualId}<span class="muted small">{round.manual}</span>{/if}
-					</a>
+					</Card.Root>
 				</li>
 			{/each}
 		</ul>
@@ -43,7 +44,7 @@
 		margin-bottom: var(--fo-space-5);
 	}
 
-	.card {
+	li > :global(.card) {
 		display: grid;
 		align-content: start;
 		gap: 0.125rem;

@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.ts';
@@ -154,17 +157,15 @@
 	{const mark = $derived(tasks.whole ? marks.of[task.id] : undefined)}
 	<li class={['task', mark?.state]}>
 		{#if tasks.whole}
-			<input
-				type="checkbox"
+			<Checkbox
 				id="tick-{task.id}"
 				checked={mark?.state === 'ok'}
-				onchange={(event) =>
-					setMark(round, task.id, { state: event.currentTarget.checked ? 'ok' : '' })}
+				onCheckedChange={(checked) => setMark(round, task.id, { state: checked ? 'ok' : '' })}
 			/>
 		{/if}
 		<div class="what">
 			{#if tasks.whole}
-				<label for="tick-{task.id}" id="text-{task.id}">{task.text}</label>
+				<Label for="tick-{task.id}" id="text-{task.id}">{task.text}</Label>
 			{:else}
 				{task.text}
 			{/if}
@@ -181,17 +182,16 @@
 						aria-describedby="text-{task.id}"
 						onclick={() => problem(task)}>Problem</Button>
 					{#if mark?.note || noting[task.id]}
-						<textarea
-							class="field"
+						<Textarea
 							id="note-{task.id}"
-							rows="2"
+							rows={2}
 							maxlength={MAX_CHECK_NOTE}
 							aria-label="Note on: {task.text}"
 							placeholder={mark?.state === 'problem' ? 'What is wrong?' : 'Note'}
 							value={mark?.note ?? ''}
 							oninput={(event) => setMark(round, task.id, { note: event.currentTarget.value })}
 							{@attach focus}
-						></textarea>
+						></Textarea>
 					{:else if mark}
 						<Button variant="link" size="sm" type="button" class="quiet" onclick={() => (noting[task.id] = true)}>
 							Add a note<span class="sr-only"> on: {task.text}</span>
@@ -260,7 +260,7 @@
 				apply();
 			}}
 		>
-			<label>
+			<Label>
 				<span class="eyebrow">How often</span>
 				<NativeSelect name="every" value={filter.every} onchange={() => apply()}>
 					<NativeSelectOption value="">Any interval</NativeSelectOption>
@@ -268,8 +268,8 @@
 						<NativeSelectOption value={key}>{label} ({count})</NativeSelectOption>
 					{/each}
 				</NativeSelect>
-			</label>
-			<label>
+			</Label>
+			<Label>
 				<span class="eyebrow">Equipment</span>
 				<NativeSelect name="equipment" value={filter.equipment} onchange={() => apply()}>
 					<NativeSelectOption value="">All equipment</NativeSelectOption>
@@ -281,9 +281,9 @@
 						</optgroup>
 					{/each}
 				</NativeSelect>
-			</label>
+			</Label>
 			{#if tasks.parts.length > 0}
-				<label>
+				<Label>
 					<span class="eyebrow">Part of it</span>
 					<NativeSelect name="part" value={filter.part} onchange={() => apply()}>
 						<NativeSelectOption value="">All of it</NativeSelectOption>
@@ -291,9 +291,9 @@
 							<NativeSelectOption value={key}>{label} ({count})</NativeSelectOption>
 						{/each}
 					</NativeSelect>
-				</label>
+				</Label>
 			{/if}
-			<label>
+			<Label>
 				<span class="eyebrow">Words</span>
 				<Input
 				
@@ -304,7 +304,7 @@
 					oninput={typed}
 					{@attach words}
 				/>
-			</label>
+			</Label>
 			<noscript><Button variant="outline" size="lg" type="submit">Show</Button></noscript>
 		</form>
 
@@ -369,7 +369,7 @@
 				<h2 id="send">Send this round</h2>
 				<p aria-live="polite">{progressText(progress)}.</p>
 				<div class="names">
-					<label>
+					<Label>
 						<span class="eyebrow">Machine</span>
 						<Input
 						
@@ -378,8 +378,8 @@
 							value={round.machine}
 							oninput={(event) => saveRound({ ...round, machine: event.currentTarget.value })}
 						/>
-					</label>
-					<label>
+					</Label>
+					<Label>
 						<span class="eyebrow">Done by</span>
 						<Input
 						
@@ -388,7 +388,7 @@
 							value={round.by}
 							oninput={(event) => saveRound({ ...round, by: event.currentTarget.value })}
 						/>
-					</label>
+					</Label>
 				</div>
 				<p class="actions">
 					{#if progress.checked > 0}
@@ -423,7 +423,7 @@
 		margin: var(--fo-space-5) 0;
 	}
 
-	.filters label {
+	.filters :global(label) {
 		display: block;
 		min-width: 0;
 	}
@@ -484,7 +484,7 @@
 		border-top: var(--fo-border-width-hairline) solid var(--fo-color-rule-soft);
 	}
 
-	.task input {
+	.task :global([data-slot='checkbox']) {
 		flex: none;
 		width: 1.125rem;
 		height: 1.125rem;
@@ -498,7 +498,7 @@
 		overflow-wrap: anywhere;
 	}
 
-	.what label {
+	.what :global(label) {
 		display: block;
 		cursor: pointer;
 	}
@@ -508,7 +508,7 @@
 		font-size: var(--fo-font-size-sm);
 	}
 
-	.ok label {
+	.ok :global(label) {
 		color: var(--fo-color-muted);
 	}
 
@@ -528,7 +528,7 @@
 		min-height: 2rem;
 	}
 
-	.mark textarea {
+	.mark :global(textarea) {
 		flex: 1 1 14rem;
 		min-width: 0;
 		resize: vertical;
@@ -619,7 +619,7 @@
 			flex-basis: 100%;
 		}
 
-		input ~ .about {
+		:global([data-slot='checkbox']) ~ .about {
 			padding-left: calc(1.125rem + var(--fo-space-3));
 		}
 	}

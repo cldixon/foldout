@@ -109,6 +109,16 @@ export const opacity = {
 	disabled: '0.5'
 } as const;
 
+/** Shadows. A panel lifts a little off the ground, and what opens over the page lifts more. */
+export const shadow = {
+	/** A button or a field. */
+	control: '0 1px 1px rgb(22 24 29 / 0.04)',
+	/** A card, a table, a panel. */
+	panel: '0 1px 2px rgb(22 24 29 / 0.05), 0 4px 14px rgb(22 24 29 / 0.05)',
+	/** A dialog, a drawer, a menu. */
+	overlay: '0 8px 16px rgb(22 24 29 / 0.08), 0 24px 64px rgb(22 24 29 / 0.2)'
+} as const;
+
 export const duration = {
 	/** Hover and press. */
 	fast: '100ms',
@@ -127,6 +137,7 @@ export const scale = {
 	borderWidth,
 	size,
 	opacity,
+	shadow,
 	duration
 } as const;
 

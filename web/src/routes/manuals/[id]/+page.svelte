@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { resolve } from '$app/paths';
@@ -122,11 +123,11 @@
 		{#each doors as door (door.label)}
 			<li>
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a class="card" href={door.href}>
+				<Card.Root class="card" href={door.href}>
 					<span class="n">{door.n.toLocaleString('en')}</span>
 					<strong>{door.label}</strong>
 					<span class="muted small">{door.about}</span>
-				</a>
+				</Card.Root>
 			</li>
 		{/each}
 	</ul>
@@ -253,7 +254,7 @@
 		margin-top: var(--fo-space-8);
 	}
 
-	.doors .card {
+	.doors :global(.card) {
 		display: grid;
 		align-content: start;
 	}

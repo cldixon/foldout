@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -29,7 +30,7 @@
 <div class="page">
 	<div class="toolbar">
 		<h1>Connections</h1>
-		<label class="small">
+		<Label class="small">
 			<span class="muted">Show</span>
 			<NativeSelect
 			
@@ -41,7 +42,7 @@
 					<NativeSelectOption value={manual.id}>{manualName(manual)}</NativeSelectOption>
 				{/each}
 			</NativeSelect>
-		</label>
+		</Label>
 	</div>
 
 	<section aria-labelledby="shared">
@@ -177,7 +178,7 @@
 		margin: 0;
 	}
 
-	.toolbar label {
+	.toolbar :global(label) {
 		align-items: center;
 	}
 
