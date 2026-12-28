@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FileText from '@lucide/svelte/icons/file-text';
 	import { resolve } from '$app/paths';
 	import {
 		count,
@@ -126,13 +127,11 @@
 				<li>
 					<a href={manualHref(manual.id)}>
 						{const cover = $derived(data.covers[manual.id]?.[0])}
-						<span class="thumb" aria-hidden="true">
+						<span class={{ thumb: true, blank: !cover }} aria-hidden="true">
 							{#if cover}
 								<Drawing src={fileHref(manual.id, cover.image)} full={cover.viewBox} crop={cover.crop} />
 							{:else}
-								<svg viewBox="0 0 18 18" width="22" height="22">
-									<path d="M4 2.5h10v13H4zM7 6h4M7 9h4M7 12h2.5" />
-								</svg>
+								<FileText size={20} strokeWidth={1.5} aria-hidden="true" />
 							{/if}
 						</span>
 						<span class="name">
@@ -269,16 +268,8 @@
 		color: var(--fo-color-muted);
 	}
 
-	.thumb:has(svg) {
+	.thumb.blank {
 		background: var(--fo-color-sunken);
-	}
-
-	.thumb svg {
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.5;
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 
 	.ids {

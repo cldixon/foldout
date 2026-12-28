@@ -42,15 +42,14 @@
 		</JobSheet>
 	{:else if jobs.ready}
 		<p class="eyebrow">Job</p>
-		<h1>This job is not in this browser</h1>
+		<h1>Job not found</h1>
 		<p>
-			A job is kept in the browser it was made in. It may have been deleted, or made on another device.
-			To open someone else’s job, ask them for its share link.
+			It may have been deleted, or made on another device. To open someone else’s job, ask them for its share link.
 		</p>
 		<p><a href={resolve('/jobs')}>Go to your jobs</a></p>
 	{:else}
 		<p class="eyebrow">Job</p>
 		<p class="muted">Opening the job…</p>
-		<noscript><p>Jobs are kept in the browser, so this page needs JavaScript.</p></noscript>
+		<noscript><p>This page needs JavaScript.</p></noscript>
 	{/if}
 </div>

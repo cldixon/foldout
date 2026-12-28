@@ -24,7 +24,7 @@
 				{plural(job.parts.length, 'part')} · {job.refs.length} pinned
 			</span>
 			{#if jobs.unsaved}
-				<span>This browser could not save it, so it will be lost when the tab closes.</span>
+				<span>Not saved. It will be lost when this tab closes.</span>
 			{/if}
 		</p>
 	{/if}

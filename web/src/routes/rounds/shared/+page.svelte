@@ -104,7 +104,7 @@
 		<p class="eyebrow">Shared round</p>
 		<h1 class="sr-only">Shared round</h1>
 		<p class="muted">Opening the round…</p>
-		<noscript><p>The round is read in the browser, so this page needs JavaScript.</p></noscript>
+		<noscript><p>This page needs JavaScript.</p></noscript>
 	{/if}
 </div>
 

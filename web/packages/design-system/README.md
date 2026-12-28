@@ -91,3 +91,20 @@ bun test
 `tokens.css` is committed. A test fails when it does not match the source, and
 another holds every pair of text and background in `textPairs` to a contrast of
 4.5 to 1 in both themes.
+
+## With Tailwind
+
+`theme.css` gives Tailwind the same tokens, so a component written with Tailwind classes takes its
+colors, corners and type from here. It is made by `bun run build` from `src/tailwind.ts`.
+
+```css
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import '@foldout/design-system/theme.css';
+```
+
+Every color token is a Tailwind color under its own name, such as `bg-surface` or
+`text-highlight`. The roles that shadcn-svelte components ask for are mapped as well: `bg-primary`
+is the `action` color, `text-muted-foreground` is `muted`, `border-border` is `ruleSoft`. The whole
+list is `roles` in `src/tailwind.ts`. The theme only points at the custom properties, so
+`tokens.css` must be on the page too.

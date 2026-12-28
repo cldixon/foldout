@@ -4,10 +4,12 @@ import {
 	colorUse,
 	contrast,
 	propertyName,
+	roles,
 	scale,
 	textPairs,
 	themes,
 	toCss,
+	toTailwindTheme,
 	vars
 } from '../src/index.ts';
 
@@ -56,4 +58,11 @@ test('the stylesheet defines every token that vars refers to', () => {
 test('tokens.css is up to date with the tokens', async () => {
 	const committed = await Bun.file(new URL('../tokens.css', import.meta.url)).text();
 	expect(committed).toBe(toCss());
+});
+
+test('theme.css is up to date, and every role takes a color that exists', async () => {
+	const committed = await Bun.file(new URL('../theme.css', import.meta.url)).text();
+	expect(committed).toBe(toTailwindTheme());
+	for (const color of Object.values(roles)) expect(colorNames).toContain(color);
+	expect(committed).toContain('--color-primary: var(--fo-color-action);');
 });

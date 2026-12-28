@@ -27,9 +27,6 @@
 
 <div class="page">
 	<h1>Jobs</h1>
-	<p class="muted intro">
-		The parts and references for a repair. Saved in this browser.
-	</p>
 
 	<form onsubmit={create}>
 		<input
@@ -103,10 +100,6 @@
 </div>
 
 <style>
-	.intro {
-		max-width: 44rem;
-	}
-
 	form {
 		display: flex;
 		gap: var(--fo-space-2);

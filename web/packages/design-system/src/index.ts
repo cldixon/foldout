@@ -26,3 +26,4 @@ export {
 } from './scale.ts';
 export { prefix, propertyName, toCss, vars } from './css.ts';
 export { contrast } from './contrast.ts';
+export { roles, toTailwindTheme, type Role } from './tailwind.ts';

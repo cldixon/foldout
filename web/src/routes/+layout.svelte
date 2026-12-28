@@ -5,14 +5,17 @@
 	import '@fontsource/inter/600.css';
 	import '@fontsource/ibm-plex-mono/400.css';
 	import '@fontsource/ibm-plex-mono/500.css';
+	import '../tailwind.css';
 	import '../app.css';
+	import Search from '@lucide/svelte/icons/search';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import CommandPalette from '#lib/components/CommandPalette.svelte';
 	import JobToast from '#lib/components/JobToast.svelte';
+	import SettingsMenu from '#lib/components/SettingsMenu.svelte';
 	import SourceDrawer from '#lib/components/SourceDrawer.svelte';
-	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	
 	import { repeatEarlyTap } from '#lib/early.ts';
 	import { currentJob, loadJobs } from '#lib/state/jobs.svelte.ts';
 	import { openPalette, ui } from '#lib/state/ui.svelte.ts';
@@ -34,8 +37,7 @@
 			here: at.startsWith('/jobs'),
 			/** The parts in the current job, which is known once the page is in the browser. */
 			count: currentJob()?.parts.length
-		},
-		{ label: 'Agents', href: resolve('/agents'), here: at.startsWith('/agents') }
+		}
 	]);
 
 	$effect(loadJobs);
@@ -84,15 +86,12 @@
 			openPalette();
 		}}
 	>
-		<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-			<circle cx="7" cy="7" r="4.75" />
-			<path d="M10.5 10.5 14 14" />
-		</svg>
+		<Search size={16} aria-hidden="true" />
 		<span class="words">Search <span class="long">manuals, parts, figures…</span></span>
 		<kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
 	</a>
 	<a class="add field primary" href={resolve('/library/add')}>Add a manual</a>
-	<ThemeToggle />
+	<SettingsMenu mcpUrl={data.mcpUrl} />
 </header>
 
 <main id="main" class={{ beside: ui.source !== null }}>
@@ -211,11 +210,8 @@
 		overflow: hidden;
 	}
 
-	.search svg {
+	.search :global(svg) {
 		flex: none;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.5;
 	}
 
 	.search .words {
@@ -274,20 +270,13 @@
 			color: var(--fo-color-ink);
 		}
 
-		.search svg {
-			display: block;
-		}
-
 		.search .words {
 			position: absolute;
 			flex: none;
 			clip-path: inset(50%);
 		}
 
-		header > :global(button) {
-			margin-left: calc(-1 * var(--fo-space-2));
-		}
-	}
+			}
 
 	@media (max-width: 24rem) {
 		header {

@@ -5,91 +5,94 @@
 	--lift: 0 1px 2px rgb(22 24 29 / 0.05), 0 4px 14px rgb(22 24 29 / 0.05);
 }
 
-* {
-	box-sizing: border-box;
-}
+/* The plain elements, in the base layer so that a component's own classes always win over them. */
+@layer base {
+	* {
+		box-sizing: border-box;
+	}
 
-html {
-	scroll-padding-top: var(--fo-space-16);
-}
+	html {
+		scroll-padding-top: var(--fo-space-16);
+	}
 
-body {
-	margin: 0;
-	background: var(--fo-color-ground);
-	color: var(--fo-color-ink);
-	font: var(--fo-font-size-body) / var(--fo-line-height-body) var(--fo-font-sans);
-	-webkit-font-smoothing: antialiased;
-}
+	body {
+		margin: 0;
+		background: var(--fo-color-ground);
+		color: var(--fo-color-ink);
+		font: var(--fo-font-size-body) / var(--fo-line-height-body) var(--fo-font-sans);
+		-webkit-font-smoothing: antialiased;
+	}
 
-a {
-	color: inherit;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 0.2em;
-}
+	a {
+		color: inherit;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+	}
 
-a:hover {
-	text-decoration-thickness: 2px;
-}
+	a:hover {
+		text-decoration-thickness: 2px;
+	}
 
-h1 {
-	margin: 0 0 var(--fo-space-2);
-	font-size: var(--fo-font-size-title);
-	font-weight: var(--fo-font-weight-semibold);
-	line-height: var(--fo-line-height-tight);
-	letter-spacing: -0.02em;
-	text-wrap: balance;
-}
+	h1 {
+		margin: 0 0 var(--fo-space-2);
+		font-size: var(--fo-font-size-title);
+		font-weight: var(--fo-font-weight-semibold);
+		line-height: var(--fo-line-height-tight);
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
 
-h2 {
-	margin: var(--fo-space-8) 0 var(--fo-space-3);
-	font-size: var(--fo-font-size-lg);
-	font-weight: var(--fo-font-weight-semibold);
-	line-height: var(--fo-line-height-snug);
-}
+	h2 {
+		margin: var(--fo-space-8) 0 var(--fo-space-3);
+		font-size: var(--fo-font-size-lg);
+		font-weight: var(--fo-font-weight-semibold);
+		line-height: var(--fo-line-height-snug);
+	}
 
-h3 {
-	margin: var(--fo-space-5) 0 var(--fo-space-2);
-	font-size: var(--fo-font-size-body);
-	font-weight: var(--fo-font-weight-semibold);
-	line-height: var(--fo-line-height-snug);
-}
+	h3 {
+		margin: var(--fo-space-5) 0 var(--fo-space-2);
+		font-size: var(--fo-font-size-body);
+		font-weight: var(--fo-font-weight-semibold);
+		line-height: var(--fo-line-height-snug);
+	}
 
-strong {
-	font-weight: var(--fo-font-weight-semibold);
-}
+	strong {
+		font-weight: var(--fo-font-weight-semibold);
+	}
 
-p {
-	margin: 0 0 var(--fo-space-3);
-}
+	p {
+		margin: 0 0 var(--fo-space-3);
+	}
 
-mark {
-	padding: 0 0.125em;
-	border-radius: var(--fo-radius-sm);
-	background: var(--fo-color-highlight-soft);
-	color: inherit;
-}
+	mark {
+		padding: 0 0.125em;
+		border-radius: var(--fo-radius-sm);
+		background: var(--fo-color-highlight-soft);
+		color: inherit;
+	}
 
-kbd {
-	padding: 0 var(--fo-space-1);
-	border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
-	border-radius: var(--fo-radius-sm);
-	background: var(--fo-color-surface);
-	color: var(--fo-color-muted);
-	font: var(--fo-font-size-xs) / 1.5 var(--fo-font-mono);
-}
+	kbd {
+		padding: 0 var(--fo-space-1);
+		border: var(--fo-border-width-hairline) solid var(--fo-color-rule);
+		border-radius: var(--fo-radius-sm);
+		background: var(--fo-color-surface);
+		color: var(--fo-color-muted);
+		font: var(--fo-font-size-xs) / 1.5 var(--fo-font-mono);
+	}
 
-input[type='checkbox'] {
-	accent-color: var(--fo-color-focus);
-}
+	input[type='checkbox'] {
+		accent-color: var(--fo-color-focus);
+	}
 
-::placeholder {
-	color: var(--fo-color-muted);
-	opacity: 1;
-}
+	::placeholder {
+		color: var(--fo-color-muted);
+		opacity: 1;
+	}
 
-:focus-visible {
-	outline: var(--fo-border-width-strong) solid var(--fo-color-focus);
-	outline-offset: 2px;
+	:focus-visible {
+		outline: var(--fo-border-width-strong) solid var(--fo-color-focus);
+		outline-offset: 2px;
+	}
 }
 
 .muted {
@@ -336,6 +339,8 @@ button.field:disabled {
 
 /* A table of the manual or of the site, as ruled rows. */
 .grid {
+	/* Tailwind has a class of this name, used by the components in lib/components/ui. */
+	display: table;
 	width: 100%;
 	border-collapse: separate;
 	border-spacing: 0;

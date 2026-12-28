@@ -402,14 +402,11 @@
 						long links short. Choose one kind of equipment above for a shorter one.
 					</p>
 				{/if}
-				<p class="muted small">
-					{#if rounds.unsaved}
-						<strong>This browser did not keep the last change.</strong> Copy the link before you close the
-						page.
-					{:else}
-						Marks and notes are saved in this browser. The link is a snapshot that anyone with it can read.
-					{/if}
-				</p>
+				{#if rounds.unsaved}
+					<p class="muted small">
+						<strong>The last change was not saved.</strong> Copy the link before you close the page.
+					</p>
+				{/if}
 			</section>
 		{/if}
 	{/if}

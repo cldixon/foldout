@@ -42,7 +42,7 @@
 	const starters = $derived<{ label: string; results: Result[] }[]>(
 		[
 			{
-				label: 'Opened lately on this device',
+				label: 'Recent',
 				results: recents.list.slice(0, 5).map((r) => ({
 					key: `recent:${r.href}`,
 					kind: r.kind as ResultKind,
