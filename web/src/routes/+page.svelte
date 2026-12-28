@@ -3,29 +3,16 @@
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { resolve } from '$app/paths';
-	import CopyLink from '#lib/components/CopyLink.svelte';
 	import HomeJobs from '#lib/components/HomeJobs.svelte';
 	import ManualCard from '#lib/components/ManualCard.svelte';
 	import OpenRounds from '#lib/components/OpenRounds.svelte';
 	import Recents from '#lib/components/Recents.svelte';
-	import { connectionsHref } from '#lib/connections.ts';
-	import { count, plural, searchHref } from '#lib/manual.ts';
+	import { plural, searchHref } from '#lib/manual.ts';
 	import { openPalette } from '#lib/state/ui.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	const total = (type: string) => data.manuals.reduce((sum, manual) => sum + count(manual, type), 0);
-	const totals = $derived(
-		[
-			[data.manuals.length, 'manual'],
-			[total('section'), 'section'],
-			[total('figure'), 'figure'],
-			[total('part_row'), 'part'],
-			[total('table'), 'table'],
-			[total('notice'), 'warning and note']
-		] as const
-	);
 	/** Things worth trying, each of which the library can answer. */
 	const tries = ['MS24524-22', '5930-01-376-2001', 'battery charging', 'control box', 'lockout'];
 </script>
@@ -79,68 +66,7 @@
 				<li><ManualCard {manual} covers={data.covers[manual.id]} /></li>
 			{/each}
 		</ul>
-		<p class="totals muted small">
-			In the library:
-			{totals
-				.filter(([n]) => n > 0)
-				.map(([n, word]) => plural(n, word))
-				.join(' · ')}
-		</p>
 	</section>
-
-	<div class="pair">
-		<section aria-labelledby="shared">
-			<h2 id="shared">Shared across manuals</h2>
-			<div class="card small">
-				{#if data.connections}
-					{const { common, shared, cited, missing } = $derived(data.connections)}
-					<ul class="ties">
-						<li>
-							<a href="{connectionsHref()}#shared">
-								{shared > 0 ? plural(shared, 'part') : 'No parts'} shared between manuals
-							</a>
-						</li>
-						<li>
-							<a href="{connectionsHref()}#within">
-								{common > 0 ? plural(common, 'part') : 'No parts'} used in more than one figure
-							</a>
-						</li>
-						<li>
-							<a href="{connectionsHref()}#publications">
-								{cited > 0 ? plural(cited, 'publication') : 'No publications'} cited by these manuals
-							</a>
-							{#if cited > 0}
-								<span class="muted">
-									{missing === 0 ? 'All are' : missing === cited ? 'None is' : `${missing} are not`} in
-									your library.
-								</span>
-							{/if}
-						</li>
-					</ul>
-				{:else}
-					<p>
-						<a href={connectionsHref()}>
-							See the parts that manuals share and the publications they cite
-						</a>
-					</p>
-				{/if}
-			</div>
-		</section>
-
-		<section aria-labelledby="agents">
-			<h2 id="agents">Agents</h2>
-			<div class="card small">
-				<p>Connect Claude or another MCP client to search and read this library.</p>
-				{#if data.mcpUrl}
-					<p class="endpoint">
-						<code class="mono">{data.mcpUrl}</code>
-						<CopyLink href={data.mcpUrl} label="Copy" />
-					</p>
-				{/if}
-				<p><a href={resolve('/agents')}>Set up an agent</a></p>
-			</div>
-		</section>
-	</div>
 </div>
 
 <style>
@@ -227,47 +153,6 @@
 
 	.manuals {
 		grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
-	}
-
-	.totals {
-		margin: var(--fo-space-3) 0 0;
-	}
-
-	.pair {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
-		gap: 0 var(--fo-space-8);
-	}
-
-	.card p:last-child {
-		margin-bottom: 0;
-	}
-
-	.ties {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.ties li + li {
-		margin-top: var(--fo-space-2);
-	}
-
-	.ties span {
-		display: block;
-	}
-
-	.endpoint {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--fo-space-1) var(--fo-space-2);
-		padding: var(--fo-space-2) var(--fo-space-3);
-		background: var(--fo-color-sunken);
-	}
-
-	.endpoint code {
-		overflow-wrap: anywhere;
 	}
 
 	@media (max-width: 40rem) {
